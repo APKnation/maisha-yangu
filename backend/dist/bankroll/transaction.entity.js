@@ -1,0 +1,64 @@
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, } from 'typeorm';
+import { User } from '../users/user.entity.js';
+let BankrollTransaction = class BankrollTransaction {
+    id;
+    userId;
+    user;
+    type;
+    amount;
+    date;
+    method;
+    notes;
+    createdAt;
+};
+__decorate([
+    PrimaryGeneratedColumn('uuid'),
+    __metadata("design:type", String)
+], BankrollTransaction.prototype, "id", void 0);
+__decorate([
+    Column(),
+    __metadata("design:type", String)
+], BankrollTransaction.prototype, "userId", void 0);
+__decorate([
+    ManyToOne(() => User, (user) => user.transactions),
+    JoinColumn({ name: 'userId' }),
+    __metadata("design:type", User)
+], BankrollTransaction.prototype, "user", void 0);
+__decorate([
+    Column({ type: 'varchar', length: 20 }),
+    __metadata("design:type", String)
+], BankrollTransaction.prototype, "type", void 0);
+__decorate([
+    Column({ type: 'decimal', precision: 12, scale: 2 }),
+    __metadata("design:type", Number)
+], BankrollTransaction.prototype, "amount", void 0);
+__decorate([
+    Column(),
+    __metadata("design:type", String)
+], BankrollTransaction.prototype, "date", void 0);
+__decorate([
+    Column({ type: 'varchar', length: 50, nullable: true }),
+    __metadata("design:type", Object)
+], BankrollTransaction.prototype, "method", void 0);
+__decorate([
+    Column({ type: 'varchar', length: 1000, nullable: true }),
+    __metadata("design:type", Object)
+], BankrollTransaction.prototype, "notes", void 0);
+__decorate([
+    CreateDateColumn(),
+    __metadata("design:type", Date)
+], BankrollTransaction.prototype, "createdAt", void 0);
+BankrollTransaction = __decorate([
+    Entity('bankroll_transactions')
+], BankrollTransaction);
+export { BankrollTransaction };
+//# sourceMappingURL=transaction.entity.js.map
