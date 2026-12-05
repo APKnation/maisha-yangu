@@ -24,8 +24,11 @@ let SessionsService = SessionsService_1 = class SessionsService {
     }
     async create(userId, createSessionDto) {
         const session = this.sessionRepository.create({
-            ...createSessionDto,
             userId,
+            date: createSessionDto.date,
+            gameType: createSessionDto.gameType,
+            stakes: createSessionDto.stakes,
+            buyIn: createSessionDto.buyIn,
             cashOut: createSessionDto.cashOut ?? null,
             durationMinutes: createSessionDto.durationMinutes ?? 0,
             location: createSessionDto.location ?? null,

@@ -179,7 +179,7 @@ describe('DaybookService', () => {
     expect(insight.bestDay?.mood).toBe(5);
     expect(insight.bestDay?.label).toBe('Great');
     expect(insight.worstDay?.mood).toBe(2);
-    expect(insight.worstDay?.label).toBe('Terrible');
+    expect(insight.worstDay?.label).toBe('Bad');
     expect(insight.daily).toHaveLength(7);
     expect(insight.daily[0].date).toBe('2026-01-05');
     expect(insight.daily[0].mood).toBe(2);

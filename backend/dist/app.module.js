@@ -13,11 +13,13 @@ import { AppService } from './app.service.js';
 import { User } from './users/user.entity.js';
 import { Session } from './sessions/session.entity.js';
 import { BankrollTransaction } from './bankroll/transaction.entity.js';
+import { DaybookEntry } from './daybook/daybook-entry.entity.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { BankrollModule } from './bankroll/bankroll.module.js';
 import { StatsModule } from './stats/stats.module.js';
+import { DaybookModule } from './daybook/daybook.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -34,7 +36,7 @@ AppModule = __decorate([
                     database: process.env.SQLITE_DB ?? 'pocket.sqlite',
                     synchronize: process.env.DB_SYNC === 'false' ? false : true,
                     logging: process.env.DB_LOGGING === 'true',
-                    entities: [User, Session, BankrollTransaction],
+                    entities: [User, Session, BankrollTransaction, DaybookEntry],
                     migrations: [],
                     subscribers: [],
                 }),
@@ -49,6 +51,7 @@ AppModule = __decorate([
             SessionsModule,
             BankrollModule,
             StatsModule,
+            DaybookModule,
         ],
         controllers: [AppController],
         providers: [AppService],

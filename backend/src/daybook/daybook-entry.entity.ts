@@ -1,5 +1,6 @@
 import {
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
@@ -17,6 +18,7 @@ export const MOOD_LABELS: Record<MoodRating, string> = {
 };
 
 @Entity('daybook_entries')
+@Index({ unique: true }, 'userId', 'date')
 export class DaybookEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -25,7 +27,7 @@ export class DaybookEntry {
   userId: string;
 
   /** Journal date in YYYY-MM-DD format (local date). One entry per user per day. */
-  @Column({ unique: ['userId', 'date'] })
+  @Column()
   date: string;
 
   /** Mood rating from 1 (terrible) to 5 (great). */
