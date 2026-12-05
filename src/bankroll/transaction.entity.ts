@@ -22,7 +22,7 @@ export class BankrollTransaction {
   @JoinColumn({ name: 'userId' })
   user: User;
 
-  @Column({ type: 'enum', enum: ['deposit', 'withdrawal'] })
+  @Column({ type: 'varchar', length: 20 })
   type: TransactionType;
 
   /** Amount in dollars (positive). */

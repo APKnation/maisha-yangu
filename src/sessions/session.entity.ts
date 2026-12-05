@@ -27,7 +27,7 @@ export class Session {
   @Column()
   date: string;
 
-  @Column({ type: 'enum', enum: ['cash', 'tournament'] })
+  @Column({ type: 'varchar', length: 20 })
   gameType: GameType;
 
   /** Stakes played, e.g. "$1/$2" or "$50 MTT". */
