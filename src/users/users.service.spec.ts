@@ -6,6 +6,8 @@ import * as bcrypt from 'bcryptjs';
 import { UsersService } from './users.service.js';
 import { User } from './user.entity.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { Session } from '../sessions/session.entity.js';
+import { BankrollTransaction } from '../bankroll/transaction.entity.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -17,7 +19,7 @@ describe('UsersService', () => {
         TypeOrmModule.forRoot({
           type: 'better-sqlite3',
           database: ':memory:',
-          entities: [User],
+          entities: [User, Session, BankrollTransaction],
           synchronize: true,
           logging: false,
         }),

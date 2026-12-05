@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule, getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StatsService } from './stats.service.js';
+import { User } from '../users/user.entity.js';
 import { Session } from '../sessions/session.entity.js';
 import { BankrollTransaction } from '../bankroll/transaction.entity.js';
 
@@ -17,10 +18,11 @@ describe('StatsService', () => {
         TypeOrmModule.forRoot({
           type: 'better-sqlite3',
           database: ':memory:',
-          entities: [Session, BankrollTransaction],
+          entities: [User, Session, BankrollTransaction],
           synchronize: true,
           logging: false,
         }),
+        TypeOrmModule.forFeature([Session, BankrollTransaction]),
       ],
       providers: [StatsService],
     }).compile();

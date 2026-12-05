@@ -9,6 +9,8 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service.js';
 import { UsersService } from '../users/users.service.js';
 import { User } from '../users/user.entity.js';
+import { Session } from '../sessions/session.entity.js';
+import { BankrollTransaction } from '../bankroll/transaction.entity.js';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -21,7 +23,7 @@ describe('AuthService', () => {
         TypeOrmModule.forRoot({
           type: 'better-sqlite3',
           database: ':memory:',
-          entities: [User],
+          entities: [User, Session, BankrollTransaction],
           synchronize: true,
           logging: false,
         }),

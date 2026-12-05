@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { BankrollService } from './bankroll.service.js';
 import { BankrollTransaction } from './transaction.entity.js';
+import { User } from '../users/user.entity.js';
 import { DepositDto } from './dto/deposit.dto.js';
 import { WithdrawalDto } from './dto/withdrawal.dto.js';
 
@@ -22,7 +23,7 @@ describe('BankrollService', () => {
         TypeOrmModule.forRoot({
           type: 'better-sqlite3',
           database: ':memory:',
-          entities: [BankrollTransaction],
+          entities: [BankrollTransaction, User],
           synchronize: true,
           logging: false,
         }),
