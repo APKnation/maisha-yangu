@@ -10,6 +10,7 @@ describe('StatsService', () => {
   let service: StatsService;
   let sessionRepository: Repository<Session>;
   let transactionRepository: Repository<BankrollTransaction>;
+  let userRepository: Repository<User>;
   const userId = 'user-1';
 
   beforeEach(async () => {
@@ -22,7 +23,7 @@ describe('StatsService', () => {
           synchronize: true,
           logging: false,
         }),
-        TypeOrmModule.forFeature([Session, BankrollTransaction]),
+        TypeOrmModule.forFeature([Session, BankrollTransaction, User]),
       ],
       providers: [StatsService],
     }).compile();
@@ -30,6 +31,14 @@ describe('StatsService', () => {
     service = module.get(StatsService);
     sessionRepository = module.get(getRepositoryToken(Session));
     transactionRepository = module.get(getRepositoryToken(BankrollTransaction));
+    userRepository = module.get(getRepositoryToken(User));
+
+    await userRepository.save({
+      id: userId,
+      email: 'user1@example.com',
+      name: 'User One',
+      password: 'hashed',
+    } as User);
   });
 
   beforeEach(async () => {

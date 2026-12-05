@@ -8,12 +8,14 @@ import {
 import { BankrollService } from './bankroll.service.js';
 import { BankrollTransaction } from './transaction.entity.js';
 import { User } from '../users/user.entity.js';
+import { Session } from '../sessions/session.entity.js';
 import { DepositDto } from './dto/deposit.dto.js';
 import { WithdrawalDto } from './dto/withdrawal.dto.js';
 
 describe('BankrollService', () => {
   let service: BankrollService;
   let transactionRepository: Repository<BankrollTransaction>;
+  let userRepository: Repository<User>;
   const userId = 'user-1';
   const otherUserId = 'user-2';
 
@@ -23,17 +25,31 @@ describe('BankrollService', () => {
         TypeOrmModule.forRoot({
           type: 'better-sqlite3',
           database: ':memory:',
-          entities: [BankrollTransaction, User],
+          entities: [User, Session, BankrollTransaction],
           synchronize: true,
           logging: false,
         }),
-        TypeOrmModule.forFeature([BankrollTransaction]),
+        TypeOrmModule.forFeature([BankrollTransaction, User]),
       ],
       providers: [BankrollService],
     }).compile();
 
     service = module.get(BankrollService);
     transactionRepository = module.get(getRepositoryToken(BankrollTransaction));
+    userRepository = module.get(getRepositoryToken(User));
+
+    await userRepository.save({
+      id: userId,
+      email: 'user1@example.com',
+      name: 'User One',
+      password: 'hashed',
+    } as User);
+    await userRepository.save({
+      id: otherUserId,
+      email: 'user2@example.com',
+      name: 'User Two',
+      password: 'hashed',
+    } as User);
   });
 
   const depositDto: DepositDto = {

@@ -5,6 +5,9 @@ import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { User } from './users/user.entity.js';
+import { Session } from './sessions/session.entity.js';
+import { BankrollTransaction } from './bankroll/transaction.entity.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
@@ -25,7 +28,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         database: process.env.SQLITE_DB ?? 'pocket.sqlite',
         synchronize: process.env.DB_SYNC === 'false' ? false : true,
         logging: process.env.DB_LOGGING === 'true',
-        entities: [import.meta.dirname + '/**/*.entity{.ts,.js}'],
+        entities: [User, Session, BankrollTransaction],
         migrations: [],
         subscribers: [],
       }),

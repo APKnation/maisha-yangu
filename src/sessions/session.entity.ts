@@ -47,11 +47,11 @@ export class Session {
   durationMinutes: number;
 
   /** Where the session was played, e.g. "Casino X" or "Home". */
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   location: string | null;
 
   /** Free-form notes about the session. */
-  @Column({ nullable: true, length: 1000 })
+  @Column({ type: 'varchar', length: 1000, nullable: true })
   notes: string | null;
 
   @CreateDateColumn()

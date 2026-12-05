@@ -34,11 +34,11 @@ export class BankrollTransaction {
   date: string;
 
   /** Payment method, e.g. "cash", "card", "app". */
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', length: 50, nullable: true })
   method: string | null;
 
   /** Free-form notes. */
-  @Column({ nullable: true, length: 1000 })
+  @Column({ type: 'varchar', length: 1000, nullable: true })
   notes: string | null;
 
   @CreateDateColumn()
