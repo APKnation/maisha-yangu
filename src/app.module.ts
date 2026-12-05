@@ -21,7 +21,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     TypeOrmModule.forRootAsync({
       useFactory: (): TypeOrmModuleOptions => ({
-        type: 'sqlite',
+        type: 'better-sqlite3',
         database: process.env.SQLITE_DB ?? 'pocket.sqlite',
         synchronize: process.env.DB_SYNC === 'false' ? false : true,
         logging: process.env.DB_LOGGING === 'true',
