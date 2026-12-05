@@ -1,0 +1,51 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { createObserveModule } from '@nestjs/observe';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './users/users.module.js';
+import { SessionsModule } from './sessions/sessions.module.js';
+import { BankrollModule } from './bankroll/bankroll.module.js';
+import { StatsModule } from './stats/stats.module.js';
+
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+    TypeOrmModule.forRootAsync({
+      useFactory: (): TypeOrmModuleOptions => ({
+        type: 'sqlite',
+        database: process.env.SQLITE_DB ?? 'pocket.sqlite',
+        synchronize: process.env.DB_SYNC === 'false' ? false : true,
+        logging: process.env.DB_LOGGING === 'true',
+        entities: [import.meta.dirname + '/**/*.entity{.ts,.js}'],
+        migrations: [],
+        subscribers: [],
+      }),
+    }),
+    // Distributed tracing, auto-correlated logs, request/job metrics, error
+    // telemetry, alarms, and more — out of the box. Sign up at
+    // https://observe.nestjs.com, then run `npx @nestjs/observe link` to write
+    // your key pair into .env.
+    ObserveModule.forRoot({
+      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
+      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
+      serviceId: 'pocket',
+    }),
+    AuthModule,
+    UsersModule,
+    SessionsModule,
+    BankrollModule,
+    StatsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
