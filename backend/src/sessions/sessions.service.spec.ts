@@ -9,7 +9,6 @@ import { SessionsService } from './sessions.service.js';
 import { Session } from './session.entity.js';
 import { User } from '../users/user.entity.js';
 import { BankrollTransaction } from '../bankroll/transaction.entity.js';
-import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
 
 describe('SessionsService', () => {
