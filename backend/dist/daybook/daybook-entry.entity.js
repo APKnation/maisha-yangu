@@ -57,7 +57,7 @@ __decorate([
 ], DaybookEntry.prototype, "updatedAt", void 0);
 DaybookEntry = __decorate([
     Entity('daybook_entries'),
-    Index({ unique: true }, 'userId', 'date')
+    Index('IDX_DAYBOOK_USER_DATE_UNIQUE', ['userId', 'date'], { unique: true })
 ], DaybookEntry);
 export { DaybookEntry };
 //# sourceMappingURL=daybook-entry.entity.js.map

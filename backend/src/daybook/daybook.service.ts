@@ -52,8 +52,9 @@ export class DaybookService {
     }
 
     const entry = this.entryRepository.create({
-      ...createDaybookEntryDto,
       userId,
+      date: createDaybookEntryDto.date,
+      mood: createDaybookEntryDto.mood,
       notes: createDaybookEntryDto.notes ?? null,
     });
     const saved = await this.entryRepository.save(entry);

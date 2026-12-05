@@ -12,6 +12,9 @@ export declare class DaybookController {
     findAll(user: {
         id: string;
     }): Promise<DaybookEntryResponseDto[]>;
+    getWeeklyInsight(user: {
+        id: string;
+    }, startDate: string): Promise<WeeklyInsight>;
     findOne(user: {
         id: string;
     }, id: string): Promise<DaybookEntryResponseDto>;
@@ -23,7 +26,4 @@ export declare class DaybookController {
     }, id: string): Promise<{
         message: string;
     }>;
-    getWeeklyInsight(user: {
-        id: string;
-    }, startDate: string): Promise<WeeklyInsight>;
 }

@@ -37,6 +37,19 @@ export class DaybookController {
     return this.daybookService.findAll(user.id);
   }
 
+  @Get('weekly')
+  async getWeeklyInsight(
+    @User() user: { id: string },
+    @Query('startDate') startDate: string,
+  ): Promise<WeeklyInsight> {
+    if (!startDate) {
+      throw new Error(
+        'Query parameter "startDate" (YYYY-MM-DD) is required.',
+      );
+    }
+    return this.daybookService.getWeeklyInsight(user.id, startDate);
+  }
+
   @Get(':id')
   async findOne(
     @User() user: { id: string },
@@ -61,18 +74,5 @@ export class DaybookController {
   ): Promise<{ message: string }> {
     await this.daybookService.remove(id, user.id);
     return { message: `Journal entry ${id} deleted.` };
-  }
-
-  @Get('weekly')
-  async getWeeklyInsight(
-    @User() user: { id: string },
-    @Query('startDate') startDate: string,
-  ): Promise<WeeklyInsight> {
-    if (!startDate) {
-      throw new Error(
-        'Query parameter "startDate" (YYYY-MM-DD) is required.',
-      );
-    }
-    return this.daybookService.getWeeklyInsight(user.id, startDate);
   }
 }

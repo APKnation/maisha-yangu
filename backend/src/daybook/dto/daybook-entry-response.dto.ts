@@ -1,4 +1,4 @@
-import type { MoodRating, MOOD_LABELS } from '../daybook-entry.entity.js';
+import type { MoodRating } from '../daybook-entry.entity.js';
 
 export class DaybookEntryResponseDto {
   id: string;

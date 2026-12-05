@@ -27,6 +27,12 @@ let DaybookController = class DaybookController {
     async findAll(user) {
         return this.daybookService.findAll(user.id);
     }
+    async getWeeklyInsight(user, startDate) {
+        if (!startDate) {
+            throw new Error('Query parameter "startDate" (YYYY-MM-DD) is required.');
+        }
+        return this.daybookService.getWeeklyInsight(user.id, startDate);
+    }
     async findOne(user, id) {
         return this.daybookService.findOne(id, user.id);
     }
@@ -36,12 +42,6 @@ let DaybookController = class DaybookController {
     async remove(user, id) {
         await this.daybookService.remove(id, user.id);
         return { message: `Journal entry ${id} deleted.` };
-    }
-    async getWeeklyInsight(user, startDate) {
-        if (!startDate) {
-            throw new Error('Query parameter "startDate" (YYYY-MM-DD) is required.');
-        }
-        return this.daybookService.getWeeklyInsight(user.id, startDate);
     }
 };
 __decorate([
@@ -59,6 +59,14 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], DaybookController.prototype, "findAll", null);
+__decorate([
+    Get('weekly'),
+    __param(0, User()),
+    __param(1, Query('startDate')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], DaybookController.prototype, "getWeeklyInsight", null);
 __decorate([
     Get(':id'),
     __param(0, User()),
@@ -84,14 +92,6 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", Promise)
 ], DaybookController.prototype, "remove", null);
-__decorate([
-    Get('weekly'),
-    __param(0, User()),
-    __param(1, Query('startDate')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", Promise)
-], DaybookController.prototype, "getWeeklyInsight", null);
 DaybookController = __decorate([
     Controller('daybook'),
     UseGuards(JwtAuthGuard),

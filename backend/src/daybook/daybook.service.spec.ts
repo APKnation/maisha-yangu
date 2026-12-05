@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { DaybookService } from './daybook.service.js';
 import { DaybookEntry } from './daybook-entry.entity.js';
-import { CreateDaybookEntryDto } from './dto/create-daybook-entry.dto.js';
 import { UpdateDaybookEntryDto } from './dto/update-daybook-entry.dto.js';
 
 describe('DaybookService', () => {
@@ -36,7 +35,7 @@ describe('DaybookService', () => {
     entryRepository = module.get(getRepositoryToken(DaybookEntry));
   });
 
-  const baseDto: CreateDaybookEntryDto = {
+  const baseDto = {
     date: '2026-01-05',
     mood: 4,
     notes: 'Felt focused today.',

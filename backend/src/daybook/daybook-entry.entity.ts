@@ -18,7 +18,7 @@ export const MOOD_LABELS: Record<MoodRating, string> = {
 };
 
 @Entity('daybook_entries')
-@Index({ unique: true }, 'userId', 'date')
+@Index('IDX_DAYBOOK_USER_DATE_UNIQUE', ['userId', 'date'], { unique: true })
 export class DaybookEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
