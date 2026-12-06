@@ -6,7 +6,9 @@ import {
   IsNumber,
   Min,
   MaxLength,
+  IsIn,
 } from 'class-validator';
+import type { TransactionCategory } from '../transaction.entity.js';
 
 export class DepositDto {
   @IsDateString(
@@ -21,6 +23,10 @@ export class DepositDto {
   )
   @Min(0.01, { message: 'Amount must be greater than 0.' })
   amount: number;
+
+  @IsOptional()
+  @IsIn(['deposit'], { message: "Category for deposit must be 'deposit'." })
+  category?: TransactionCategory | null;
 
   @IsOptional()
   @IsString()

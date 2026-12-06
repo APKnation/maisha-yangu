@@ -7,10 +7,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsString, IsDateString, IsOptional, IsNumber, Min, MaxLength, } from 'class-validator';
+import { IsString, IsDateString, IsOptional, IsNumber, Min, MaxLength, IsIn, } from 'class-validator';
 export class WithdrawalDto {
     date;
     amount;
+    category;
     method;
     notes;
 }
@@ -23,6 +24,13 @@ __decorate([
     Min(0.01, { message: 'Amount must be greater than 0.' }),
     __metadata("design:type", Number)
 ], WithdrawalDto.prototype, "amount", void 0);
+__decorate([
+    IsOptional(),
+    IsIn(['purchase', 'service', 'cash_out', 'other'], {
+        message: "Category must be 'purchase', 'service', 'cash_out', or 'other'.",
+    }),
+    __metadata("design:type", Object)
+], WithdrawalDto.prototype, "category", void 0);
 __decorate([
     IsOptional(),
     IsString(),

@@ -26,6 +26,7 @@ let BankrollService = BankrollService_1 = class BankrollService {
         const transaction = this.transactionRepository.create({
             userId,
             type: 'deposit',
+            category: depositDto.category ?? 'deposit',
             amount: depositDto.amount,
             date: depositDto.date,
             method: depositDto.method ?? null,
@@ -39,6 +40,7 @@ let BankrollService = BankrollService_1 = class BankrollService {
         const transaction = this.transactionRepository.create({
             userId,
             type: 'withdrawal',
+            category: withdrawalDto.category ?? 'other',
             amount: withdrawalDto.amount,
             date: withdrawalDto.date,
             method: withdrawalDto.method ?? null,
@@ -53,6 +55,9 @@ let BankrollService = BankrollService_1 = class BankrollService {
         query.where('tx.userId = :userId', { userId });
         if (filters.type) {
             query.andWhere('tx.type = :type', { type: filters.type });
+        }
+        if (filters.category) {
+            query.andWhere('tx.category = :category', { category: filters.category });
         }
         if (filters.startDate) {
             query.andWhere('tx.date >= :startDate', { startDate: filters.startDate });
@@ -129,6 +134,7 @@ let BankrollService = BankrollService_1 = class BankrollService {
             id: transaction.id,
             userId: transaction.userId,
             type: transaction.type,
+            category: transaction.category,
             amount: Number(transaction.amount),
             date: transaction.date,
             method: transaction.method,

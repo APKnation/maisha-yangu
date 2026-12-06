@@ -2,6 +2,7 @@ export class TransactionResponseDto {
     id;
     userId;
     type;
+    category;
     amount;
     date;
     method;

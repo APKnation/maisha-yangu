@@ -6,6 +6,7 @@ import { TransactionResponseDto } from './dto/transaction-response.dto.js';
 export type TransactionFilters = {
     userId: string;
     type?: 'deposit' | 'withdrawal';
+    category?: 'purchase' | 'service' | 'cash_out' | 'other';
     startDate?: string;
     endDate?: string;
 };
