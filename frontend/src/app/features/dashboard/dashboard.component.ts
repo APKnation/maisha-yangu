@@ -47,4 +47,9 @@ export class DashboardComponent {
     const p = this.summary()?.profit ?? 0;
     return p > 0 ? 'text-poker-main' : p < 0 ? 'text-red-500' : 'text-poker-medium';
   });
+
+  protected playTimeHours() {
+    const m = this.summary()?.durationMinutes ?? 0;
+    return Math.round(m / 60);
+  }
 }

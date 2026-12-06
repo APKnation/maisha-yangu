@@ -8,7 +8,8 @@
 
 /* Active link indicator for sidebar */
 a.router-link-active {
-  @apply bg-poker-medium/10 text-white;
+  background-color: color-mix(in srgb, var(--color-poker-medium) 12%, transparent);
+  color: var(--color-poker-dark);
 }
 
 /* Mobile sidebar overlay */

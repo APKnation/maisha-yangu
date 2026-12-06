@@ -2,7 +2,7 @@
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold text-poker-dark">Dashboard</h1>
-      <p class="text-poker-medium">Welcome back, {{ (user() | async)?.name }}</p>
+      <p class="text-poker-medium">Welcome back, {{ (user | async)?.name }}</p>
     </div>
     <div class="flex gap-2">
       <a
@@ -67,7 +67,7 @@
         <div>
           <p class="text-sm text-poker-medium font-medium">Play Time</p>
           <p class="text-2xl font-bold text-poker-dark mt-1">
-            {{ summary()?.durationMinutes != null ? Math.round(summary()!.durationMinutes / 60) : 0 }}h
+            {{ summary()?.durationMinutes != null ? playTimeHours() : 0 }}h
           </p>
         </div>
         <div class="w-10 h-10 rounded-xl bg-poker-lightest flex items-center justify-center text-poker-medium">

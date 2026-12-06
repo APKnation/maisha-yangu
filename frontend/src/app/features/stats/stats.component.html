@@ -40,35 +40,35 @@
       <p class="text-poker-medium">Select a date range to view statistics.</p>
     </div>
   } @else {
-    const s = summary()!;
+    @let s = summary();
 
     <!-- Summary cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
       <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
         <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Total Profit</p>
-        <p class="text-3xl font-bold mt-1" [class]="s.profit > 0 ? 'text-poker-main' : s.profit < 0 ? 'text-red-500' : 'text-poker-medium'">
-          ${{ s.profit.toFixed(2) }}
+        <p class="text-3xl font-bold mt-1" [class]="s!.profit > 0 ? 'text-poker-main' : s!.profit < 0 ? 'text-red-500' : 'text-poker-medium'">
+          ${{ s!.profit.toFixed(2) }}
         </p>
         <p class="text-xs text-poker-medium mt-2">
-          {{ s.profit > 0 ? '+' : '' }}{{ profitPct(s) }}% ROI
+          {{ s!.profit > 0 ? '+' : '' }}{{ profitPct(s!) }}% ROI
         </p>
       </div>
 
       <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
         <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Sessions</p>
-        <p class="text-3xl font-bold text-poker-dark mt-1">{{ s.sessions }}</p>
-        <p class="text-xs text-poker-medium mt-2">{{ s.durationHours }} hrs played</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">{{ s!.sessions }}</p>
+        <p class="text-xs text-poker-medium mt-2">{{ s!.durationHours }} hrs played</p>
       </div>
 
       <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
         <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Buy-in</p>
-        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s.buyIn.toFixed(2) }}</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s!.buyIn.toFixed(2) }}</p>
         <p class="text-xs text-poker-medium mt-2">Total invested</p>
       </div>
 
       <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
         <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Cash Out</p>
-        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s.cashOut.toFixed(2) }}</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s!.cashOut.toFixed(2) }}</p>
         <p class="text-xs text-poker-medium mt-2">Total returned</p>
       </div>
     </div>
@@ -79,15 +79,15 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="p-4 bg-poker-lightest rounded-xl">
           <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Deposits</p>
-          <p class="text-xl font-bold text-poker-main mt-1">${{ s.deposits.toFixed(2) }}</p>
+          <p class="text-xl font-bold text-poker-main mt-1">${{ s!.deposits.toFixed(2) }}</p>
         </div>
         <div class="p-4 bg-red-50 rounded-xl">
           <p class="text-xs text-red-600 font-semibold uppercase tracking-wider">Withdrawals</p>
-          <p class="text-xl font-bold text-red-600 mt-1">${{ s.withdrawals.toFixed(2) }}</p>
+          <p class="text-xl font-bold text-red-600 mt-1">${{ s!.withdrawals.toFixed(2) }}</p>
         </div>
         <div class="p-4 bg-poker-lightest rounded-xl mt-4 md:mt-0">
           <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Net Bankroll</p>
-          <p class="text-xl font-bold text-poker-dark mt-1">${{ s.netBankroll.toFixed(2) }}</p>
+          <p class="text-xl font-bold text-poker-dark mt-1">${{ s!.netBankroll.toFixed(2) }}</p>
         </div>
       </div>
 
@@ -95,12 +95,12 @@
       <div class="mt-6 h-24 w-full bg-poker-lightest rounded-xl flex items-end gap-2 p-4">
         <div
           class="flex-1 bg-poker-main rounded-t-lg"
-          [style.height.%]="barHeight(s.deposits, s.withdrawals)"
+          [style.height.%]="barHeight(s!.deposits, s!.withdrawals)"
           title="Deposits"
         ></div>
         <div
           class="flex-1 bg-red-500 rounded-t-lg"
-          [style.height.%]="barHeight(s.withdrawals, s.deposits)"
+          [style.height.%]="barHeight(s!.withdrawals, s!.deposits)"
           title="Withdrawals"
         ></div>
       </div>
@@ -108,7 +108,7 @@
 
     <div class="text-center mt-4">
       <p class="text-sm text-poker-medium">
-        Range: {{ s.startDate }} to {{ s.endDate }}
+        Range: {{ s!.startDate }} to {{ s!.endDate }}
       </p>
     </div>
   }

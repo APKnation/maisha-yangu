@@ -52,7 +52,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-poker-medium/10">
-          @for (s of sessions(); track trackById) {
+          @for (s of sessions(); track trackById($index, s)) {
             <tr class="hover:bg-poker-lightest transition-colors group">
               <td class="py-4 px-4 text-poker-dark font-medium">{{ s.date }}</td>
               <td class="py-4 px-4 text-poker-dark">
