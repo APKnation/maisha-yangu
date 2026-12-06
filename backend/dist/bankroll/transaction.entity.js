@@ -29,7 +29,7 @@ __decorate([
     __metadata("design:type", String)
 ], BankrollTransaction.prototype, "userId", void 0);
 __decorate([
-    ManyToOne(() => User, (user) => user.transactions),
+    ManyToOne(() => User),
     JoinColumn({ name: 'userId' }),
     __metadata("design:type", User)
 ], BankrollTransaction.prototype, "user", void 0);

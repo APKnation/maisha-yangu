@@ -38,7 +38,7 @@ __decorate([
     __metadata("design:type", String)
 ], Session.prototype, "userId", void 0);
 __decorate([
-    ManyToOne(() => User, (user) => user.sessions),
+    ManyToOne(() => User),
     JoinColumn({ name: 'userId' }),
     __metadata("design:type", User)
 ], Session.prototype, "user", void 0);

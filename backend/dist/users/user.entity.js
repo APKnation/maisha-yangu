@@ -7,9 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, } from 'typeorm';
-import { Session } from '../sessions/session.entity.js';
-import { BankrollTransaction } from '../bankroll/transaction.entity.js';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, } from 'typeorm';
 let User = class User {
     id;
     email;
@@ -17,8 +15,6 @@ let User = class User {
     name;
     createdAt;
     updatedAt;
-    sessions;
-    transactions;
 };
 __decorate([
     PrimaryGeneratedColumn('uuid'),
@@ -44,14 +40,6 @@ __decorate([
     UpdateDateColumn(),
     __metadata("design:type", Date)
 ], User.prototype, "updatedAt", void 0);
-__decorate([
-    OneToMany(() => Session, (session) => session.user),
-    __metadata("design:type", Array)
-], User.prototype, "sessions", void 0);
-__decorate([
-    OneToMany(() => BankrollTransaction, (transaction) => transaction.user),
-    __metadata("design:type", Array)
-], User.prototype, "transactions", void 0);
 User = __decorate([
     Entity('users')
 ], User);

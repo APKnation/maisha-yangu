@@ -19,7 +19,7 @@ export class Session {
   @Column()
   userId: string;
 
-  @ManyToOne(() => User, (user) => user.sessions)
+  @ManyToOne(() => User)
   @JoinColumn({ name: 'userId' })
   user: User;
 

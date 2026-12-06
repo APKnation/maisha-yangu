@@ -18,7 +18,7 @@ export class BankrollTransaction {
   @Column()
   userId: string;
 
-  @ManyToOne(() => User, (user) => user.transactions)
+  @ManyToOne(() => User)
   @JoinColumn({ name: 'userId' })
   user: User;
 
