@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { SessionService } from '../../core/services/session.service';
 import type { RangeSummary } from '../../core/models/session.model';
 
 @Component({
   selector: 'app-stats',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './stats.component.html',
   styleUrl: './stats.component.css',
 })
