@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BankrollService } from '../../core/services/bankroll.service';
-import type { BankrollTransaction } from '../../core/models/bankroll.model';
+import { BankrollTransaction, TransactionCategory, TRANSACTION_CATEGORIES } from '../../core/models/bankroll.model';
 
 @Component({
   selector: 'app-bankroll',
@@ -22,9 +22,22 @@ export class BankrollComponent {
   protected readonly showForm = signal(false);
   protected readonly activeForm = signal<'deposit' | 'withdrawal'>('deposit');
 
+  protected readonly categories = TRANSACTION_CATEGORIES;
+
+  protected readonly withdrawalCategories: TransactionCategory[] = [
+    'purchase',
+    'service',
+    'cash_out',
+    'other',
+  ];
+
   protected readonly activeFormGroup = computed(() =>
     this.activeForm() === 'deposit' ? this.depositForm : this.withdrawalForm
   );
+
+  protected formControl(name: string) {
+    return (this.activeFormGroup() as any).get(name);
+  }
 
   protected readonly depositForm = this.fb.group({
     date: [new Date().toISOString().split('T')[0], Validators.required],
@@ -36,6 +49,7 @@ export class BankrollComponent {
   protected readonly withdrawalForm = this.fb.group({
     date: [new Date().toISOString().split('T')[0], Validators.required],
     amount: ['', [Validators.required, Validators.min(0.01)]],
+    category: ['purchase', Validators.required],
     method: ['cash'],
     notes: [''],
   });
@@ -74,6 +88,7 @@ export class BankrollComponent {
           amount: '',
           method: kind === 'deposit' ? 'card' : 'cash',
           notes: '',
+          ...(kind === 'withdrawal' && { category: 'purchase' }),
         });
         this.showForm.set(false);
         this.load();
@@ -92,4 +107,9 @@ export class BankrollComponent {
 
   protected readonly typeBadge = (t: string) =>
     t === 'deposit' ? 'bg-poker-light text-poker-dark' : 'bg-red-50 text-red-600';
+
+  protected readonly categoryBadge = (category: TransactionCategory | null) => {
+    const info = category ? this.categories[category] : this.categories['other'];
+    return info ? info.color : this.categories['other'].color;
+  };
 }
