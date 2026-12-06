@@ -1,0 +1,114 @@
+<div class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-poker-dark">Dashboard</h1>
+      <p class="text-poker-medium">Welcome back, {{ (user() | async)?.name }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a
+        routerLink="/sessions"
+        class="px-4 py-2 bg-poker-main text-white text-sm font-semibold rounded-lg hover:bg-poker-brand-hover transition-colors shadow-[0_0_12px_rgba(0,126,122,0.4)]"
+      >
+        Log Session
+      </a>
+      <a
+        routerLink="/daybook"
+        class="px-4 py-2 border border-poker-medium text-poker-dark text-sm font-semibold rounded-lg hover:bg-poker-surface transition-colors"
+      >
+        Daybook
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick stats cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-poker-medium font-medium">Balance</p>
+          <p class="text-2xl font-bold text-poker-dark mt-1">
+            ${{ balance()?.toFixed(2) ?? '0.00' }}
+          </p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-poker-lightest flex items-center justify-center text-poker-main">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2-3 .895-3-2 1.343-2 3-2zm0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-poker-medium font-medium">Today's Profit</p>
+          <p class="text-2xl font-bold mt-1" [class]="profitColor()">
+            ${{ summary()?.profit != null ? summary()!.profit.toFixed(2) : '0.00' }}
+          </p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-poker-lightest flex items-center justify-center text-poker-main">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-poker-medium font-medium">Sessions Today</p>
+          <p class="text-2xl font-bold text-poker-dark mt-1">{{ summary()?.sessions ?? 0 }}</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-poker-lightest flex items-center justify-center text-poker-medium">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-poker-medium font-medium">Play Time</p>
+          <p class="text-2xl font-bold text-poker-dark mt-1">
+            {{ summary()?.durationMinutes != null ? Math.round(summary()!.durationMinutes / 60) : 0 }}h
+          </p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-poker-lightest flex items-center justify-center text-poker-medium">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today summary detail -->
+  <div class="bg-white rounded-2xl shadow-card border border-poker-medium/20 p-6 card-lift">
+    <h2 class="text-lg font-bold text-poker-dark mb-4 flex items-center gap-2">
+      <svg class="w-5 h-5 text-poker-main" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+      Today's Summary ({{ today | date:'mediumDate' }})
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+      <div class="p-4 bg-poker-lightest rounded-xl">
+        <div class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Buy-in</div>
+        <div class="text-lg font-bold text-poker-dark">${{ summary()?.buyIn ?? 0 }}</div>
+      </div>
+      <div class="p-4 bg-poker-lightest rounded-xl">
+        <div class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Cash Out</div>
+        <div class="text-lg font-bold text-poker-dark">${{ summary()?.cashOut ?? 0 }}</div>
+      </div>
+      <div class="p-4 bg-poker-lightest rounded-xl">
+        <div class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Net Bankroll</div>
+        <div class="text-lg font-bold text-poker-dark">${{ summary()?.netBankroll ?? 0 }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-4">
+    <div class="flex-1">
+      <a routerLink="/sessions" class="block text-sm font-medium text-poker-main hover:text-poker-brand-hover">
+        View all sessions →
+      </a>
+    </div>
+    <div class="flex-1">
+      <a routerLink="/daybook" class="block text-sm font-medium text-poker-main hover:text-poker-brand-hover">
+        Add mood entry →
+      </a>
+    </div>
+  </div>
+</div>

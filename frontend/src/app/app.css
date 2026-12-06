@@ -1,0 +1,24 @@
+/* Root layout custom styles */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--color-poker-lightest);
+}
+
+/* Active link indicator for sidebar */
+a.router-link-active {
+  @apply bg-poker-medium/10 text-white;
+}
+
+/* Mobile sidebar overlay */
+@media (max-width: 1023px) {
+  nav {
+    transform: translateX(-100%);
+    transition: transform 250ms ease;
+  }
+  nav[aria-expanded="true"],
+  nav.show-sidebar {
+    transform: translateX(0);
+  }
+}

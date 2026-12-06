@@ -1,0 +1,115 @@
+<div class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-poker-dark">Statistics</h1>
+      <p class="text-poker-medium">Analyze your poker performance over time</p>
+    </div>
+    <div class="flex gap-2">
+      <label class="text-sm font-medium text-poker-dark">From</label>
+      <input
+        type="date"
+        [(ngModel)]="startDate"
+        class="px-3 py-2 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main"
+      />
+      <label class="text-sm font-medium text-poker-dark">To</label>
+      <input
+        type="date"
+        [(ngModel)]="endDate"
+        class="px-3 py-2 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main"
+      />
+      <button
+        (click)="load()"
+        class="px-4 py-2 bg-poker-main text-white text-sm font-semibold rounded-lg hover:bg-poker-brand-hover transition-colors"
+      >
+        Apply
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col items-center justify-center py-12 text-poker-medium">
+      <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+      <p class="mt-3">Loading stats...</p>
+    </div>
+  } @else if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+      {{ error() }}
+    </div>
+  } @else if (!summary()) {
+    <div class="bg-white rounded-2xl p-12 text-center shadow-card border border-poker-medium/20">
+      <p class="text-poker-medium">Select a date range to view statistics.</p>
+    </div>
+  } @else {
+    const s = summary()!;
+
+    <!-- Summary cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+        <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Total Profit</p>
+        <p class="text-3xl font-bold mt-1" [class]="s.profit > 0 ? 'text-poker-main' : s.profit < 0 ? 'text-red-500' : 'text-poker-medium'">
+          ${{ s.profit.toFixed(2) }}
+        </p>
+        <p class="text-xs text-poker-medium mt-2">
+          {{ s.profit > 0 ? '+' : '' }}{{ profitPct(s) }}% ROI
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+        <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Sessions</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">{{ s.sessions }}</p>
+        <p class="text-xs text-poker-medium mt-2">{{ s.durationHours }} hrs played</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+        <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Buy-in</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s.buyIn.toFixed(2) }}</p>
+        <p class="text-xs text-poker-medium mt-2">Total invested</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+        <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Cash Out</p>
+        <p class="text-3xl font-bold text-poker-dark mt-1">${{ s.cashOut.toFixed(2) }}</p>
+        <p class="text-xs text-poker-medium mt-2">Total returned</p>
+      </div>
+    </div>
+
+    <!-- Bankroll movement -->
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+      <h3 class="text-lg font-bold text-poker-dark mb-4">Bankroll Movement</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-4 bg-poker-lightest rounded-xl">
+          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Deposits</p>
+          <p class="text-xl font-bold text-poker-main mt-1">${{ s.deposits.toFixed(2) }}</p>
+        </div>
+        <div class="p-4 bg-red-50 rounded-xl">
+          <p class="text-xs text-red-600 font-semibold uppercase tracking-wider">Withdrawals</p>
+          <p class="text-xl font-bold text-red-600 mt-1">${{ s.withdrawals.toFixed(2) }}</p>
+        </div>
+        <div class="p-4 bg-poker-lightest rounded-xl mt-4 md:mt-0">
+          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Net Bankroll</p>
+          <p class="text-xl font-bold text-poker-dark mt-1">${{ s.netBankroll.toFixed(2) }}</p>
+        </div>
+      </div>
+
+      <!-- Simple bar visualization -->
+      <div class="mt-6 h-24 w-full bg-poker-lightest rounded-xl flex items-end gap-2 p-4">
+        <div
+          class="flex-1 bg-poker-main rounded-t-lg"
+          [style.height.%]="barHeight(s.deposits, s.withdrawals)"
+          title="Deposits"
+        ></div>
+        <div
+          class="flex-1 bg-red-500 rounded-t-lg"
+          [style.height.%]="barHeight(s.withdrawals, s.deposits)"
+          title="Withdrawals"
+        ></div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <p class="text-sm text-poker-medium">
+        Range: {{ s.startDate }} to {{ s.endDate }}
+      </p>
+    </div>
+  }
+</div>

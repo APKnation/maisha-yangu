@@ -1,0 +1,186 @@
+<div class="space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-poker-dark">Bankroll</h1>
+      <p class="text-poker-medium">Track deposits and withdrawals</p>
+    </div>
+    <button
+      (click)="showForm.set(!showForm())"
+      class="px-5 py-2.5 bg-poker-main text-white text-sm font-semibold rounded-lg hover:bg-poker-brand-hover transition-colors shadow-[0_0_12px_rgba(0,126,122,0.4)] flex items-center gap-2"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+      {{ showForm() ? 'Hide' : 'Add' }} Transaction
+    </button>
+  </div>
+
+  <!-- Balance card -->
+  <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm text-poker-medium font-medium uppercase tracking-wider">Current Balance</p>
+        <p class="text-4xl font-bold text-poker-dark mt-1">
+          ${{ balance()?.toFixed(2) ?? '0.00' }}
+        </p>
+      </div>
+      <div class="w-14 h-14 rounded-2xl bg-poker-lightest flex items-center justify-center text-2xl font-bold text-poker-main shadow-[0_0_16px_rgba(0,126,122,0.3)]">
+        $
+      </div>
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-poker-dark">New Transaction</h3>
+        <button
+          (click)="showForm.set(false)"
+          class="text-poker-medium hover:text-poker-dark"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <button
+            (click)="showForm.set(true)"
+            class="w-full py-2 rounded-lg border text-sm font-semibold transition-colors"
+            [class]="
+              'bg-poker-main text-white border-poker-main shadow-[0_0_12px_rgba(0,126,122,0.4)]'
+            "
+          >
+            <span class="flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15 8H9L12 2Z"></path><path d="M12 22L15 16H9L12 22Z"></path><path d="M4.929 4.929C7.05 7.05 7.05 10.179 4.929 12.3C2.807 14.422 1 17.55 1 21C1 24.435 3.807 27.561 7.243 29.684C7.5 29.941 7.757 30.071 8.014 30.071C8.272 30.071 8.529 29.941 8.786 29.684C12.222 27.561 15.35 24.435 15.35 21C15.35 17.55 13.543 14.422 11.421 12.3C9.3 10.179 9.3 7.05 11.421 4.929C13.543 2.807 16.671 1 21 1C24.435 1 27.561 3.807 29.684 7.243C29.941 7.5 30.071 7.757 30.071 8.014C30.071 8.272 29.941 8.529 29.684 8.786C27.561 12.222 24.435 15.35 21 15.35C17.55 15.35 14.422 13.543 12.3 11.421C10.179 9.3 7.05 9.3 4.929 11.421C2.807 13.543 1 16.671 1 21C1 17.55 2.807 14.422 4.929 12.3C7.05 10.179 7.05 7.05 4.929 4.929Z"></path></svg>
+              Deposit (+)
+            </span>
+          </button>
+        </div>
+        <div>
+          <button
+            (click)="showForm.set(true)"
+            class="w-full py-2 rounded-lg border text-sm font-semibold transition-colors"
+            [class]="
+              'bg-red-50 text-red-600 border-red-100 hover:bg-red-100'
+            "
+          >
+            <span class="flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15 8H9L12 2Z"></path><path d="M4.929 4.929C7.05 7.05 7.05 10.179 4.929 12.3C2.807 14.422 1 17.55 1 21C1 24.435 3.807 27.561 7.243 29.684C7.5 29.941 7.757 30.071 8.014 30.071C8.272 30.071 8.529 29.941 8.786 29.684C12.222 27.561 15.35 24.435 15.35 21C15.35 17.55 13.543 14.422 11.421 12.3C9.3 10.179 9.3 7.05 11.421 4.929C13.543 2.807 16.671 1 21 1C24.435 1 27.561 3.807 29.684 7.243C29.941 7.5 30.071 7.757 30.071 8.014C30.071 8.272 29.941 8.529 29.684 8.786C27.561 12.222 24.435 15.35 21 15.35C17.55 15.35 14.422 13.543 12.3 11.421C10.179 9.3 7.05 9.3 4.929 11.421C2.807 13.543 1 16.671 1 21C1 17.55 2.807 14.422 4.929 12.3C7.05 10.179 7.05 7.05 4.929 4.929Z"></path></svg>
+              Withdrawal (−)
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <form
+        (ngSubmit)="submit(activeForm)"
+        [formGroup]="activeFormGroup"
+        class="space-y-4"
+      >
+        <div>
+          <label class="block text-sm font-semibold text-poker-dark mb-1.5">Amount ($)</label>
+          <input
+            type="number"
+            step="0.01"
+            formControlName="amount"
+            class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main focus:outline-none transition-all"
+            [class.border-red-300]="activeFormGroup.get('amount')?.invalid && activeFormGroup.get('amount')?.touched"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-poker-dark mb-1.5">Date</label>
+            <input
+              type="date"
+              formControlName="date"
+              class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main focus:outline-none transition-all"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-poker-dark mb-1.5">Method</label>
+            <input
+              type="text"
+              formControlName="method"
+              class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main focus:outline-none transition-all"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-poker-dark mb-1.5">Notes</label>
+          <input
+            type="text"
+            formControlName="notes"
+            placeholder="Optional notes"
+            class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main focus:outline-none transition-all"
+          />
+        </div>
+        <button
+          type="submit"
+          [disabled]="activeFormGroup.invalid"
+          class="w-full px-4 py-3 bg-poker-main text-white font-semibold rounded-lg hover:bg-poker-brand-hover disabled:opacity-60 transition-colors shadow-[0_0_12px_rgba(0,126,122,0.4)]"
+        >
+          Record Transaction
+        </button>
+      </form>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-6">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Transactions list -->
+  <div class="bg-white rounded-2xl shadow-card border border-poker-medium/20 card-lift overflow-hidden">
+    <div class="p-6 border-b border-poker-medium/20">
+      <h3 class="text-lg font-bold text-poker-dark">Transactions</h3>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-poker-medium/20">
+            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Date</th>
+            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Type</th>
+            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider text-right">Amount</th>
+            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Method</th>
+            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-poker-medium/10">
+          @for (t of transactions(); track t.id) {
+            <tr class="hover:bg-poker-lightest transition-colors">
+              <td class="py-4 px-4 text-poker-dark font-medium">{{ t.date }}</td>
+              <td class="py-4 px-4">
+                <span
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold"
+                  [class]="typeBadge(t.type)"
+                >
+                  {{ t.type === 'deposit' ? 'Deposit' : 'Withdrawal' }}
+                </span>
+              </td>
+              <td class="py-4 px-4 text-right font-mono font-semibold">
+                {{
+                  t.type === 'deposit' ? '+' : '-'
+                }}${{ t.amount.toFixed(2) }}
+              </td>
+              <td class="py-4 px-4 text-poker-medium text-sm">{{ t.method }}</td>
+              <td class="py-4 px-4 text-right">
+                <button
+                  (click)="remove(t.id)"
+                  class="text-red-500 hover:text-red-600 text-sm"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (transactions().length === 0 && !loading()) {
+      <div class="p-8 text-center text-poker-medium">
+        No transactions yet. Add your first deposit or withdrawal.
+      </div>
+    }
+  </div>
+</div>
