@@ -26,8 +26,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     TypeOrmModule.forRootAsync({
       useFactory: (): TypeOrmModuleOptions => ({
-        type: 'better-sqlite3',
-        database: process.env.SQLITE_DB ?? 'pocket.sqlite',
+        type: 'postgres',
+        host: process.env.DB_HOST ?? 'localhost',
+        port: parseInt(process.env.DB_PORT ?? '5432', 10),
+        username: process.env.DB_USERNAME ?? 'postgres',
+        password: process.env.DB_PASSWORD ?? 'postgres',
+        database: process.env.DB_DATABASE ?? 'pocket_tracker',
         synchronize: process.env.DB_SYNC === 'false' ? false : true,
         logging: process.env.DB_LOGGING === 'true',
         entities: [User, Session, BankrollTransaction, DaybookEntry],

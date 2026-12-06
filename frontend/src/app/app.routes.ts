@@ -1,11 +1,12 @@
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { CanActivateFn } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 
 export const requireAuth: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.isAuthenticated();
+  const router = inject(Router);
+  return auth.isAuthenticated() ? true : router.createUrlTree(['/login']);
 };
 
 export const routes: Routes = [

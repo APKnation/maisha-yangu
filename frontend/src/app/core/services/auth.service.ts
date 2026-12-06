@@ -1,7 +1,15 @@
-import { Injectable } from '@angular/core';
+import {
+  Inject,
+  Injectable,
+  PLATFORM_ID,
+  signal,
+  WritableSignal,
+} from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AuthResponse,
   LoginDto,
@@ -15,14 +23,26 @@ const USER_KEY = 'pocket_auth_user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private currentUserSubject = new BehaviorSubject<User | null>(this.getStoredUser());
-  currentUser$ = this.currentUserSubject.asObservable();
+  private currentUser: WritableSignal<User | null>;
+  currentUser$: Observable<User | null>;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: object,
+  ) {
+    this.currentUser = signal<User | null>(this.getStoredUser());
+    this.currentUser$ = toObservable(this.currentUser);
+  }
+
+  private getStorage(): Storage | null {
+    return isPlatformBrowser(this.platformId) ? localStorage : null;
+  }
 
   private getStoredUser(): User | null {
+    const storage = this.getStorage();
+    if (!storage) return null;
     try {
-      const raw = localStorage.getItem(USER_KEY);
+      const raw = storage.getItem(USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
@@ -30,19 +50,27 @@ export class AuthService {
   }
 
   private setSession(response: AuthResponse): void {
-    localStorage.setItem(TOKEN_KEY, response.accessToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
-    this.currentUserSubject.next(response.user);
+    const storage = this.getStorage();
+    if (storage) {
+      storage.setItem(TOKEN_KEY, response.accessToken);
+      storage.setItem(USER_KEY, JSON.stringify(response.user));
+    }
+    this.currentUser.set(response.user);
   }
 
   clearSession(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    this.currentUserSubject.next(null);
+    const storage = this.getStorage();
+    if (storage) {
+      storage.removeItem(TOKEN_KEY);
+      storage.removeItem(USER_KEY);
+    }
+    this.currentUser.set(null);
   }
 
   getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    const storage = this.getStorage();
+    if (!storage) return null;
+    return storage.getItem(TOKEN_KEY);
   }
 
   isAuthenticated(): boolean {
@@ -50,7 +78,7 @@ export class AuthService {
   }
 
   getCurrentUser(): User | null {
-    return this.currentUserSubject.value;
+    return this.currentUser();
   }
 
   register(dto: RegisterDto): Observable<AuthResponse> {
