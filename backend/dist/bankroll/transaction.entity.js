@@ -9,11 +9,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, } from 'typeorm';
 import { User } from '../users/user.entity.js';
+export const TRANSACTION_CATEGORIES = [
+    'deposit',
+    'purchase',
+    'service',
+    'cash_out',
+    'other',
+];
 let BankrollTransaction = class BankrollTransaction {
     id;
     userId;
     user;
     type;
+    category;
     amount;
     date;
     method;
@@ -37,6 +45,10 @@ __decorate([
     Column({ type: 'varchar', length: 20 }),
     __metadata("design:type", String)
 ], BankrollTransaction.prototype, "type", void 0);
+__decorate([
+    Column({ type: 'varchar', length: 20, nullable: true }),
+    __metadata("design:type", Object)
+], BankrollTransaction.prototype, "category", void 0);
 __decorate([
     Column({ type: 'decimal', precision: 12, scale: 2 }),
     __metadata("design:type", Number)
