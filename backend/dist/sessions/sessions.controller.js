@@ -10,81 +10,88 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Post, Get, Patch, Delete, Body, Param, Query, UseGuards, } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { SessionsService } from './sessions.service.js';
-import { CreateSessionDto } from './dto/create-session.dto.js';
-import { UpdateSessionDto } from './dto/update-session.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
 let SessionsController = class SessionsController {
-    sessionsService;
-    constructor(sessionsService) {
-        this.sessionsService = sessionsService;
+    sessions;
+    constructor(sessions) {
+        this.sessions = sessions;
     }
-    async create(user, createSessionDto) {
-        return this.sessionsService.create(user.id, createSessionDto);
+    ping() {
+        return 'ok';
     }
-    async findAll(user, filters) {
-        return this.sessionsService.findAll(user.id, {
-            ...filters,
-            userId: user.id,
-        });
+    create(data) {
+        return this.sessions.create(data.userId, data.dto);
     }
-    async findOne(user, id) {
-        return this.sessionsService.findOne(id, user.id);
+    findAll(filters) {
+        return this.sessions.findAll(filters.userId, filters);
     }
-    async update(user, id, updateSessionDto) {
-        return this.sessionsService.update(id, user.id, updateSessionDto);
+    findOne({ id, userId }) {
+        return this.sessions.findOne(id, userId);
     }
-    async remove(user, id) {
-        await this.sessionsService.remove(id, user.id);
+    update(data) {
+        return this.sessions.update(data.id, data.userId, data.dto);
+    }
+    async remove({ id, userId }) {
+        await this.sessions.remove(id, userId);
         return { message: `Session ${id} deleted.` };
+    }
+    summary(data) {
+        return this.sessions.summary(data.userId, data.startDate, data.endDate);
     }
 };
 __decorate([
-    Post(),
-    __param(0, User()),
-    __param(1, Body()),
+    MessagePattern(PATTERNS.ping),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, CreateSessionDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], SessionsController.prototype, "ping", null);
+__decorate([
+    MessagePattern(PATTERNS.sessions.create),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], SessionsController.prototype, "create", null);
 __decorate([
-    Get(),
-    __param(0, User()),
-    __param(1, Query()),
+    MessagePattern(PATTERNS.sessions.findAll),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], SessionsController.prototype, "findAll", null);
 __decorate([
-    Get(':id'),
-    __param(0, User()),
-    __param(1, Param('id')),
+    MessagePattern(PATTERNS.sessions.findOne),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], SessionsController.prototype, "findOne", null);
 __decorate([
-    Patch(':id'),
-    __param(0, User()),
-    __param(1, Param('id')),
-    __param(2, Body()),
+    MessagePattern(PATTERNS.sessions.update),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, UpdateSessionDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], SessionsController.prototype, "update", null);
 __decorate([
-    Delete(':id'),
-    __param(0, User()),
-    __param(1, Param('id')),
+    MessagePattern(PATTERNS.sessions.remove),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], SessionsController.prototype, "remove", null);
+__decorate([
+    MessagePattern(PATTERNS.sessions.summary),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], SessionsController.prototype, "summary", null);
 SessionsController = __decorate([
-    Controller('sessions'),
-    UseGuards(JwtAuthGuard),
+    Controller(),
     __metadata("design:paramtypes", [SessionsService])
 ], SessionsController);
 export { SessionsController };

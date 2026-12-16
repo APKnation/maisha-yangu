@@ -7,10 +7,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Session } from './session.entity.js';
-import { User } from '../users/user.entity.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
 import { SessionResponseDto } from './dto/session-response.dto.js';
+import { money } from '../common/day.js';
 
 export interface SessionFilters {
   userId: string;
@@ -18,6 +18,28 @@ export interface SessionFilters {
   startDate?: string; // YYYY-MM-DD
   endDate?: string; // YYYY-MM-DD
 }
+
+export interface SessionTotals {
+  sessions: number;
+  buyIn: number;
+  closedBuyIn: number;
+  cashOut: number;
+  profit: number;
+  durationMinutes: number;
+}
+
+export interface SessionSummary extends SessionTotals {
+  byDate: Array<SessionTotals & { date: string }>;
+}
+
+const emptyTotals = (): SessionTotals => ({
+  sessions: 0,
+  buyIn: 0,
+  closedBuyIn: 0,
+  cashOut: 0,
+  profit: 0,
+  durationMinutes: 0,
+});
 
 @Injectable()
 export class SessionsService {
@@ -102,8 +124,12 @@ export class SessionsService {
       throw new ForbiddenException('You do not own this session.');
     }
 
+    // An explicit `cashOut: null` re-opens the session; omitting it keeps the value.
     Object.assign(session, updateSessionDto, {
-      cashOut: updateSessionDto.cashOut ?? session.cashOut,
+      cashOut:
+        updateSessionDto.cashOut === undefined
+          ? session.cashOut
+          : updateSessionDto.cashOut,
     });
     const saved = await this.sessionRepository.save(session);
     this.logger.log(`Session updated: ${saved.id}`);
@@ -121,6 +147,45 @@ export class SessionsService {
     }
     await this.sessionRepository.remove(session);
     this.logger.log(`Session deleted: ${id}`);
+  }
+
+  /** Totals used by the bankroll, journal and stats services. */
+  async summary(
+    userId: string,
+    startDate?: string,
+    endDate?: string,
+  ): Promise<SessionSummary> {
+    const query = this.sessionRepository.createQueryBuilder('session');
+    query.where('session.userId = :userId', { userId });
+    if (startDate) {
+      query.andWhere('session.date >= :startDate', { startDate });
+    }
+    if (endDate) query.andWhere('session.date <= :endDate', { endDate });
+    query.orderBy('session.date', 'ASC');
+
+    const total: SessionTotals = emptyTotals();
+    const days = new Map<string, SessionTotals>();
+    for (const session of await query.getMany()) {
+      const day = days.get(session.date) ?? emptyTotals();
+      days.set(session.date, day);
+      for (const bucket of [total, day]) {
+        const buyIn = Number(session.buyIn);
+        bucket.sessions += 1;
+        bucket.buyIn = money(bucket.buyIn + buyIn);
+        bucket.durationMinutes += session.durationMinutes;
+        // Open sessions have no result yet.
+        if (session.cashOut !== null) {
+          const cashOut = Number(session.cashOut);
+          bucket.closedBuyIn = money(bucket.closedBuyIn + buyIn);
+          bucket.cashOut = money(bucket.cashOut + cashOut);
+          bucket.profit = money(bucket.profit + cashOut - buyIn);
+        }
+      }
+    }
+    return {
+      ...total,
+      byDate: [...days].map(([date, totals]) => ({ date, ...totals })),
+    };
   }
 
   private toResponse(session: Session): SessionResponseDto {

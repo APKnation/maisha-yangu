@@ -1,45 +1,64 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../../core/services/session.service';
 import type { RangeSummary } from '../../core/models/session.model';
+import { errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-stats',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [],
   templateUrl: './stats.component.html',
   styleUrl: './stats.component.css',
 })
 export class StatsComponent {
-  private sessionSvc = inject(SessionService);
+  private api = inject(SessionService);
 
+  protected readonly money = money;
+  protected readonly tone = tone;
+  protected readonly presets = [7, 30, 90, 365];
+  protected readonly start = signal(localDay(-29));
+  protected readonly end = signal(localDay());
   protected readonly summary = signal<RangeSummary | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
-  protected readonly startDate = signal(new Date().toISOString().split('T')[0]);
-  protected readonly endDate = signal(new Date().toISOString().split('T')[0]);
+
+  /** Bar heights as a share of the largest daily swing. */
+  protected readonly bars = computed(() => {
+    const days = this.summary()?.byDate ?? [];
+    const peak = Math.max(1, ...days.map((d) => Math.abs(d.profit)));
+    return days.map((d) => ({ ...d, size: (Math.abs(d.profit) / peak) * 100 }));
+  });
 
   constructor() {
     this.load();
   }
 
-  load() {
-    this.loading.set(true);
-    this.sessionSvc.range(this.startDate(), this.endDate()).subscribe({
-      next: (s) => this.summary.set(s),
-      error: () => this.error.set('Failed to load stats.'),
-      complete: () => this.loading.set(false),
-    });
+  preset(days: number) {
+    this.start.set(localDay(1 - days));
+    this.end.set(localDay());
+    this.load();
   }
 
-  protected readonly profitPct = (summary: RangeSummary) => {
-    const buyIn = summary.buyIn || 1;
-    return Math.round((summary.profit / buyIn) * 100);
-  };
+  isPreset(days: number) {
+    return this.end() === localDay() && this.start() === localDay(1 - days);
+  }
 
-  protected barHeight = (value: number, max: number) => {
-    if (!max) return 0;
-    return Math.max(20, Math.round((value / max) * 70));
-  };
+  load() {
+    if (!this.start() || !this.end() || this.start() > this.end()) {
+      this.error.set('Choose a start date on or before the end date.');
+      return;
+    }
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.range(this.start(), this.end()).subscribe({
+      next: (s) => {
+        this.summary.set(s);
+        this.loading.set(false);
+      },
+      error: (e) => {
+        this.summary.set(null);
+        this.error.set(errorText(e, 'Failed to load stats.'));
+        this.loading.set(false);
+      },
+    });
+  }
 }

@@ -1,70 +1,52 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { SessionsService } from './sessions.service.js';
-import { CreateSessionDto } from './dto/create-session.dto.js';
-import { UpdateSessionDto } from './dto/update-session.dto.js';
-import { SessionResponseDto } from './dto/session-response.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
-import { SessionFilters } from './sessions.service.js';
+import type { SessionFilters } from './sessions.service.js';
+import type { CreateSessionDto } from './dto/create-session.dto.js';
+import type { UpdateSessionDto } from './dto/update-session.dto.js';
 
-@Controller('sessions')
-@UseGuards(JwtAuthGuard)
+type Owned = { userId: string; id: string };
+
+@Controller()
 export class SessionsController {
-  constructor(private readonly sessionsService: SessionsService) {}
+  constructor(private readonly sessions: SessionsService) {}
 
-  @Post()
-  async create(
-    @User() user: { id: string },
-    @Body() createSessionDto: CreateSessionDto,
-  ): Promise<SessionResponseDto> {
-    return this.sessionsService.create(user.id, createSessionDto);
+  @MessagePattern(PATTERNS.ping)
+  ping() {
+    return 'ok';
   }
 
-  @Get()
-  async findAll(
-    @User() user: { id: string },
-    @Query()
-    filters: SessionFilters & { userId?: string },
-  ): Promise<SessionResponseDto[]> {
-    return this.sessionsService.findAll(user.id, {
-      ...filters,
-      userId: user.id,
-    });
+  @MessagePattern(PATTERNS.sessions.create)
+  create(@Payload() data: { userId: string; dto: CreateSessionDto }) {
+    return this.sessions.create(data.userId, data.dto);
   }
 
-  @Get(':id')
-  async findOne(
-    @User() user: { id: string },
-    @Param('id') id: string,
-  ): Promise<SessionResponseDto> {
-    return this.sessionsService.findOne(id, user.id);
+  @MessagePattern(PATTERNS.sessions.findAll)
+  findAll(@Payload() filters: SessionFilters) {
+    return this.sessions.findAll(filters.userId, filters);
   }
 
-  @Patch(':id')
-  async update(
-    @User() user: { id: string },
-    @Param('id') id: string,
-    @Body() updateSessionDto: UpdateSessionDto,
-  ): Promise<SessionResponseDto> {
-    return this.sessionsService.update(id, user.id, updateSessionDto);
+  @MessagePattern(PATTERNS.sessions.findOne)
+  findOne(@Payload() { id, userId }: Owned) {
+    return this.sessions.findOne(id, userId);
   }
 
-  @Delete(':id')
-  async remove(
-    @User() user: { id: string },
-    @Param('id') id: string,
-  ): Promise<{ message: string }> {
-    await this.sessionsService.remove(id, user.id);
+  @MessagePattern(PATTERNS.sessions.update)
+  update(@Payload() data: Owned & { dto: UpdateSessionDto }) {
+    return this.sessions.update(data.id, data.userId, data.dto);
+  }
+
+  @MessagePattern(PATTERNS.sessions.remove)
+  async remove(@Payload() { id, userId }: Owned) {
+    await this.sessions.remove(id, userId);
     return { message: `Session ${id} deleted.` };
+  }
+
+  @MessagePattern(PATTERNS.sessions.summary)
+  summary(
+    @Payload() data: { userId: string; startDate?: string; endDate?: string },
+  ) {
+    return this.sessions.summary(data.userId, data.startDate, data.endDate);
   }
 }

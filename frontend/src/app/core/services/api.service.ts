@@ -1,35 +1,25 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { AuthService } from './auth.service';
+import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../api.config';
 
-const API = 'http://localhost:3000';
-
+/** The auth interceptor adds the token; this only knows the gateway address. */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  private auth = inject(AuthService);
 
-  private headers(): HttpHeaders {
-    const token = this.auth.getToken();
-    return new HttpHeaders({
-      Authorization: token ? `Bearer ${token}` : '',
-      'Content-Type': 'application/json',
-    });
-  }
-
-  get<T>(path: string) {
-    return this.http.get<T>(`${API}${path}`, { headers: this.headers() });
+  get<T>(path: string, params: Record<string, string> = {}) {
+    return this.http.get<T>(`${API_URL}${path}`, { params });
   }
 
   post<T>(path: string, body: unknown) {
-    return this.http.post<T>(`${API}${path}`, body, { headers: this.headers() });
+    return this.http.post<T>(`${API_URL}${path}`, body);
   }
 
   patch<T>(path: string, body: unknown) {
-    return this.http.patch<T>(`${API}${path}`, body, { headers: this.headers() });
+    return this.http.patch<T>(`${API_URL}${path}`, body);
   }
 
   delete(path: string) {
-    return this.http.delete(`${API}${path}`, { headers: this.headers() });
+    return this.http.delete(`${API_URL}${path}`);
   }
 }

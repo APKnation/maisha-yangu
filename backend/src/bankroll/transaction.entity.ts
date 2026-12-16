@@ -3,10 +3,8 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { User } from '../users/user.entity.js';
 
 export type TransactionType = 'deposit' | 'withdrawal';
 
@@ -21,16 +19,15 @@ export const TRANSACTION_CATEGORIES: TransactionCategory[] = [
 ];
 
 @Entity('bankroll_transactions')
+@Index(['userId', 'date'])
 export class BankrollTransaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  // Keep `uuid`: the column predates the service split, and changing its type
+  // would make schema sync drop it.
+  @Column({ type: 'uuid' })
   userId: string;
-
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'userId' })
-  user: User;
 
   @Column({ type: 'varchar', length: 20 })
   type: TransactionType;
@@ -39,7 +36,7 @@ export class BankrollTransaction {
   @Column({ type: 'varchar', length: 20, nullable: true })
   category: TransactionCategory | null;
 
-  /** Amount in dollars (positive). */
+  /** Amount in Tanzanian shillings (positive). */
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   amount: number;
 

@@ -1,55 +1,38 @@
-import { Component, inject, signal, computed, effect } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
-import type { DailySummary } from '../../core/models/session.model';
+import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
+import type { BalanceResponse } from '../../core/models/bankroll.model';
+import { MOODS, errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe],
+  imports: [AsyncPipe, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
-  private auth = inject(AuthService);
-  private sessionSvc = inject(SessionService);
-  private bankrollSvc = inject(BankrollService);
+  private sessions = inject(SessionService);
+  private bankroll = inject(BankrollService);
 
-  protected readonly user = this.auth.currentUser$;
-  protected readonly summary = signal<DailySummary | null>(null);
-  protected readonly balance = signal<number | null>(null);
-  protected readonly loading = signal(false);
-  protected readonly today = new Date().toISOString().split('T')[0];
+  protected readonly user = inject(AuthService).currentUser$;
+  protected readonly money = money;
+  protected readonly tone = tone;
+  protected readonly moods = MOODS;
+  protected readonly today = signal<DailySummary | null>(null);
+  protected readonly month = signal<RangeSummary | null>(null);
+  protected readonly balance = signal<BalanceResponse | null>(null);
+  protected readonly recent = signal<PokerSession[]>([]);
+  protected readonly error = signal<string | null>(null);
 
   constructor() {
-    effect(() => {
-      this.loadData();
-    });
-  }
-
-  loadData() {
-    this.loading.set(true);
-    this.sessionSvc.daily(this.today).subscribe({
-      next: (s) => this.summary.set(s),
-      error: () => this.summary.set(null),
-    });
-    this.bankrollSvc.balance().subscribe({
-      next: (b) => this.balance.set(b.balance),
-      error: () => this.balance.set(null),
-      complete: () => this.loading.set(false),
-    });
-  }
-
-  protected readonly profitColor = computed(() => {
-    const p = this.summary()?.profit ?? 0;
-    return p > 0 ? 'text-poker-main' : p < 0 ? 'text-red-500' : 'text-poker-medium';
-  });
-
-  protected playTimeHours() {
-    const m = this.summary()?.durationMinutes ?? 0;
-    return Math.round(m / 60);
+    const fail = (e: unknown) => this.error.set(errorText(e, 'Some figures could not be loaded.'));
+    this.sessions.daily(localDay()).subscribe({ next: (v) => this.today.set(v), error: fail });
+    this.sessions.range(localDay(-29), localDay()).subscribe({ next: (v) => this.month.set(v), error: fail });
+    this.bankroll.balance().subscribe({ next: (v) => this.balance.set(v), error: fail });
+    this.sessions.list().subscribe({ next: (v) => this.recent.set(v.slice(0, 5)), error: fail });
   }
 }

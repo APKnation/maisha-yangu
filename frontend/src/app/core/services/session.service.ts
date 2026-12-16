@@ -16,9 +16,8 @@ export class SessionService {
     return this.api.post<PokerSession>('/sessions', dto);
   }
 
-  list(filters?: { gameType?: string; startDate?: string; endDate?: string }) {
-    return this.api.get<PokerSession[]>('/sessions');
-    // Note: filters are applied server-side via query params; keep simple here.
+  list(gameType?: string) {
+    return this.api.get<PokerSession[]>('/sessions', gameType ? { gameType } : {});
   }
 
   get(id: string) {

@@ -1,78 +1,73 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import type { ClientProxy } from '@nestjs/microservices';
+import { call, PATTERNS } from '../common/services.js';
+import type { SessionSummary } from '../sessions/sessions.service.js';
 import { DaybookService } from './daybook.service.js';
-import { CreateDaybookEntryDto } from './dto/create-daybook-entry.dto.js';
-import { UpdateDaybookEntryDto } from './dto/update-daybook-entry.dto.js';
-import { DaybookEntryResponseDto } from './dto/daybook-entry-response.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
-import { WeeklyInsight } from './daybook.service.js';
+import type { CreateDaybookEntryDto } from './dto/create-daybook-entry.dto.js';
+import type { UpdateDaybookEntryDto } from './dto/update-daybook-entry.dto.js';
 
-@Controller('daybook')
-@UseGuards(JwtAuthGuard)
+type Owned = { userId: string; id: string };
+
+@Controller()
 export class DaybookController {
-  constructor(private readonly daybookService: DaybookService) {}
+  constructor(
+    private readonly daybook: DaybookService,
+    @Inject('SESSIONS') private readonly sessions: ClientProxy,
+  ) {}
 
-  @Post()
-  async create(
-    @User() user: { id: string },
-    @Body() createDaybookEntryDto: CreateDaybookEntryDto,
-  ): Promise<DaybookEntryResponseDto> {
-    return this.daybookService.create(user.id, createDaybookEntryDto);
+  @MessagePattern(PATTERNS.ping)
+  ping() {
+    return 'ok';
   }
 
-  @Get()
-  async findAll(
-    @User() user: { id: string },
-  ): Promise<DaybookEntryResponseDto[]> {
-    return this.daybookService.findAll(user.id);
+  @MessagePattern(PATTERNS.journal.create)
+  create(@Payload() data: { userId: string; dto: CreateDaybookEntryDto }) {
+    return this.daybook.create(data.userId, data.dto);
   }
 
-  @Get('weekly')
-  async getWeeklyInsight(
-    @User() user: { id: string },
-    @Query('startDate') startDate: string,
-  ): Promise<WeeklyInsight> {
-    if (!startDate) {
-      throw new Error(
-        'Query parameter "startDate" (YYYY-MM-DD) is required.',
-      );
-    }
-    return this.daybookService.getWeeklyInsight(user.id, startDate);
+  @MessagePattern(PATTERNS.journal.findAll)
+  findAll(@Payload() { userId }: { userId: string }) {
+    return this.daybook.findAll(userId);
   }
 
-  @Get(':id')
-  async findOne(
-    @User() user: { id: string },
-    @Param('id') id: string,
-  ): Promise<DaybookEntryResponseDto> {
-    return this.daybookService.findOne(id, user.id);
+  @MessagePattern(PATTERNS.journal.findOne)
+  findOne(@Payload() { id, userId }: Owned) {
+    return this.daybook.findOne(id, userId);
   }
 
-  @Patch(':id')
-  async update(
-    @User() user: { id: string },
-    @Param('id') id: string,
-    @Body() updateDaybookEntryDto: UpdateDaybookEntryDto,
-  ): Promise<DaybookEntryResponseDto> {
-    return this.daybookService.update(id, user.id, updateDaybookEntryDto);
+  @MessagePattern(PATTERNS.journal.update)
+  update(@Payload() data: Owned & { dto: UpdateDaybookEntryDto }) {
+    return this.daybook.update(data.id, data.userId, data.dto);
   }
 
-  @Delete(':id')
-  async remove(
-    @User() user: { id: string },
-    @Param('id') id: string,
-  ): Promise<{ message: string }> {
-    await this.daybookService.remove(id, user.id);
+  @MessagePattern(PATTERNS.journal.remove)
+  async remove(@Payload() { id, userId }: Owned) {
+    await this.daybook.remove(id, userId);
     return { message: `Journal entry ${id} deleted.` };
+  }
+
+  /** Mood for each day next to what was played. Still works if sessions is down. */
+  @MessagePattern(PATTERNS.journal.weekly)
+  async weekly(@Payload() data: { userId: string; startDate: string }) {
+    const week = await this.daybook.getWeeklyInsight(
+      data.userId,
+      data.startDate,
+    );
+    const played = await call<SessionSummary>(
+      this.sessions,
+      PATTERNS.sessions.summary,
+      { userId: data.userId, startDate: week.startDate, endDate: week.endDate },
+    ).catch(() => null);
+    const byDate = new Map(played?.byDate.map((d) => [d.date, d]));
+    return {
+      ...week,
+      sessionProfit: played?.profit ?? null,
+      daily: week.daily.map((day) => ({
+        ...day,
+        sessions: played ? (byDate.get(day.date)?.sessions ?? 0) : null,
+        profit: byDate.get(day.date)?.profit ?? null,
+      })),
+    };
   }
 }

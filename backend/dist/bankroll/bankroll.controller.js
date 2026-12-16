@@ -10,93 +10,116 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Post, Get, Delete, Body, Param, Query, UseGuards, } from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { call, PATTERNS } from '../common/services.js';
+import { money } from '../common/day.js';
 import { BankrollService } from './bankroll.service.js';
-import { DepositDto } from './dto/deposit.dto.js';
-import { WithdrawalDto } from './dto/withdrawal.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
 let BankrollController = class BankrollController {
-    bankrollService;
-    constructor(bankrollService) {
-        this.bankrollService = bankrollService;
+    bankroll;
+    sessions;
+    constructor(bankroll, sessions) {
+        this.bankroll = bankroll;
+        this.sessions = sessions;
     }
-    async deposit(user, depositDto) {
-        return this.bankrollService.deposit(user.id, depositDto);
+    ping() {
+        return 'ok';
     }
-    async withdrawal(user, withdrawalDto) {
-        return this.bankrollService.withdrawal(user.id, withdrawalDto);
+    deposit(data) {
+        return this.bankroll.deposit(data.userId, data.dto);
     }
-    async findAll(user, filters) {
-        return this.bankrollService.findAll(user.id, {
-            ...filters,
-            userId: user.id,
-        });
+    withdrawal(data) {
+        return this.bankroll.withdrawal(data.userId, data.dto);
     }
-    async getBalance(user) {
-        const balance = await this.bankrollService.getBalance(user.id);
-        return { balance };
+    findAll(filters) {
+        return this.bankroll.findAll(filters.userId, filters);
     }
-    async getTotals(user, startDate, endDate) {
-        return this.bankrollService.getTotals(user.id, startDate, endDate);
+    async balance({ userId }) {
+        const [cashFlow, played] = await Promise.all([
+            this.bankroll.getBalance(userId),
+            call(this.sessions, PATTERNS.sessions.summary, {
+                userId,
+            }),
+        ]);
+        return {
+            balance: money(cashFlow + played.profit),
+            cashFlow: money(cashFlow),
+            sessionProfit: played.profit,
+        };
     }
-    async remove(user, id) {
-        await this.bankrollService.remove(id, user.id);
+    async totals({ userId, startDate, endDate }) {
+        const [totals, played] = await Promise.all([
+            this.bankroll.getTotals(userId, startDate, endDate),
+            call(this.sessions, PATTERNS.sessions.summary, {
+                userId,
+                startDate,
+                endDate,
+            }),
+        ]);
+        return {
+            deposits: money(totals.deposits),
+            withdrawals: money(totals.withdrawals),
+            net: money(totals.net),
+            sessionProfit: played.profit,
+        };
+    }
+    async remove({ id, userId }) {
+        await this.bankroll.remove(id, userId);
         return { message: `Transaction ${id} deleted.` };
     }
 };
 __decorate([
-    Post('deposit'),
-    __param(0, User()),
-    __param(1, Body()),
+    MessagePattern(PATTERNS.ping),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, DepositDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], BankrollController.prototype, "ping", null);
+__decorate([
+    MessagePattern(PATTERNS.bankroll.deposit),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], BankrollController.prototype, "deposit", null);
 __decorate([
-    Post('withdrawal'),
-    __param(0, User()),
-    __param(1, Body()),
+    MessagePattern(PATTERNS.bankroll.withdrawal),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, WithdrawalDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], BankrollController.prototype, "withdrawal", null);
 __decorate([
-    Get(),
-    __param(0, User()),
-    __param(1, Query()),
+    MessagePattern(PATTERNS.bankroll.findAll),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
 ], BankrollController.prototype, "findAll", null);
 __decorate([
-    Get('balance'),
-    __param(0, User()),
+    MessagePattern(PATTERNS.bankroll.balance),
+    __param(0, Payload()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], BankrollController.prototype, "getBalance", null);
+], BankrollController.prototype, "balance", null);
 __decorate([
-    Get('totals'),
-    __param(0, User()),
-    __param(1, Query('startDate')),
-    __param(2, Query('endDate')),
+    MessagePattern(PATTERNS.bankroll.totals),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], BankrollController.prototype, "getTotals", null);
+], BankrollController.prototype, "totals", null);
 __decorate([
-    Delete(':id'),
-    __param(0, User()),
-    __param(1, Param('id')),
+    MessagePattern(PATTERNS.bankroll.remove),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], BankrollController.prototype, "remove", null);
 BankrollController = __decorate([
-    Controller('bankroll'),
-    UseGuards(JwtAuthGuard),
-    __metadata("design:paramtypes", [BankrollService])
+    Controller(),
+    __param(1, Inject('SESSIONS')),
+    __metadata("design:paramtypes", [BankrollService, Function])
 ], BankrollController);
 export { BankrollController };
 //# sourceMappingURL=bankroll.controller.js.map

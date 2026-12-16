@@ -1,37 +1,45 @@
+import type { ClientProxy } from '@nestjs/microservices';
 import { BankrollService } from './bankroll.service.js';
-import { DepositDto } from './dto/deposit.dto.js';
-import { WithdrawalDto } from './dto/withdrawal.dto.js';
-import { TransactionResponseDto } from './dto/transaction-response.dto.js';
-import { TransactionFilters } from './bankroll.service.js';
+import type { TransactionFilters } from './bankroll.service.js';
+import type { DepositDto } from './dto/deposit.dto.js';
+import type { WithdrawalDto } from './dto/withdrawal.dto.js';
+type Range = {
+    userId: string;
+    startDate?: string;
+    endDate?: string;
+};
 export declare class BankrollController {
-    private readonly bankrollService;
-    constructor(bankrollService: BankrollService);
-    deposit(user: {
-        id: string;
-    }, depositDto: DepositDto): Promise<TransactionResponseDto>;
-    withdrawal(user: {
-        id: string;
-    }, withdrawalDto: WithdrawalDto): Promise<TransactionResponseDto>;
-    findAll(user: {
-        id: string;
-    }, filters: TransactionFilters & {
-        userId?: string;
-    }): Promise<TransactionResponseDto[]>;
-    getBalance(user: {
-        id: string;
+    private readonly bankroll;
+    private readonly sessions;
+    constructor(bankroll: BankrollService, sessions: ClientProxy);
+    ping(): string;
+    deposit(data: {
+        userId: string;
+        dto: DepositDto;
+    }): Promise<import("./dto/transaction-response.dto.js").TransactionResponseDto>;
+    withdrawal(data: {
+        userId: string;
+        dto: WithdrawalDto;
+    }): Promise<import("./dto/transaction-response.dto.js").TransactionResponseDto>;
+    findAll(filters: TransactionFilters): Promise<import("./dto/transaction-response.dto.js").TransactionResponseDto[]>;
+    balance({ userId }: {
+        userId: string;
     }): Promise<{
         balance: number;
+        cashFlow: number;
+        sessionProfit: number;
     }>;
-    getTotals(user: {
-        id: string;
-    }, startDate?: string, endDate?: string): Promise<{
+    totals({ userId, startDate, endDate }: Range): Promise<{
         deposits: number;
         withdrawals: number;
         net: number;
+        sessionProfit: number;
     }>;
-    remove(user: {
+    remove({ id, userId }: {
         id: string;
-    }, id: string): Promise<{
+        userId: string;
+    }): Promise<{
         message: string;
     }>;
 }
+export {};

@@ -1,3 +1,1 @@
-import { AuthGuard } from '@nestjs/passport';
-
-export class LocalAuthGuard extends AuthGuard('local') {}
+export {}; // Login is handled by the gateway and identity service. Safe to delete.

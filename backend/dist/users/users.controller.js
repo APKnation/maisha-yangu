@@ -10,39 +10,37 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Param, UseGuards, } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { UsersService } from './users.service.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
         this.usersService = usersService;
     }
-    async getMe(user) {
-        return this.usersService.findOne(user.id);
+    ping() {
+        return 'ok';
     }
-    async findOne(id) {
+    findOne({ id }) {
         return this.usersService.findOne(id);
     }
 };
 __decorate([
-    Get('me'),
-    __param(0, User()),
+    MessagePattern(PATTERNS.ping),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "ping", null);
+__decorate([
+    MessagePattern(PATTERNS.identity.findUser),
+    __param(0, Payload()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], UsersController.prototype, "getMe", null);
-__decorate([
-    Get(':id'),
-    __param(0, Param('id')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:returntype", void 0)
 ], UsersController.prototype, "findOne", null);
 UsersController = __decorate([
-    Controller('users'),
-    UseGuards(JwtAuthGuard),
+    Controller(),
     __metadata("design:paramtypes", [UsersService])
 ], UsersController);
 export { UsersController };

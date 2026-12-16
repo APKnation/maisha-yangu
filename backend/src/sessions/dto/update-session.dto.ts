@@ -1,21 +1,19 @@
+import { IsDay, MAX_AMOUNT } from '../../common/day.js';
 import {
   IsString,
   IsNotEmpty,
-  IsDateString,
   IsEnum,
   IsOptional,
   IsNumber,
   Min,
+  Max,
   MaxLength,
 } from 'class-validator';
 import type { GameType } from '../session.entity.js';
 
 export class UpdateSessionDto {
   @IsOptional()
-  @IsDateString(
-    {},
-    { message: 'Date must be a valid date in YYYY-MM-DD format.' },
-  )
+  @IsDay()
   date?: string;
 
   @IsOptional()
@@ -36,6 +34,7 @@ export class UpdateSessionDto {
     { message: 'Buy-in must be a valid number with up to 2 decimals.' },
   )
   @Min(0, { message: 'Buy-in cannot be negative.' })
+  @Max(MAX_AMOUNT, { message: 'Amount is too large.' })
   buyIn?: number;
 
   @IsOptional()
@@ -44,6 +43,7 @@ export class UpdateSessionDto {
     { message: 'Cash-out must be a valid number with up to 2 decimals.' },
   )
   @Min(0, { message: 'Cash-out cannot be negative.' })
+  @Max(MAX_AMOUNT, { message: 'Amount is too large.' })
   cashOut?: number | null;
 
   @IsOptional()

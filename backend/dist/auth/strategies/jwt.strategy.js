@@ -10,16 +10,14 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { jwtSecret } from '../../common/config.js';
 let JwtAuthStrategy = class JwtAuthStrategy extends PassportStrategy(Strategy) {
-    configService;
-    constructor(configService) {
+    constructor() {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: configService.get('JWT_SECRET') ?? 'dev-secret-change-me',
+            secretOrKey: jwtSecret(),
         });
-        this.configService = configService;
     }
     async validate(payload) {
         return { id: payload.sub, email: payload.email };
@@ -27,7 +25,7 @@ let JwtAuthStrategy = class JwtAuthStrategy extends PassportStrategy(Strategy) {
 };
 JwtAuthStrategy = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [ConfigService])
+    __metadata("design:paramtypes", [])
 ], JwtAuthStrategy);
 export { JwtAuthStrategy };
 //# sourceMappingURL=jwt.strategy.js.map

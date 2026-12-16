@@ -10,115 +10,96 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var StatsService_1;
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Session } from '../sessions/session.entity.js';
-import { BankrollTransaction } from '../bankroll/transaction.entity.js';
-let StatsService = StatsService_1 = class StatsService {
-    sessionRepository;
-    transactionRepository;
-    logger = new Logger(StatsService_1.name);
-    constructor(sessionRepository, transactionRepository) {
-        this.sessionRepository = sessionRepository;
-        this.transactionRepository = transactionRepository;
+import { Inject, Injectable } from '@nestjs/common';
+import { call, PATTERNS } from '../common/services.js';
+import { money } from '../common/day.js';
+let StatsService = class StatsService {
+    sessions;
+    bankroll;
+    journal;
+    constructor(sessions, bankroll, journal) {
+        this.sessions = sessions;
+        this.bankroll = bankroll;
+        this.journal = journal;
     }
     async getDailySummary(userId, date) {
-        const [sessions, transactions] = await Promise.all([
-            this.sessionRepository.find({
-                where: { userId, date },
-            }),
-            this.transactionRepository.find({
-                where: { userId, date },
-            }),
-        ]);
-        let buyIn = 0;
-        let cashOut = 0;
-        let profit = 0;
-        let durationMinutes = 0;
-        for (const session of sessions) {
-            buyIn += Number(session.buyIn);
-            if (session.cashOut !== null) {
-                cashOut += Number(session.cashOut);
-                profit += Number(session.profit ?? 0);
-            }
-            durationMinutes += session.durationMinutes;
-        }
-        let deposits = 0;
-        let withdrawals = 0;
-        for (const tx of transactions) {
-            const amount = Number(tx.amount);
-            if (tx.type === 'deposit')
-                deposits += amount;
-            else
-                withdrawals += amount;
-        }
+        const { played, cash, entries } = await this.gather(userId, date, date);
         return {
             date,
-            sessions: sessions.length,
-            buyIn,
-            cashOut,
-            profit,
-            durationMinutes,
-            deposits,
-            withdrawals,
-            netBankroll: deposits - withdrawals,
+            sessions: played.sessions,
+            buyIn: played.buyIn,
+            cashOut: played.cashOut,
+            profit: played.profit,
+            durationMinutes: played.durationMinutes,
+            deposits: cash.deposits,
+            withdrawals: cash.withdrawals,
+            netBankroll: cash.net,
+            mood: entries.find((e) => e.date === date)?.mood ?? null,
         };
     }
     async getRangeSummary(userId, startDate, endDate) {
-        const [sessions, transactions] = await Promise.all([
-            this.sessionRepository.find({
-                where: { userId },
-            }),
-            this.transactionRepository.find({
-                where: { userId },
-            }),
-        ]);
-        const inRange = (date) => date >= startDate && date <= endDate;
-        const filteredSessions = sessions.filter((s) => inRange(s.date));
-        const filteredTransactions = transactions.filter((t) => inRange(t.date));
-        let buyIn = 0;
-        let cashOut = 0;
-        let profit = 0;
-        let durationMinutes = 0;
-        for (const session of filteredSessions) {
-            buyIn += Number(session.buyIn);
-            if (session.cashOut !== null) {
-                cashOut += Number(session.cashOut);
-                profit += Number(session.profit ?? 0);
-            }
-            durationMinutes += session.durationMinutes;
-        }
-        let deposits = 0;
-        let withdrawals = 0;
-        for (const tx of filteredTransactions) {
-            const amount = Number(tx.amount);
-            if (tx.type === 'deposit')
-                deposits += amount;
-            else
-                withdrawals += amount;
-        }
+        const { played, cash, entries } = await this.gather(userId, startDate, endDate);
         return {
             startDate,
             endDate,
-            sessions: filteredSessions.length,
-            buyIn,
-            cashOut,
-            profit,
-            durationHours: Math.round((durationMinutes / 60) * 100) / 100,
-            deposits,
-            withdrawals,
-            netBankroll: deposits - withdrawals,
+            sessions: played.sessions,
+            buyIn: played.buyIn,
+            cashOut: played.cashOut,
+            profit: played.profit,
+            roi: played.closedBuyIn
+                ? money((played.profit / played.closedBuyIn) * 100)
+                : null,
+            durationHours: money(played.durationMinutes / 60),
+            deposits: cash.deposits,
+            withdrawals: cash.withdrawals,
+            netBankroll: cash.net,
+            byDate: played.byDate.map(({ date, sessions, profit }) => ({
+                date,
+                sessions,
+                profit,
+            })),
+            moodPerformance: this.byMood(played, entries, startDate, endDate),
         };
     }
+    async gather(userId, startDate, endDate) {
+        const range = { userId, startDate, endDate };
+        const [played, cash, entries] = await Promise.all([
+            call(this.sessions, PATTERNS.sessions.summary, range),
+            call(this.bankroll, PATTERNS.bankroll.totals, range),
+            call(this.journal, PATTERNS.journal.findAll, {
+                userId,
+            }),
+        ]);
+        return { played, cash, entries };
+    }
+    byMood(played, entries, startDate, endDate) {
+        const days = new Map(played.byDate.map((d) => [d.date, d]));
+        const moods = new Map();
+        for (const entry of entries) {
+            const day = days.get(entry.date);
+            if (!day || entry.date < startDate || entry.date > endDate)
+                continue;
+            const row = moods.get(entry.mood) ?? {
+                mood: entry.mood,
+                label: entry.moodLabel,
+                days: 0,
+                sessions: 0,
+                profit: 0,
+            };
+            row.days += 1;
+            row.sessions += day.sessions;
+            row.profit = money(row.profit + day.profit);
+            moods.set(entry.mood, row);
+        }
+        return [...moods.values()].sort((a, b) => a.mood - b.mood);
+    }
 };
-StatsService = StatsService_1 = __decorate([
+StatsService = __decorate([
     Injectable(),
-    __param(0, InjectRepository(Session)),
-    __param(1, InjectRepository(BankrollTransaction)),
-    __metadata("design:paramtypes", [Repository,
-        Repository])
+    __param(0, Inject('SESSIONS')),
+    __param(1, Inject('BANKROLL')),
+    __param(2, Inject('JOURNAL')),
+    __metadata("design:paramtypes", [Function, Function, Function])
 ], StatsService);
 export { StatsService };
 //# sourceMappingURL=stats.service.js.map

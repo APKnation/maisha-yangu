@@ -5,7 +5,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { APP_FILTER } from '@nestjs/core';
+import { config } from '../common/config.js';
+import { database } from '../common/database.js';
+import { RpcErrorFilter } from '../common/rpc-exception.filter.js';
 import { SessionsService } from './sessions.service.js';
 import { SessionsController } from './sessions.controller.js';
 import { Session } from './session.entity.js';
@@ -13,10 +16,12 @@ let SessionsModule = class SessionsModule {
 };
 SessionsModule = __decorate([
     Module({
-        imports: [TypeOrmModule.forFeature([Session])],
-        providers: [SessionsService],
+        imports: [config(), ...database([Session])],
+        providers: [
+            SessionsService,
+            { provide: APP_FILTER, useClass: RpcErrorFilter },
+        ],
         controllers: [SessionsController],
-        exports: [SessionsService],
     })
 ], SessionsModule);
 export { SessionsModule };

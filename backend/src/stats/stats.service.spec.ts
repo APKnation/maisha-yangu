@@ -1,122 +1,49 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { TypeOrmModule, getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { of } from 'rxjs';
+import type { ClientProxy } from '@nestjs/microservices';
 import { StatsService } from './stats.service.js';
-import { User } from '../users/user.entity.js';
-import { Session } from '../sessions/session.entity.js';
-import { BankrollTransaction } from '../bankroll/transaction.entity.js';
+
+const clientReturning = (value: unknown) =>
+  ({ send: vi.fn(() => of(value)) }) as unknown as ClientProxy;
 
 describe('StatsService', () => {
-  let service: StatsService;
-  let sessionRepository: Repository<Session>;
-  let transactionRepository: Repository<BankrollTransaction>;
-  let userRepository: Repository<User>;
-  const userId = 'user-1';
+  const day = {
+    sessions: 2,
+    buyIn: 150,
+    closedBuyIn: 100,
+    cashOut: 130,
+    profit: 30,
+    durationMinutes: 90,
+  };
+  const service = new StatsService(
+    clientReturning({ ...day, byDate: [{ date: '2026-01-05', ...day }] }),
+    clientReturning({ deposits: 200, withdrawals: 50, net: 150 }),
+    clientReturning([
+      { date: '2026-01-05', mood: 4, moodLabel: 'Good' },
+      { date: '2025-12-01', mood: 1, moodLabel: 'Terrible' },
+    ]),
+  );
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [
-        TypeOrmModule.forRoot({
-          type: 'better-sqlite3',
-          database: ':memory:',
-          entities: [User, Session, BankrollTransaction],
-          synchronize: true,
-          logging: false,
-        }),
-        TypeOrmModule.forFeature([Session, BankrollTransaction, User]),
-      ],
-      providers: [StatsService],
-    }).compile();
-
-    service = module.get(StatsService);
-    sessionRepository = module.get(getRepositoryToken(Session));
-    transactionRepository = module.get(getRepositoryToken(BankrollTransaction));
-    userRepository = module.get(getRepositoryToken(User));
-
-    await userRepository.save({
-      id: userId,
-      email: 'user1@example.com',
-      name: 'User One',
-      password: 'hashed',
-    } as User);
+  it('combines the three services into a daily summary', async () => {
+    await expect(
+      service.getDailySummary('u', '2026-01-05'),
+    ).resolves.toMatchObject({
+      sessions: 2,
+      profit: 30,
+      netBankroll: 150,
+      mood: 4,
+    });
   });
 
-  beforeEach(async () => {
-    // Seed two sessions for 2026-01-05 (one closed, one open) and bankroll moves.
-    await sessionRepository.save({
-      userId,
-      date: '2026-01-05',
-      gameType: 'cash',
-      stakes: '$1/$2',
-      buyIn: 100,
-      cashOut: 150,
-      durationMinutes: 120,
-    } as Session);
-    await sessionRepository.save({
-      userId,
-      date: '2026-01-05',
-      gameType: 'tournament',
-      stakes: '$50 MTT',
-      buyIn: 50,
-      cashOut: null,
-      durationMinutes: 300,
-    } as Session);
-    await sessionRepository.save({
-      userId,
-      date: '2026-01-06',
-      gameType: 'cash',
-      stakes: '$1/$2',
-      buyIn: 100,
-      cashOut: 80,
-      durationMinutes: 90,
-    } as Session);
-
-    await transactionRepository.save({
-      userId,
-      type: 'deposit',
-      amount: 200,
-      date: '2026-01-05',
-      method: 'card',
-      notes: null,
-    } as BankrollTransaction);
-    await transactionRepository.save({
-      userId,
-      type: 'withdrawal',
-      amount: 40,
-      date: '2026-01-05',
-      method: 'cash',
-      notes: null,
-    } as BankrollTransaction);
-  });
-
-  it('should return a daily summary', async () => {
-    const summary = await service.getDailySummary(userId, '2026-01-05');
-
-    expect(summary.date).toBe('2026-01-05');
-    expect(summary.sessions).toBe(2);
-    expect(summary.buyIn).toBe(150); // 100 + 50
-    expect(summary.cashOut).toBe(150); // only the closed session
-    expect(summary.profit).toBe(50); // 150 - 100 (closed only)
-    expect(summary.durationMinutes).toBe(420); // 120 + 300
-    expect(summary.deposits).toBe(200);
-    expect(summary.withdrawals).toBe(40);
-    expect(summary.netBankroll).toBe(160); // 200 - 40
-  });
-
-  it('should return a range summary', async () => {
-    const summary = await service.getRangeSummary(
-      userId,
-      '2026-01-05',
-      '2026-01-06',
+  it('computes ROI from finished sessions and ignores out-of-range moods', async () => {
+    const range = await service.getRangeSummary(
+      'u',
+      '2026-01-01',
+      '2026-01-31',
     );
-
-    expect(summary.sessions).toBe(3);
-    expect(summary.buyIn).toBe(250); // 100 + 50 + 100
-    expect(summary.cashOut).toBe(230); // 150 + 80
-    expect(summary.profit).toBe(30); // 50 + (80 - 100)
-    expect(summary.durationHours).toBe(8.5); // (120 + 300 + 90) / 60
-    expect(summary.deposits).toBe(200);
-    expect(summary.withdrawals).toBe(40);
-    expect(summary.netBankroll).toBe(160);
+    expect(range.roi).toBe(30);
+    expect(range.durationHours).toBe(1.5);
+    expect(range.moodPerformance).toEqual([
+      { mood: 4, label: 'Good', days: 1, sessions: 2, profit: 30 },
+    ]);
   });
 });

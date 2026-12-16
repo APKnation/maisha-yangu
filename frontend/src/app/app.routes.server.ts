@@ -1,8 +1,4 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
-export const serverRoutes: ServerRoute[] = [
-  {
-    path: '**',
-    renderMode: RenderMode.Prerender
-  }
-];
+/** The session lives in localStorage, so guarded pages can only render in the browser. */
+export const serverRoutes: ServerRoute[] = [{ path: '**', renderMode: RenderMode.Client }];

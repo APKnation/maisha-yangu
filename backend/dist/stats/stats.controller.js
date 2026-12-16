@@ -10,48 +10,47 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Query, UseGuards, } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { StatsService } from './stats.service.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
 let StatsController = class StatsController {
-    statsService;
-    constructor(statsService) {
-        this.statsService = statsService;
+    stats;
+    constructor(stats) {
+        this.stats = stats;
     }
-    async getDailySummary(user, date) {
-        if (!date) {
-            throw new Error('Query parameter "date" (YYYY-MM-DD) is required.');
-        }
-        return this.statsService.getDailySummary(user.id, date);
+    ping() {
+        return 'ok';
     }
-    async getRangeSummary(user, startDate, endDate) {
-        if (!startDate || !endDate) {
-            throw new Error('Query parameters "startDate" and "endDate" (YYYY-MM-DD) are required.');
-        }
-        return this.statsService.getRangeSummary(user.id, startDate, endDate);
+    daily(data) {
+        return this.stats.getDailySummary(data.userId, data.date);
+    }
+    range(data) {
+        return this.stats.getRangeSummary(data.userId, data.startDate, data.endDate);
     }
 };
 __decorate([
-    Get('daily'),
-    __param(0, User()),
-    __param(1, Query('date')),
+    MessagePattern(PATTERNS.ping),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
-    __metadata("design:returntype", Promise)
-], StatsController.prototype, "getDailySummary", null);
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], StatsController.prototype, "ping", null);
 __decorate([
-    Get('range'),
-    __param(0, User()),
-    __param(1, Query('startDate')),
-    __param(2, Query('endDate')),
+    MessagePattern(PATTERNS.stats.daily),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, String]),
-    __metadata("design:returntype", Promise)
-], StatsController.prototype, "getRangeSummary", null);
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], StatsController.prototype, "daily", null);
+__decorate([
+    MessagePattern(PATTERNS.stats.range),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], StatsController.prototype, "range", null);
 StatsController = __decorate([
-    Controller('stats'),
-    UseGuards(JwtAuthGuard),
+    Controller(),
     __metadata("design:paramtypes", [StatsService])
 ], StatsController);
 export { StatsController };

@@ -7,8 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, } from 'typeorm';
-import { User } from '../users/user.entity.js';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index, } from 'typeorm';
 export const TRANSACTION_CATEGORIES = [
     'deposit',
     'purchase',
@@ -19,7 +18,6 @@ export const TRANSACTION_CATEGORIES = [
 let BankrollTransaction = class BankrollTransaction {
     id;
     userId;
-    user;
     type;
     category;
     amount;
@@ -33,14 +31,9 @@ __decorate([
     __metadata("design:type", String)
 ], BankrollTransaction.prototype, "id", void 0);
 __decorate([
-    Column(),
+    Column({ type: 'uuid' }),
     __metadata("design:type", String)
 ], BankrollTransaction.prototype, "userId", void 0);
-__decorate([
-    ManyToOne(() => User),
-    JoinColumn({ name: 'userId' }),
-    __metadata("design:type", User)
-], BankrollTransaction.prototype, "user", void 0);
 __decorate([
     Column({ type: 'varchar', length: 20 }),
     __metadata("design:type", String)
@@ -70,7 +63,8 @@ __decorate([
     __metadata("design:type", Date)
 ], BankrollTransaction.prototype, "createdAt", void 0);
 BankrollTransaction = __decorate([
-    Entity('bankroll_transactions')
+    Entity('bankroll_transactions'),
+    Index(['userId', 'date'])
 ], BankrollTransaction);
 export { BankrollTransaction };
 //# sourceMappingURL=transaction.entity.js.map

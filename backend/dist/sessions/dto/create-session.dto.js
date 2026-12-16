@@ -7,7 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsString, IsNotEmpty, IsDateString, IsEnum, IsOptional, IsNumber, Min, MaxLength, } from 'class-validator';
+import { IsDay, MAX_AMOUNT } from '../../common/day.js';
+import { IsString, IsNotEmpty, IsEnum, IsOptional, IsNumber, Min, Max, MaxLength, } from 'class-validator';
 export class CreateSessionDto {
     date;
     gameType;
@@ -19,7 +20,7 @@ export class CreateSessionDto {
     notes;
 }
 __decorate([
-    IsDateString({}, { message: 'Date must be a valid date in YYYY-MM-DD format.' }),
+    IsDay(),
     __metadata("design:type", String)
 ], CreateSessionDto.prototype, "date", void 0);
 __decorate([
@@ -35,12 +36,14 @@ __decorate([
 __decorate([
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Buy-in must be a valid number with up to 2 decimals.' }),
     Min(0, { message: 'Buy-in cannot be negative.' }),
+    Max(MAX_AMOUNT, { message: 'Amount is too large.' }),
     __metadata("design:type", Number)
 ], CreateSessionDto.prototype, "buyIn", void 0);
 __decorate([
     IsOptional(),
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Cash-out must be a valid number with up to 2 decimals.' }),
     Min(0, { message: 'Cash-out cannot be negative.' }),
+    Max(MAX_AMOUNT, { message: 'Amount is too large.' }),
     __metadata("design:type", Object)
 ], CreateSessionDto.prototype, "cashOut", void 0);
 __decorate([

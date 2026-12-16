@@ -43,7 +43,7 @@ export class BankrollService {
     });
     const saved = await this.transactionRepository.save(transaction);
     this.logger.log(
-      `Deposit created: ${saved.id} ($${depositDto.amount}) for user ${userId}`,
+      `Deposit created: ${saved.id} (TSh ${depositDto.amount}) for user ${userId}`,
     );
 
     return this.toResponse(saved);
@@ -64,7 +64,7 @@ export class BankrollService {
     });
     const saved = await this.transactionRepository.save(transaction);
     this.logger.log(
-      `Withdrawal created: ${saved.id} ($${withdrawalDto.amount}) for user ${userId}`,
+      `Withdrawal created: ${saved.id} (TSh ${withdrawalDto.amount}) for user ${userId}`,
     );
 
     return this.toResponse(saved);

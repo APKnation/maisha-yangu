@@ -5,7 +5,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { APP_FILTER } from '@nestjs/core';
+import { config } from '../common/config.js';
+import { database } from '../common/database.js';
+import { RpcErrorFilter } from '../common/rpc-exception.filter.js';
+import { clients } from '../common/services.js';
 import { BankrollService } from './bankroll.service.js';
 import { BankrollController } from './bankroll.controller.js';
 import { BankrollTransaction } from './transaction.entity.js';
@@ -13,10 +17,12 @@ let BankrollModule = class BankrollModule {
 };
 BankrollModule = __decorate([
     Module({
-        imports: [TypeOrmModule.forFeature([BankrollTransaction])],
-        providers: [BankrollService],
+        imports: [config(), ...database([BankrollTransaction]), clients('SESSIONS')],
+        providers: [
+            BankrollService,
+            { provide: APP_FILTER, useClass: RpcErrorFilter },
+        ],
         controllers: [BankrollController],
-        exports: [BankrollService],
     })
 ], BankrollModule);
 export { BankrollModule };

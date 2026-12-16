@@ -1,57 +1,43 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BankrollService } from '../../core/services/bankroll.service';
-import { BankrollTransaction, TransactionCategory, TRANSACTION_CATEGORIES } from '../../core/models/bankroll.model';
+import {
+  BalanceResponse,
+  BankrollTransaction,
+  TransactionCategory,
+  TRANSACTION_CATEGORIES,
+  TxType,
+} from '../../core/models/bankroll.model';
+import { errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-bankroll',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './bankroll.component.html',
   styleUrl: './bankroll.component.css',
 })
 export class BankrollComponent {
-  private bankrollSvc = inject(BankrollService);
+  private api = inject(BankrollService);
   private fb = inject(FormBuilder);
 
-  protected readonly balance = signal<number | null>(null);
+  protected readonly money = money;
+  protected readonly tone = tone;
+  protected readonly categories = TRANSACTION_CATEGORIES;
+  protected readonly withdrawalCategories: TransactionCategory[] = ['purchase', 'service', 'cash_out', 'other'];
+  protected readonly balance = signal<BalanceResponse | null>(null);
   protected readonly transactions = signal<BankrollTransaction[]>([]);
   protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly showForm = signal(false);
-  protected readonly activeForm = signal<'deposit' | 'withdrawal'>('deposit');
+  protected readonly kind = signal<TxType>('deposit');
 
-  protected readonly categories = TRANSACTION_CATEGORIES;
-
-  protected readonly withdrawalCategories: TransactionCategory[] = [
-    'purchase',
-    'service',
-    'cash_out',
-    'other',
-  ];
-
-  protected readonly activeFormGroup = computed(() =>
-    this.activeForm() === 'deposit' ? this.depositForm : this.withdrawalForm
-  );
-
-  protected formControl(name: string) {
-    return (this.activeFormGroup() as any).get(name);
-  }
-
-  protected readonly depositForm = this.fb.group({
-    date: [new Date().toISOString().split('T')[0], Validators.required],
-    amount: ['', [Validators.required, Validators.min(0.01)]],
-    method: ['card'],
-    notes: [''],
-  });
-
-  protected readonly withdrawalForm = this.fb.group({
-    date: [new Date().toISOString().split('T')[0], Validators.required],
-    amount: ['', [Validators.required, Validators.min(0.01)]],
-    category: ['purchase', Validators.required],
-    method: ['cash'],
-    notes: [''],
+  protected readonly form = this.fb.group({
+    date: [localDay(), Validators.required],
+    amount: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    category: ['purchase' as TransactionCategory],
+    method: ['card', Validators.maxLength(50)],
+    notes: ['', Validators.maxLength(1000)],
   });
 
   constructor() {
@@ -59,57 +45,55 @@ export class BankrollComponent {
   }
 
   load() {
-    this.loading.set(true);
-    this.bankrollSvc.balance().subscribe({
-      next: (b) => this.balance.set(b.balance),
-      error: () => this.balance.set(null),
+    this.api.balance().subscribe({
+      next: (b) => this.balance.set(b),
+      error: (e) => {
+        this.balance.set(null);
+        this.error.set(errorText(e, 'Balance is unavailable.'));
+      },
     });
-    this.bankrollSvc.list().subscribe({
-      next: (t) => this.transactions.set(t.sort((a, b) => (a.date < b.date ? 1 : -1))),
-      error: () => this.error.set('Failed to load transactions.'),
-      complete: () => this.loading.set(false),
+    this.api.list().subscribe({
+      next: (t) => {
+        this.transactions.set(t);
+        this.loading.set(false);
+      },
+      error: (e) => {
+        this.error.set(errorText(e, 'Failed to load transactions.'));
+        this.loading.set(false);
+      },
     });
   }
 
-  submit(kind: 'deposit' | 'withdrawal') {
-    const form = kind === 'deposit' ? this.depositForm : this.withdrawalForm;
-    if (form.invalid) {
-      form.markAllAsTouched();
+  submit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
-    const obs =
-      kind === 'deposit'
-        ? this.bankrollSvc.deposit(form.value as any)
-        : this.bankrollSvc.withdrawal(form.value as any);
-    obs.subscribe({
+    const { category, amount, date, method, notes } = this.form.getRawValue();
+    const dto = { date: date!, amount: amount!, method: method || null, notes: notes || null };
+    const request =
+      this.kind() === 'deposit' ? this.api.deposit(dto) : this.api.withdrawal({ ...dto, category });
+    this.saving.set(true);
+    this.error.set(null);
+    request.subscribe({
       next: () => {
-        form.reset({
-          date: new Date().toISOString().split('T')[0],
-          amount: '',
-          method: kind === 'deposit' ? 'card' : 'cash',
-          notes: '',
-          ...(kind === 'withdrawal' && { category: 'purchase' }),
-        });
+        this.saving.set(false);
         this.showForm.set(false);
+        this.form.reset({ date: localDay(), category: 'purchase', method: 'card', notes: '' });
         this.load();
       },
-      error: () => this.error.set(`Failed to record ${kind}.`),
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to record the transaction.'));
+      },
     });
   }
 
   remove(id: string) {
     if (!confirm('Remove this transaction?')) return;
-    this.bankrollSvc.remove(id).subscribe({
-      next: () => this.transactions.set(this.transactions().filter((t) => t.id !== id)),
-      error: () => this.error.set('Failed to remove transaction.'),
+    this.api.remove(id).subscribe({
+      next: () => this.load(),
+      error: (e) => this.error.set(errorText(e, 'Failed to remove the transaction.')),
     });
   }
-
-  protected readonly typeBadge = (t: string) =>
-    t === 'deposit' ? 'bg-poker-light text-poker-dark' : 'bg-red-50 text-red-600';
-
-  protected readonly categoryBadge = (category: TransactionCategory | null) => {
-    const info = category ? this.categories[category] : this.categories['other'];
-    return info ? info.color : this.categories['other'].color;
-  };
 }

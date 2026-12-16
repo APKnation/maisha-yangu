@@ -1,69 +1,105 @@
 import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SessionService } from '../../core/services/session.service';
-import type { PokerSession } from '../../core/models/session.model';
+import type { CreateSessionDto, GameType, PokerSession } from '../../core/models/session.model';
+import { errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-sessions',
-  standalone: true,
-  imports: [CommonModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './sessions.component.html',
   styleUrl: './sessions.component.css',
 })
 export class SessionsComponent {
-  private sessionSvc = inject(SessionService);
-  private router = inject(Router);
+  private api = inject(SessionService);
+  private fb = inject(FormBuilder);
 
+  protected readonly money = money;
+  protected readonly tone = tone;
   protected readonly sessions = signal<PokerSession[]>([]);
   protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly filter = signal<GameType | ''>('');
+  /** null: form closed, 'new': creating, otherwise the id being edited. */
+  protected readonly editing = signal<string | null>(null);
+
+  protected readonly form = this.fb.group({
+    date: [localDay(), Validators.required],
+    gameType: ['cash' as GameType, Validators.required],
+    stakes: ['', [Validators.required, Validators.maxLength(50)]],
+    buyIn: [null as number | null, [Validators.required, Validators.min(0)]],
+    cashOut: [null as number | null, Validators.min(0)],
+    durationMinutes: [null as number | null, Validators.min(0)],
+    location: ['', Validators.maxLength(200)],
+    notes: ['', Validators.maxLength(1000)],
+  });
 
   constructor() {
-    this.loadSessions();
+    this.load();
   }
 
-  loadSessions() {
-    this.loading.set(true);
-    this.sessionSvc.list().subscribe({
-      next: (s) => {
-        this.sessions.set(s.sort((a, b) => (a.date < b.date ? 1 : -1)));
+  load() {
+    this.api.list(this.filter()).subscribe({
+      next: (sessions) => {
+        this.sessions.set(sessions);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('Failed to load sessions.');
+      error: (e) => {
+        this.error.set(errorText(e, 'Failed to load sessions.'));
         this.loading.set(false);
       },
     });
   }
 
-  trackById = (_: number, s: PokerSession) => s.id;
-
-  protected readonly profitLabel = (p: number | null) => {
-    if (p === null) return { label: 'Open', color: 'text-poker-medium' };
-    return p > 0
-      ? { label: `+$${p.toFixed(2)}`, color: 'text-poker-main trend-up' }
-      : { label: `-$${Math.abs(p).toFixed(2)}`, color: 'text-red-500 trend-down' };
-  };
-
-  newSession() {
-    this.router.navigateByUrl('/sessions/new');
+  setFilter(value: GameType | '') {
+    this.filter.set(value);
+    this.load();
   }
 
-  editSession(id: string) {
-    this.router.navigateByUrl(`/sessions/${id}/edit`);
+  open(session?: PokerSession) {
+    this.error.set(null);
+    this.form.reset(
+      session
+        ? { ...session, location: session.location ?? '', notes: session.notes ?? '' }
+        : { date: localDay(), gameType: 'cash', stakes: '', location: '', notes: '' },
+    );
+    this.editing.set(session?.id ?? 'new');
   }
 
-  deleteSession(id: string) {
+  save() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const value = this.form.getRawValue();
+    const dto = {
+      ...value,
+      durationMinutes: value.durationMinutes ?? 0,
+      location: value.location || null,
+      notes: value.notes || null,
+    } as CreateSessionDto;
+    const id = this.editing();
+    this.saving.set(true);
+    const request = id === 'new' ? this.api.create(dto) : this.api.update(id!, dto);
+    request.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.editing.set(null);
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save the session.'));
+      },
+    });
+  }
+
+  remove(id: string) {
     if (!confirm('Delete this session?')) return;
-    this.sessionSvc.remove(id).subscribe({
-      next: () => this.sessions.set(this.sessions().filter((s) => s.id !== id)),
-      error: () => this.error.set('Failed to delete session.'),
+    this.api.remove(id).subscribe({
+      next: () => this.load(),
+      error: (e) => this.error.set(errorText(e, 'Failed to delete the session.')),
     });
   }
-
-  protected readonly gameTypeBadge = (t: string) => ({
-    cash: 'bg-poker-light text-poker-dark',
-    tournament: 'bg-poker-lighter text-poker-dark',
-  }[t] || 'bg-poker-light text-poker-dark');
 }

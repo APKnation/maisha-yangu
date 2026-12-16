@@ -1,26 +1,19 @@
-import {
-  Controller,
-  Get,
-  Param,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { UsersService } from './users.service.js';
-import { UserResponseDto } from './dto/user-response.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
 
-@Controller('users')
-@UseGuards(JwtAuthGuard)
+@Controller()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Get('me')
-  async getMe(@User() user: { id: string }): Promise<UserResponseDto> {
-    return this.usersService.findOne(user.id);
+  @MessagePattern(PATTERNS.ping)
+  ping() {
+    return 'ok';
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string): Promise<UserResponseDto> {
+  @MessagePattern(PATTERNS.identity.findUser)
+  findOne(@Payload() { id }: { id: string }) {
     return this.usersService.findOne(id);
   }
 }

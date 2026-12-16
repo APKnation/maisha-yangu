@@ -7,12 +7,10 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, } from 'typeorm';
-import { User } from '../users/user.entity.js';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, } from 'typeorm';
 let Session = class Session {
     id;
     userId;
-    user;
     date;
     gameType;
     stakes;
@@ -34,14 +32,9 @@ __decorate([
     __metadata("design:type", String)
 ], Session.prototype, "id", void 0);
 __decorate([
-    Column(),
+    Column({ type: 'uuid' }),
     __metadata("design:type", String)
 ], Session.prototype, "userId", void 0);
-__decorate([
-    ManyToOne(() => User),
-    JoinColumn({ name: 'userId' }),
-    __metadata("design:type", User)
-], Session.prototype, "user", void 0);
 __decorate([
     Column(),
     __metadata("design:type", String)
@@ -83,7 +76,8 @@ __decorate([
     __metadata("design:type", Date)
 ], Session.prototype, "updatedAt", void 0);
 Session = __decorate([
-    Entity('poker_sessions')
+    Entity('poker_sessions'),
+    Index(['userId', 'date'])
 ], Session);
 export { Session };
 //# sourceMappingURL=session.entity.js.map

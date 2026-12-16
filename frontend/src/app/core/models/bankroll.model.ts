@@ -2,12 +2,12 @@ export type TxType = 'deposit' | 'withdrawal';
 
 export type TransactionCategory = 'deposit' | 'purchase' | 'service' | 'cash_out' | 'other';
 
-export const TRANSACTION_CATEGORIES: Record<string, { label: string; color: string }> = {
-  deposit: { label: 'Deposit', color: 'bg-poker-light text-poker-dark' },
-  purchase: { label: 'Purchase', color: 'bg-poker-medium text-white' },
-  service: { label: 'Service', color: 'bg-poker-main text-white' },
-  cash_out: { label: 'Cash Out', color: 'bg-poker-dark text-white' },
-  other: { label: 'Other', color: 'bg-gray-200 text-gray-700' },
+export const TRANSACTION_CATEGORIES: Record<TransactionCategory, string> = {
+  deposit: 'Deposit',
+  purchase: 'Purchase',
+  service: 'Service',
+  cash_out: 'Cash out',
+  other: 'Other',
 };
 
 export interface BankrollTransaction {
@@ -41,8 +41,11 @@ export interface BankrollTotals {
   deposits: number;
   withdrawals: number;
   net: number;
+  sessionProfit: number;
 }
 
 export interface BalanceResponse {
   balance: number;
+  cashFlow: number;
+  sessionProfit: number;
 }

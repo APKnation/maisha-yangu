@@ -33,7 +33,7 @@ let BankrollService = BankrollService_1 = class BankrollService {
             notes: depositDto.notes ?? null,
         });
         const saved = await this.transactionRepository.save(transaction);
-        this.logger.log(`Deposit created: ${saved.id} ($${depositDto.amount}) for user ${userId}`);
+        this.logger.log(`Deposit created: ${saved.id} (TSh ${depositDto.amount}) for user ${userId}`);
         return this.toResponse(saved);
     }
     async withdrawal(userId, withdrawalDto) {
@@ -47,7 +47,7 @@ let BankrollService = BankrollService_1 = class BankrollService {
             notes: withdrawalDto.notes ?? null,
         });
         const saved = await this.transactionRepository.save(transaction);
-        this.logger.log(`Withdrawal created: ${saved.id} ($${withdrawalDto.amount}) for user ${userId}`);
+        this.logger.log(`Withdrawal created: ${saved.id} (TSh ${withdrawalDto.amount}) for user ${userId}`);
         return this.toResponse(saved);
     }
     async findAll(userId, filters) {

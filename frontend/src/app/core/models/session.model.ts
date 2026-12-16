@@ -45,6 +45,7 @@ export interface DailySummary {
   deposits: number;
   withdrawals: number;
   netBankroll: number;
+  mood: number | null;
 }
 
 export interface RangeSummary {
@@ -54,8 +55,17 @@ export interface RangeSummary {
   buyIn: number;
   cashOut: number;
   profit: number;
+  roi: number | null;
   durationHours: number;
   deposits: number;
   withdrawals: number;
   netBankroll: number;
+  byDate: Array<{ date: string; sessions: number; profit: number }>;
+  moodPerformance: Array<{
+    mood: number;
+    label: string;
+    days: number;
+    sessions: number;
+    profit: number;
+  }>;
 }

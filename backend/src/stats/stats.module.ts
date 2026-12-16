@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { APP_FILTER } from '@nestjs/core';
+import { config } from '../common/config.js';
+import { RpcErrorFilter } from '../common/rpc-exception.filter.js';
+import { clients } from '../common/services.js';
 import { StatsService } from './stats.service.js';
 import { StatsController } from './stats.controller.js';
-import { Session } from '../sessions/session.entity.js';
-import { BankrollTransaction } from '../bankroll/transaction.entity.js';
 
+/** Stats service: owns no data; composes the other services' answers. */
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Session, BankrollTransaction]),
-  ],
-  providers: [StatsService],
+  imports: [config(), clients('SESSIONS', 'BANKROLL', 'JOURNAL')],
+  providers: [StatsService, { provide: APP_FILTER, useClass: RpcErrorFilter }],
   controllers: [StatsController],
 })
 export class StatsModule {}

@@ -4,24 +4,21 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
+  Index,
 } from 'typeorm';
-import { User } from '../users/user.entity.js';
 
 export type GameType = 'cash' | 'tournament';
 
 @Entity('poker_sessions')
+@Index(['userId', 'date'])
 export class Session {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  // Keep `uuid`: the column predates the service split, and changing its type
+  // would make schema sync drop it.
+  @Column({ type: 'uuid' })
   userId: string;
-
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'userId' })
-  user: User;
 
   /** Session date in YYYY-MM-DD format (local date). */
   @Column()
@@ -30,15 +27,15 @@ export class Session {
   @Column({ type: 'varchar', length: 20 })
   gameType: GameType;
 
-  /** Stakes played, e.g. "$1/$2" or "$50 MTT". */
+  /** Stakes played, e.g. "1,000/2,000" or "50,000 MTT". */
   @Column()
   stakes: string;
 
-  /** Buy-in amount in dollars. */
+  /** Buy-in in Tanzanian shillings. */
   @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
   buyIn: number;
 
-  /** Cash-out amount in dollars. Null while the session is still open. */
+  /** Cash-out in Tanzanian shillings. Null while the session is still open. */
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   cashOut: number | null;
 

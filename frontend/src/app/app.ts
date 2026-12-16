@@ -1,21 +1,30 @@
-import { Component, signal, inject } from '@angular/core';
-import { CommonModule, AsyncPipe } from '@angular/common';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [AsyncPipe, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly auth = inject(AuthService);
-  protected readonly sidebarOpen = signal(false);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  protected readonly menuOpen = signal(false);
   protected readonly user = this.auth.currentUser$;
+  protected readonly links = [
+    { path: '/dashboard', label: 'Dashboard' },
+    { path: '/sessions', label: 'Sessions' },
+    { path: '/bankroll', label: 'Bankroll' },
+    { path: '/stats', label: 'Stats' },
+    { path: '/daybook', label: 'Daybook' },
+  ];
 
   logout() {
     this.auth.logout();
+    this.menuOpen.set(false);
+    this.router.navigateByUrl('/login');
   }
 }

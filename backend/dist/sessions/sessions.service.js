@@ -16,6 +16,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Session } from './session.entity.js';
 import { SessionResponseDto } from './dto/session-response.dto.js';
+import { money } from '../common/day.js';
+const emptyTotals = () => ({
+    sessions: 0,
+    buyIn: 0,
+    closedBuyIn: 0,
+    cashOut: 0,
+    profit: 0,
+    durationMinutes: 0,
+});
 let SessionsService = SessionsService_1 = class SessionsService {
     sessionRepository;
     logger = new Logger(SessionsService_1.name);
@@ -81,7 +90,9 @@ let SessionsService = SessionsService_1 = class SessionsService {
             throw new ForbiddenException('You do not own this session.');
         }
         Object.assign(session, updateSessionDto, {
-            cashOut: updateSessionDto.cashOut ?? session.cashOut,
+            cashOut: updateSessionDto.cashOut === undefined
+                ? session.cashOut
+                : updateSessionDto.cashOut,
         });
         const saved = await this.sessionRepository.save(session);
         this.logger.log(`Session updated: ${saved.id}`);
@@ -97,6 +108,38 @@ let SessionsService = SessionsService_1 = class SessionsService {
         }
         await this.sessionRepository.remove(session);
         this.logger.log(`Session deleted: ${id}`);
+    }
+    async summary(userId, startDate, endDate) {
+        const query = this.sessionRepository.createQueryBuilder('session');
+        query.where('session.userId = :userId', { userId });
+        if (startDate) {
+            query.andWhere('session.date >= :startDate', { startDate });
+        }
+        if (endDate)
+            query.andWhere('session.date <= :endDate', { endDate });
+        query.orderBy('session.date', 'ASC');
+        const total = emptyTotals();
+        const days = new Map();
+        for (const session of await query.getMany()) {
+            const day = days.get(session.date) ?? emptyTotals();
+            days.set(session.date, day);
+            for (const bucket of [total, day]) {
+                const buyIn = Number(session.buyIn);
+                bucket.sessions += 1;
+                bucket.buyIn = money(bucket.buyIn + buyIn);
+                bucket.durationMinutes += session.durationMinutes;
+                if (session.cashOut !== null) {
+                    const cashOut = Number(session.cashOut);
+                    bucket.closedBuyIn = money(bucket.closedBuyIn + buyIn);
+                    bucket.cashOut = money(bucket.cashOut + cashOut);
+                    bucket.profit = money(bucket.profit + cashOut - buyIn);
+                }
+            }
+        }
+        return {
+            ...total,
+            byDate: [...days].map(([date, totals]) => ({ date, ...totals })),
+        };
     }
     toResponse(session) {
         return new SessionResponseDto({

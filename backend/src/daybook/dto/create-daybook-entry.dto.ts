@@ -1,5 +1,5 @@
+import { IsDay } from '../../common/day.js';
 import {
-  IsDateString,
   IsEnum,
   IsOptional,
   IsString,
@@ -8,10 +8,7 @@ import {
 import type { MoodRating } from '../daybook-entry.entity.js';
 
 export class CreateDaybookEntryDto {
-  @IsDateString(
-    {},
-    { message: 'Date must be a valid date in YYYY-MM-DD format.' },
-  )
+  @IsDay()
   date: string;
 
   @IsEnum([1, 2, 3, 4, 5], {

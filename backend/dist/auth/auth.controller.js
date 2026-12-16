@@ -10,60 +10,38 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Post, Body, Get, UseGuards, } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { PATTERNS } from '../common/services.js';
 import { AuthService } from './auth.service.js';
-import { CreateUserDto } from '../users/dto/create-user.dto.js';
-import { LoginUserDto } from '../users/dto/login-user.dto.js';
-import { UserResponseDto } from '../users/dto/user-response.dto.js';
-import { LocalAuthGuard } from './guards/local-auth.guard.js';
-import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
-import { User } from './decorators/user.decorator.js';
 let AuthController = class AuthController {
     authService;
     constructor(authService) {
         this.authService = authService;
     }
-    async register(createUserDto) {
-        return this.authService.register(createUserDto);
+    register(dto) {
+        return this.authService.register(dto);
     }
-    async login(_loginUserDto, user) {
-        return this.authService.login(user.email, _loginUserDto.password);
-    }
-    async me(user) {
-        return new UserResponseDto({
-            id: user.id,
-            email: user.email,
-            name: '',
-            createdAt: new Date(),
-        });
+    login(dto) {
+        return this.authService.login(dto.email, dto.password);
     }
 };
 __decorate([
-    Post('register'),
-    __param(0, Body()),
+    MessagePattern(PATTERNS.identity.register),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [CreateUserDto]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Function]),
+    __metadata("design:returntype", void 0)
 ], AuthController.prototype, "register", null);
 __decorate([
-    Post('login'),
-    UseGuards(LocalAuthGuard),
-    __param(0, Body()),
-    __param(1, User()),
+    MessagePattern(PATTERNS.identity.login),
+    __param(0, Payload()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [LoginUserDto, Object]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Function]),
+    __metadata("design:returntype", void 0)
 ], AuthController.prototype, "login", null);
-__decorate([
-    Get('me'),
-    UseGuards(JwtAuthGuard),
-    __param(0, User()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], AuthController.prototype, "me", null);
 AuthController = __decorate([
-    Controller('auth'),
+    Controller(),
     __metadata("design:paramtypes", [AuthService])
 ], AuthController);
 export { AuthController };

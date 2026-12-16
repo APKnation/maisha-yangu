@@ -6,6 +6,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // Each file starts the whole stack on the same ports.
+    fileParallelism: false,
     testTimeout: 60000,
     hookTimeout: 60000,
   },

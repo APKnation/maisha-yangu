@@ -7,14 +7,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsDateString, IsEnum, IsOptional, IsString, MaxLength, } from 'class-validator';
+import { IsDay } from '../../common/day.js';
+import { IsEnum, IsOptional, IsString, MaxLength, } from 'class-validator';
 export class CreateDaybookEntryDto {
     date;
     mood;
     notes;
 }
 __decorate([
-    IsDateString({}, { message: 'Date must be a valid date in YYYY-MM-DD format.' }),
+    IsDay(),
     __metadata("design:type", String)
 ], CreateDaybookEntryDto.prototype, "date", void 0);
 __decorate([

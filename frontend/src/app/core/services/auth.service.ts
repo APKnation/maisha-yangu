@@ -16,8 +16,8 @@ import {
   RegisterDto,
   User,
 } from '../models/user.model';
+import { API_URL } from '../api.config';
 
-const API = 'http://localhost:3000';
 const TOKEN_KEY = 'pocket_auth_token';
 const USER_KEY = 'pocket_auth_user';
 
@@ -82,19 +82,19 @@ export class AuthService {
   }
 
   register(dto: RegisterDto): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${API}/auth/register`, dto).pipe(
+    return this.http.post<AuthResponse>(`${API_URL}/auth/register`, dto).pipe(
       tap((res) => this.setSession(res))
     );
   }
 
   login(dto: LoginDto): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${API}/auth/login`, dto).pipe(
+    return this.http.post<AuthResponse>(`${API_URL}/auth/login`, dto).pipe(
       tap((res) => this.setSession(res))
     );
   }
 
   me(): Observable<User> {
-    return this.http.get<User>(`${API}/auth/me`);
+    return this.http.get<User>(`${API_URL}/auth/me`);
   }
 
   logout(): void {

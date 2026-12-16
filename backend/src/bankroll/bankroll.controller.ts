@@ -1,81 +1,80 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Delete,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Inject } from '@nestjs/common';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import type { ClientProxy } from '@nestjs/microservices';
+import { call, PATTERNS } from '../common/services.js';
+import { money } from '../common/day.js';
+import type { SessionSummary } from '../sessions/sessions.service.js';
 import { BankrollService } from './bankroll.service.js';
-import { DepositDto } from './dto/deposit.dto.js';
-import { WithdrawalDto } from './dto/withdrawal.dto.js';
-import { TransactionResponseDto } from './dto/transaction-response.dto.js';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { User } from '../auth/decorators/user.decorator.js';
-import { TransactionFilters } from './bankroll.service.js';
+import type { TransactionFilters } from './bankroll.service.js';
+import type { DepositDto } from './dto/deposit.dto.js';
+import type { WithdrawalDto } from './dto/withdrawal.dto.js';
 
-@Controller('bankroll')
-@UseGuards(JwtAuthGuard)
+type Range = { userId: string; startDate?: string; endDate?: string };
+
+@Controller()
 export class BankrollController {
-  constructor(private readonly bankrollService: BankrollService) {}
+  constructor(
+    private readonly bankroll: BankrollService,
+    @Inject('SESSIONS') private readonly sessions: ClientProxy,
+  ) {}
 
-  @Post('deposit')
-  async deposit(
-    @User() user: { id: string },
-    @Body() depositDto: DepositDto,
-  ): Promise<TransactionResponseDto> {
-    return this.bankrollService.deposit(user.id, depositDto);
+  @MessagePattern(PATTERNS.ping)
+  ping() {
+    return 'ok';
   }
 
-  @Post('withdrawal')
-  async withdrawal(
-    @User() user: { id: string },
-    @Body() withdrawalDto: WithdrawalDto,
-  ): Promise<TransactionResponseDto> {
-    return this.bankrollService.withdrawal(user.id, withdrawalDto);
+  @MessagePattern(PATTERNS.bankroll.deposit)
+  deposit(@Payload() data: { userId: string; dto: DepositDto }) {
+    return this.bankroll.deposit(data.userId, data.dto);
   }
 
-  @Get()
-  async findAll(
-    @User() user: { id: string },
-    @Query()
-    filters: TransactionFilters & { userId?: string },
-  ): Promise<TransactionResponseDto[]> {
-    return this.bankrollService.findAll(user.id, {
-      ...filters,
-      userId: user.id,
-    });
+  @MessagePattern(PATTERNS.bankroll.withdrawal)
+  withdrawal(@Payload() data: { userId: string; dto: WithdrawalDto }) {
+    return this.bankroll.withdrawal(data.userId, data.dto);
   }
 
-  @Get('balance')
-  async getBalance(@User() user: { id: string }): Promise<{
-    balance: number;
-  }> {
-    const balance = await this.bankrollService.getBalance(user.id);
-    return { balance };
+  @MessagePattern(PATTERNS.bankroll.findAll)
+  findAll(@Payload() filters: TransactionFilters) {
+    return this.bankroll.findAll(filters.userId, filters);
   }
 
-  @Get('totals')
-  async getTotals(
-    @User() user: { id: string },
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-  ): Promise<{
-    deposits: number;
-    withdrawals: number;
-    net: number;
-  }> {
-    return this.bankrollService.getTotals(user.id, startDate, endDate);
+  /** Bankroll = money moved in and out, plus results of finished sessions. */
+  @MessagePattern(PATTERNS.bankroll.balance)
+  async balance(@Payload() { userId }: { userId: string }) {
+    const [cashFlow, played] = await Promise.all([
+      this.bankroll.getBalance(userId),
+      call<SessionSummary>(this.sessions, PATTERNS.sessions.summary, {
+        userId,
+      }),
+    ]);
+    return {
+      balance: money(cashFlow + played.profit),
+      cashFlow: money(cashFlow),
+      sessionProfit: played.profit,
+    };
   }
 
-  @Delete(':id')
-  async remove(
-    @User() user: { id: string },
-    @Param('id') id: string,
-  ): Promise<{ message: string }> {
-    await this.bankrollService.remove(id, user.id);
+  @MessagePattern(PATTERNS.bankroll.totals)
+  async totals(@Payload() { userId, startDate, endDate }: Range) {
+    const [totals, played] = await Promise.all([
+      this.bankroll.getTotals(userId, startDate, endDate),
+      call<SessionSummary>(this.sessions, PATTERNS.sessions.summary, {
+        userId,
+        startDate,
+        endDate,
+      }),
+    ]);
+    return {
+      deposits: money(totals.deposits),
+      withdrawals: money(totals.withdrawals),
+      net: money(totals.net),
+      sessionProfit: played.profit,
+    };
+  }
+
+  @MessagePattern(PATTERNS.bankroll.remove)
+  async remove(@Payload() { id, userId }: { id: string; userId: string }) {
+    await this.bankroll.remove(id, userId);
     return { message: `Transaction ${id} deleted.` };
   }
 }

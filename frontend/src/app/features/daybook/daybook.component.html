@@ -1,223 +1,100 @@
-<div class="space-y-6">
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="page">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-poker-dark">Daybook</h1>
-      <p class="text-poker-medium">Track your mood and poker mindset daily</p>
+      <h1 class="page-title">Daybook</h1>
+      <p class="subtitle">Log your mindset and compare it with your results.</p>
     </div>
-    <button
-      (click)="showForm.set(!showForm())"
-      class="px-5 py-2.5 bg-poker-main text-white text-sm font-semibold rounded-lg hover:bg-poker-brand-hover transition-colors shadow-[0_0_12px_rgba(0,126,122,0.4)] flex items-center gap-2"
-    >
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-      {{ showForm() ? 'Hide' : 'Log Mood' }}
+    <button type="button" class="btn btn-primary" (click)="open(todayEntry())">
+      {{ todayEntry() ? 'Edit today' : 'Log today' }}
     </button>
   </div>
 
-  <!-- Today's mood entry -->
-  <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
-    <h3 class="text-lg font-bold text-poker-dark mb-4">Today ({{ today | date:'mediumDate' }})</h3>
-    @if (entryForToday()) {
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <span class="text-4xl">{{ moodEmoji(entryForToday()!.mood) }}</span>
-          <div>
-            <p class="text-sm font-medium text-poker-dark">{{ moodLabels[entryForToday()!.mood] }}</p>
-            <p class="text-xs text-poker-medium">{{ entryForToday()!.notes || 'No notes' }}</p>
-          </div>
-        </div>
-        <button
-          (click)="showForm.set(true)"
-          class="text-poker-main hover:text-poker-brand-hover text-sm"
-        >
-          Edit
-        </button>
-      </div>
-    } @else {
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="text-sm font-medium text-poker-dark">No entry logged yet</p>
-          <p class="text-xs text-poker-medium">How are you feeling about your game today?</p>
-        </div>
-        <button
-          (click)="showForm.set(true)"
-          class="px-4 py-2 bg-poker-main text-white text-sm font-semibold rounded-lg hover:bg-poker-brand-hover transition-colors"
-        >
-          Log Mood
-        </button>
-      </div>
-    }
-  </div>
+  @if (error()) {
+    <div class="alert" role="alert">{{ error() }}</div>
+  }
 
   @if (showForm()) {
-    <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift space-y-4">
-      <h3 class="text-lg font-bold text-poker-dark mb-2">New Entry</h3>
-      <form (ngSubmit)="submit()" [formGroup]="form" class="space-y-4">
-        <div>
-          <label class="block text-sm font-semibold text-poker-dark mb-1.5">Date</label>
-          <input
-            type="date"
-            formControlName="date"
-            class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main"
-          />
-        </div>
-        <div>
-          <label class="block text-sm font-semibold text-poker-dark mb-1.5">Mood</label>
-          <div class="grid grid-cols-5 gap-2">
-            @for (m of [1, 2, 3, 4, 5]; track m) {
-              <button
-                type="button"
-                (click)="form.patchValue({ mood: m })"
-                [class]="
-                  'px-4 py-3 rounded-xl text-lg font-bold transition-all border-2'
-                  + ' ' + moodColors[m]
-                  + (form.get('mood')?.value === m ? 'ring-2 ring-poker-main scale-105' : 'hover:scale-105')
-                "
-              >
-                {{ moodEmoji(m) }}
-              </button>
-            }
-          </div>
-          @if (form.get('mood')?.invalid && form.get('mood')?.touched) {
-            <p class="text-xs text-red-500 mt-1">Select a mood</p>
+    <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <h2 class="card-title">{{ editingId() ? 'Edit entry' : 'New entry' }}</h2>
+      <label class="block max-w-xs"><span class="label">Date</span><input class="input" type="date" formControlName="date" /></label>
+      <fieldset>
+        <legend class="label">Mood</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (m of ratings; track m) {
+            <button type="button" class="btn" [class.btn-active]="form.controls.mood.value === m" [attr.aria-pressed]="form.controls.mood.value === m" (click)="form.controls.mood.setValue(m)">
+              {{ m }} · {{ moods[m] }}
+            </button>
           }
         </div>
-        <div>
-          <label class="block text-sm font-semibold text-poker-dark mb-1.5">Notes</label>
-          <textarea
-            formControlName="notes"
-            rows="3"
-            placeholder="How did your session go? Any tilt, focus, or wins?"
-            class="w-full px-4 py-3 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main"
-          ></textarea>
-        </div>
-        <button
-          type="submit"
-          [disabled]="form.invalid"
-          class="w-full px-4 py-3 bg-poker-main text-white font-semibold rounded-lg hover:bg-poker-brand-hover disabled:opacity-60 transition-colors shadow-[0_0_12px_rgba(0,126,122,0.4)]"
-        >
-          Save Entry
-        </button>
-      </form>
-    </div>
+      </fieldset>
+      <label class="block"><span class="label">Notes</span><textarea class="input" rows="3" formControlName="notes" placeholder="Focus, tilt, decisions worth remembering"></textarea></label>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save entry' }}</button>
+        <button type="button" class="btn" (click)="showForm.set(false)">Cancel</button>
+      </div>
+    </form>
   }
 
-  @if (error()) {
-    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-6">
-      {{ error() }}
+  <div class="card">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-base font-semibold">Week</h2>
+      <label class="flex items-center gap-2 text-sm">Starting
+        <input class="input" type="date" [value]="week()" (change)="changeWeek($any($event.target).value)" />
+      </label>
     </div>
-  }
-
-  <!-- Weekly Insight -->
-  <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-bold text-poker-dark">Weekly Insight</h3>
-      <div class="flex items-center gap-2">
-        <label class="text-sm font-medium text-poker-dark">Week starting</label>
-        <input
-          type="date"
-          [(ngModel)]="weekStart"
-          (change)="load()"
-          class="px-3 py-2 rounded-lg border bg-poker-lightest focus:border-poker-main focus:ring-1 focus:ring-poker-main"
-        />
+    @if (insight(); as i) {
+      <div class="mb-4 grid gap-4 sm:grid-cols-4">
+        <div><p class="stat-label">Entries</p><p class="stat-value">{{ i.entryCount }}</p></div>
+        <div><p class="stat-label">Average mood</p><p class="stat-value">{{ i.averageMood ?? '—' }}</p></div>
+        <div><p class="stat-label">Trend</p><p class="stat-value capitalize">{{ i.moodTrend ?? '—' }}</p></div>
+        <div><p class="stat-label">Session results</p><p class="stat-value" [class]="tone(i.sessionProfit)">{{ money(i.sessionProfit) }}</p></div>
       </div>
-    </div>
-
-    @if (insightData()) {
-      @let i = insightData()!;
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div class="p-4 bg-poker-lightest rounded-xl">
-          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Entries</p>
-          <p class="text-2xl font-bold text-poker-dark">{{ i.entryCount }}</p>
-        </div>
-        <div class="p-4 bg-poker-lightest rounded-xl">
-          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Avg Mood</p>
-          <p class="text-2xl font-bold text-poker-dark">
-            {{ i.averageMood?.toFixed(1) ?? '—' }}
-          </p>
-        </div>
-        <div class="p-4 bg-poker-lightest rounded-xl">
-          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Trend</p>
-          <p class="text-xl font-bold mt-1" [class]="trendClass(i.moodTrend)">
-            {{ i.moodTrend || '—' }}
-          </p>
-        </div>
-        <div class="p-4 bg-poker-lightest rounded-xl">
-          <p class="text-xs text-poker-medium font-semibold uppercase tracking-wider">Best Day</p>
-          <p class="text-sm font-bold text-poker-dark truncate">
-            {{ i.bestDay?.date }} ({{ i.bestDay?.label }})
-          </p>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left">
-          <thead>
-            <tr class="border-b border-poker-medium/20">
-              <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Date</th>
-              <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Mood</th>
-              <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Notes</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-poker-medium/10">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Mood</th><th class="num">Sessions</th><th class="num">Result</th><th>Notes</th></tr></thead>
+          <tbody>
             @for (d of i.daily; track d.date) {
-              <tr class="hover:bg-poker-lightest transition-colors">
-                <td class="py-4 px-4 text-poker-dark">{{ d.date }}</td>
-                <td class="py-4 px-4">
-                  {{
-                    d.mood !== null
-                      ? (moodEmoji(d.mood) + ' ' + moodLabels[d.mood])
-                      : '—'
-                  }}
-                </td>
-                <td class="py-4 px-4 text-poker-medium text-sm">{{ d.notes || '—' }}</td>
+              <tr>
+                <td class="whitespace-nowrap">{{ d.date }}</td>
+                <td>{{ d.label ?? '—' }}</td>
+                <td class="num">{{ d.sessions ?? '—' }}</td>
+                <td class="num" [class]="tone(d.profit)">{{ money(d.profit) }}</td>
+                <td class="text-muted">{{ d.notes || '—' }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
     } @else {
-      <p class="text-poker-medium text-center py-8">No entries in this week yet.</p>
+      <p class="empty">Weekly insight is unavailable.</p>
     }
   </div>
 
-  <!-- Recent entries -->
-  <div class="bg-white rounded-2xl p-6 shadow-card border border-poker-medium/20 card-lift">
-    <h3 class="text-lg font-bold text-poker-dark mb-4">Recent Entries</h3>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left">
-        <thead>
-          <tr class="border-b border-poker-medium/20">
-            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Date</th>
-            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Mood</th>
-            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider">Notes</th>
-            <th class="py-3 px-4 text-xs font-semibold text-poker-medium uppercase tracking-wider text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-poker-medium/10">
-          @for (e of entries().slice(0, 10); track e.id) {
-            <tr class="hover:bg-poker-lightest transition-colors">
-              <td class="py-4 px-4 text-poker-dark font-medium">{{ e.date }}</td>
-              <td class="py-4 px-4">
-                <span
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold"
-                  [class]="moodColors[e.mood]"
-                >
-                  {{ moodEmoji(e.mood) }} {{ moodLabels[e.mood] }}
-                </span>
-              </td>
-              <td class="py-4 px-4 text-poker-medium text-sm">{{ e.notes || '—' }}</td>
-              <td class="py-4 px-4 text-right">
-                <button
-                  (click)="remove(e.id)"
-                  class="text-red-500 hover:text-red-600 text-sm"
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+  <div class="card">
+    <h2 class="card-title">Recent entries</h2>
+    @if (loading()) {
+      <p class="empty">Loading entries…</p>
+    } @else if (entries().length === 0) {
+      <p class="empty">No entries yet.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Mood</th><th>Notes</th><th></th></tr></thead>
+          <tbody>
+            @for (e of entries().slice(0, 10); track e.id) {
+              <tr>
+                <td class="whitespace-nowrap">{{ e.date }}</td>
+                <td><span class="badge">{{ moods[e.mood] }}</span></td>
+                <td class="text-muted">{{ e.notes || '—' }}</td>
+                <td class="whitespace-nowrap text-right">
+                  <button type="button" class="link mr-3" (click)="open(e)">Edit</button>
+                  <button type="button" class="link link-danger" (click)="remove(e.id)">Delete</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </div>
 </div>

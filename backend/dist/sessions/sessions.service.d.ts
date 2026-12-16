@@ -9,6 +9,19 @@ export interface SessionFilters {
     startDate?: string;
     endDate?: string;
 }
+export interface SessionTotals {
+    sessions: number;
+    buyIn: number;
+    closedBuyIn: number;
+    cashOut: number;
+    profit: number;
+    durationMinutes: number;
+}
+export interface SessionSummary extends SessionTotals {
+    byDate: Array<SessionTotals & {
+        date: string;
+    }>;
+}
 export declare class SessionsService {
     private readonly sessionRepository;
     private readonly logger;
@@ -18,5 +31,6 @@ export declare class SessionsService {
     findOne(id: string, userId: string): Promise<SessionResponseDto>;
     update(id: string, userId: string, updateSessionDto: UpdateSessionDto): Promise<SessionResponseDto>;
     remove(id: string, userId: string): Promise<void>;
+    summary(userId: string, startDate?: string, endDate?: string): Promise<SessionSummary>;
     private toResponse;
 }

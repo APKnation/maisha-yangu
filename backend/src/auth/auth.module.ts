@@ -1,28 +1,32 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { config, jwtSecret } from '../common/config.js';
+import { database } from '../common/database.js';
+import { RpcErrorFilter } from '../common/rpc-exception.filter.js';
+import { User } from '../users/user.entity.js';
+import { UsersService } from '../users/users.service.js';
+import { UsersController } from '../users/users.controller.js';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
-import { LocalAuthStrategy } from './strategies/local.strategy.js';
-import { JwtAuthStrategy } from './strategies/jwt.strategy.js';
-import { UsersModule } from '../users/users.module.js';
 
+/** Identity service: owns the `users` table and issues access tokens. */
 @Module({
   imports: [
-    UsersModule,
-    PassportModule,
+    config(),
+    ...database([User]),
     JwtModule.registerAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') ?? 'dev-secret-change-me',
+      useFactory: () => ({
+        secret: jwtSecret(),
         signOptions: { expiresIn: '7d' },
       }),
-      inject: [ConfigService],
     }),
   ],
-  providers: [AuthService, LocalAuthStrategy, JwtAuthStrategy],
-  controllers: [AuthController],
-  exports: [AuthService, JwtModule],
+  controllers: [AuthController, UsersController],
+  providers: [
+    AuthService,
+    UsersService,
+    { provide: APP_FILTER, useClass: RpcErrorFilter },
+  ],
 })
 export class AuthModule {}

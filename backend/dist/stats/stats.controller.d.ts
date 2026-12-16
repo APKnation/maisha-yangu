@@ -1,12 +1,15 @@
 import { StatsService } from './stats.service.js';
-import { DailySummary, RangeSummary } from './stats.service.js';
 export declare class StatsController {
-    private readonly statsService;
-    constructor(statsService: StatsService);
-    getDailySummary(user: {
-        id: string;
-    }, date: string): Promise<DailySummary>;
-    getRangeSummary(user: {
-        id: string;
-    }, startDate: string, endDate: string): Promise<RangeSummary>;
+    private readonly stats;
+    constructor(stats: StatsService);
+    ping(): string;
+    daily(data: {
+        userId: string;
+        date: string;
+    }): Promise<import("./stats.service.js").DailySummary>;
+    range(data: {
+        userId: string;
+        startDate: string;
+        endDate: string;
+    }): Promise<import("./stats.service.js").RangeSummary>;
 }

@@ -24,9 +24,12 @@ export interface DailyInsight {
   mood: MoodRating | null;
   label: string | null;
   notes: string | null;
+  sessions: number | null;
+  profit: number | null;
 }
 
 export interface WeeklyInsight {
+  sessionProfit: number | null;
   startDate: string;
   endDate: string;
   entryCount: number;

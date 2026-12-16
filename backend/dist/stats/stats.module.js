@@ -5,19 +5,18 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { APP_FILTER } from '@nestjs/core';
+import { config } from '../common/config.js';
+import { RpcErrorFilter } from '../common/rpc-exception.filter.js';
+import { clients } from '../common/services.js';
 import { StatsService } from './stats.service.js';
 import { StatsController } from './stats.controller.js';
-import { Session } from '../sessions/session.entity.js';
-import { BankrollTransaction } from '../bankroll/transaction.entity.js';
 let StatsModule = class StatsModule {
 };
 StatsModule = __decorate([
     Module({
-        imports: [
-            TypeOrmModule.forFeature([Session, BankrollTransaction]),
-        ],
-        providers: [StatsService],
+        imports: [config(), clients('SESSIONS', 'BANKROLL', 'JOURNAL')],
+        providers: [StatsService, { provide: APP_FILTER, useClass: RpcErrorFilter }],
         controllers: [StatsController],
     })
 ], StatsModule);

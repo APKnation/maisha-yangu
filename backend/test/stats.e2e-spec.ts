@@ -1,10 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-
-process.env.SQLITE_DB = ':memory:';
+import { createTestApp } from './app-under-test.js';
 
 async function authenticate(app: INestApplication<App>): Promise<string> {
   await request(app.getHttpServer())
@@ -25,12 +22,7 @@ describe('StatsController (e2e)', () => {
   let token: string;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createTestApp();
     token = await authenticate(app);
   });
 

@@ -1,20 +1,18 @@
+import { IsDay, MAX_AMOUNT } from '../../common/day.js';
 import {
   IsString,
   IsNotEmpty,
-  IsDateString,
   IsOptional,
   IsNumber,
   Min,
+  Max,
   MaxLength,
   IsIn,
 } from 'class-validator';
 import type { TransactionCategory } from '../transaction.entity.js';
 
 export class DepositDto {
-  @IsDateString(
-    {},
-    { message: 'Date must be a valid date in YYYY-MM-DD format.' },
-  )
+  @IsDay()
   date: string;
 
   @IsNumber(
@@ -22,6 +20,7 @@ export class DepositDto {
     { message: 'Amount must be a valid number with up to 2 decimals.' },
   )
   @Min(0.01, { message: 'Amount must be greater than 0.' })
+  @Max(MAX_AMOUNT, { message: 'Amount is too large.' })
   amount: number;
 
   @IsOptional()

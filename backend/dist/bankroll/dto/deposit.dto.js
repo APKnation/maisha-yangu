@@ -7,7 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsString, IsDateString, IsOptional, IsNumber, Min, MaxLength, IsIn, } from 'class-validator';
+import { IsDay, MAX_AMOUNT } from '../../common/day.js';
+import { IsString, IsOptional, IsNumber, Min, Max, MaxLength, IsIn, } from 'class-validator';
 export class DepositDto {
     date;
     amount;
@@ -16,12 +17,13 @@ export class DepositDto {
     notes;
 }
 __decorate([
-    IsDateString({}, { message: 'Date must be a valid date in YYYY-MM-DD format.' }),
+    IsDay(),
     __metadata("design:type", String)
 ], DepositDto.prototype, "date", void 0);
 __decorate([
     IsNumber({ maxDecimalPlaces: 2 }, { message: 'Amount must be a valid number with up to 2 decimals.' }),
     Min(0.01, { message: 'Amount must be greater than 0.' }),
+    Max(MAX_AMOUNT, { message: 'Amount is too large.' }),
     __metadata("design:type", Number)
 ], DepositDto.prototype, "amount", void 0);
 __decorate([
