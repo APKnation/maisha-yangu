@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../../core/services/session.service';
+import { LifeService } from '../../core/services/life.service';
 import type { RangeSummary } from '../../core/models/session.model';
+import type { LifeOverview } from '../../core/models/life.model';
 import { errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
@@ -11,6 +13,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
 })
 export class StatsComponent {
   private api = inject(SessionService);
+  private life = inject(LifeService);
 
   protected readonly money = money;
   protected readonly tone = tone;
@@ -18,6 +21,7 @@ export class StatsComponent {
   protected readonly start = signal(localDay(-29));
   protected readonly end = signal(localDay());
   protected readonly summary = signal<RangeSummary | null>(null);
+  protected readonly overview = signal<LifeOverview | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
@@ -59,6 +63,9 @@ export class StatsComponent {
         this.error.set(errorText(e, 'Failed to load stats.'));
         this.loading.set(false);
       },
+    });
+    this.life.overview(this.start(), this.end()).subscribe({
+      next: (o) => this.overview.set(o),
     });
   }
 }

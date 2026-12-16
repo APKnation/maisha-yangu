@@ -1,4 +1,4 @@
-# Pocket Poker Tracker API
+# LifeLedger API
 
 NestJS microservices: one HTTP gateway and five services over TCP.
 

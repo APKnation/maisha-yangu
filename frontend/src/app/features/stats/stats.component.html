@@ -24,8 +24,37 @@
       <div class="card"><p class="stat-label">Result</p><p class="stat-value" [class]="tone(s.profit)">{{ money(s.profit) }}</p></div>
       <div class="card"><p class="stat-label">ROI</p><p class="stat-value" [class]="tone(s.roi)">{{ s.roi === null ? '—' : s.roi + '%' }}</p></div>
       <div class="card"><p class="stat-label">Sessions</p><p class="stat-value">{{ s.sessions }}</p><p class="mt-1 text-xs text-muted">{{ s.durationHours }} hours</p></div>
-      <div class="card"><p class="stat-label">Total buy-in</p><p class="stat-value">{{ money(s.buyIn) }}</p><p class="mt-1 text-xs text-muted">{{ money(s.cashOut) }} cashed out</p></div>
+      <div class="card">
+        <p class="stat-label">Bankroll Net Flow</p>
+        <p class="stat-value" [class]="tone(s.netBankroll)">{{ money(s.netBankroll) }}</p>
+        <p class="mt-1 text-xs text-muted">In: {{ money(s.deposits) }} · Out: {{ money(s.withdrawals) }}</p>
+      </div>
     </div>
+
+    @if (overview(); as o) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card">
+          <p class="stat-label">Finance Net Cash Flow</p>
+          <p class="stat-value" [class]="tone(o.finance?.netCashFlow)">{{ money(o.finance?.netCashFlow) }}</p>
+          <p class="mt-1 text-xs text-muted">Income: {{ money(o.finance?.income) }} · Out: {{ money((o.finance?.expenses ?? 0) + (o.finance?.purchases ?? 0) + (o.finance?.bills ?? 0)) }}</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Business Profit & Loss</p>
+          <p class="stat-value" [class]="tone(o.business?.netProfit)">{{ money(o.business?.netProfit) }}</p>
+          <p class="mt-1 text-xs text-muted">Sales: {{ money(o.business?.totalSales) }}</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Household & Transport</p>
+          <p class="stat-value">{{ money((o.household?.totalCost ?? 0) + (o.transport?.totalCost ?? 0)) }}</p>
+          <p class="mt-1 text-xs text-muted">Home: {{ money(o.household?.totalCost) }} · Travel: {{ money(o.transport?.totalCost) }}</p>
+        </div>
+        <div class="card">
+          <p class="stat-label">Health · Learning</p>
+          <p class="stat-value">{{ o.health?.workoutsCount ?? 0 }} workouts</p>
+          <p class="mt-1 text-xs text-muted">Study: {{ o.learning?.totalStudyMinutes ?? 0 }} min</p>
+        </div>
+      </div>
+    }
 
     <div class="card">
       <h2 class="card-title">Daily result</h2>

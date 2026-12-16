@@ -1,6 +1,6 @@
 @if (user | async; as me) {
   <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
-    <span class="font-semibold text-brand">Pocket Tracker</span>
+    <span class="font-semibold text-brand">LifeLedger</span>
     <button type="button" class="btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
       Menu
     </button>
@@ -11,7 +11,7 @@
   }
 
   <nav id="sidebar" class="sidebar" [class.open]="menuOpen()" aria-label="Main">
-    <div class="flex h-14 items-center border-b border-white/15 px-5 font-semibold">Pocket Tracker</div>
+    <div class="flex h-14 items-center border-b border-white/15 px-5 font-semibold">LifeLedger</div>
     <ul class="flex-1 space-y-1 p-3">
       @for (link of links; track link.path) {
         <li>
