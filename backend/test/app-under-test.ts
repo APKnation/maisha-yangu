@@ -14,6 +14,16 @@ import { SessionsModule } from '../src/sessions/sessions.module.js';
 import { BankrollModule } from '../src/bankroll/bankroll.module.js';
 import { DaybookModule } from '../src/daybook/daybook.module.js';
 import { StatsModule } from '../src/stats/stats.module.js';
+import { FinanceModule } from '../src/finance/finance.module.js';
+import { HouseholdModule } from '../src/household/household.module.js';
+import { HealthModule } from '../src/health/health.module.js';
+import { TransportModule } from '../src/transport/transport.module.js';
+import { BusinessModule } from '../src/business/business.module.js';
+import { LearningModule } from '../src/learning/learning.module.js';
+import { SocialModule } from '../src/social/social.module.js';
+import { AssetsModule } from '../src/assets/assets.module.js';
+import { TimeModule } from '../src/time/time.module.js';
+import { GoalsModule } from '../src/goals/goals.module.js';
 
 process.env.DB_TYPE = 'sqlite';
 process.env.SQLITE_DB = ':memory:';
@@ -28,6 +38,16 @@ const modules: Record<ServiceName, Type> = {
   BANKROLL: BankrollModule,
   JOURNAL: DaybookModule,
   STATS: StatsModule,
+  FINANCE: FinanceModule,
+  HOUSEHOLD: HouseholdModule,
+  HEALTH: HealthModule,
+  TRANSPORT: TransportModule,
+  BUSINESS: BusinessModule,
+  LEARNING: LearningModule,
+  SOCIAL: SocialModule,
+  ASSETS: AssetsModule,
+  TIME: TimeModule,
+  GOALS: GoalsModule,
 };
 
 export async function createTestApp(without: ServiceName[] = []) {

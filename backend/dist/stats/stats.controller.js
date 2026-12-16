@@ -28,6 +28,9 @@ let StatsController = class StatsController {
     range(data) {
         return this.stats.getRangeSummary(data.userId, data.startDate, data.endDate);
     }
+    overview(data) {
+        return this.stats.getLifeOverview(data.userId, data.startDate, data.endDate);
+    }
 };
 __decorate([
     MessagePattern(PATTERNS.ping),
@@ -49,6 +52,13 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], StatsController.prototype, "range", null);
+__decorate([
+    MessagePattern(PATTERNS.stats.overview),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], StatsController.prototype, "overview", null);
 StatsController = __decorate([
     Controller(),
     __metadata("design:paramtypes", [StatsService])

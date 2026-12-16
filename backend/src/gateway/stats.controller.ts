@@ -26,4 +26,13 @@ export class StatsHttpController {
       endDate: query.endDate,
     });
   }
+
+  @Get('overview')
+  overview(@User() user: { id: string }, @Query() query: RequiredRangeQuery) {
+    return call(this.stats, PATTERNS.stats.overview, {
+      userId: user.id,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
+  }
 }

@@ -3,7 +3,23 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const watch = process.argv.includes('--watch');
-const entries = ['auth', 'sessions', 'bankroll', 'daybook', 'stats']
+const entries = [
+  'auth',
+  'sessions',
+  'bankroll',
+  'daybook',
+  'stats',
+  'finance',
+  'household',
+  'health',
+  'transport',
+  'business',
+  'learning',
+  'social',
+  'assets',
+  'time',
+  'goals',
+]
   .map((name) => `dist/${name}/main.js`)
   .concat('dist/main.js');
 const envArgs = existsSync('.env') ? ['--env-file=.env'] : [];

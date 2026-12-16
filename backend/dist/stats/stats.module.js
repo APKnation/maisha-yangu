@@ -15,7 +15,10 @@ let StatsModule = class StatsModule {
 };
 StatsModule = __decorate([
     Module({
-        imports: [config(), clients('SESSIONS', 'BANKROLL', 'JOURNAL')],
+        imports: [
+            config(),
+            clients('SESSIONS', 'BANKROLL', 'JOURNAL', 'FINANCE', 'HOUSEHOLD', 'HEALTH', 'TRANSPORT', 'BUSINESS', 'LEARNING', 'SOCIAL', 'ASSETS', 'TIME', 'GOALS'),
+        ],
         providers: [StatsService, { provide: APP_FILTER, useClass: RpcErrorFilter }],
         controllers: [StatsController],
     })

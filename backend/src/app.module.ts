@@ -14,6 +14,16 @@ import { BankrollHttpController } from './gateway/bankroll.controller.js';
 import { DaybookHttpController } from './gateway/daybook.controller.js';
 import { StatsHttpController } from './gateway/stats.controller.js';
 import { HealthController } from './gateway/health.controller.js';
+import { FinanceHttpController } from './gateway/finance.controller.js';
+import { HouseholdHttpController } from './gateway/household.controller.js';
+import { HealthLogsHttpController } from './gateway/health-logs.controller.js';
+import { TransportHttpController } from './gateway/transport.controller.js';
+import { BusinessHttpController } from './gateway/business.controller.js';
+import { LearningHttpController } from './gateway/learning.controller.js';
+import { SocialHttpController } from './gateway/social.controller.js';
+import { AssetsHttpController } from './gateway/assets.controller.js';
+import { TimeHttpController } from './gateway/time.controller.js';
+import { GoalsHttpController } from './gateway/goals.controller.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -23,7 +33,23 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     config(),
     PassportModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }]),
-    clients('IDENTITY', 'SESSIONS', 'BANKROLL', 'JOURNAL', 'STATS'),
+    clients(
+      'IDENTITY',
+      'SESSIONS',
+      'BANKROLL',
+      'JOURNAL',
+      'STATS',
+      'FINANCE',
+      'HOUSEHOLD',
+      'HEALTH',
+      'TRANSPORT',
+      'BUSINESS',
+      'LEARNING',
+      'SOCIAL',
+      'ASSETS',
+      'TIME',
+      'GOALS',
+    ),
     // Run `npx @nestjs/observe link` to write your key pair into .env.
     ObserveModule.forRoot({
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
@@ -40,6 +66,16 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BankrollHttpController,
     DaybookHttpController,
     StatsHttpController,
+    FinanceHttpController,
+    HouseholdHttpController,
+    HealthLogsHttpController,
+    TransportHttpController,
+    BusinessHttpController,
+    LearningHttpController,
+    SocialHttpController,
+    AssetsHttpController,
+    TimeHttpController,
+    GoalsHttpController,
   ],
   providers: [AppService, JwtAuthStrategy],
 })

@@ -27,4 +27,15 @@ export class StatsController {
       data.endDate,
     );
   }
+
+  @MessagePattern(PATTERNS.stats.overview)
+  overview(
+    @Payload() data: { userId: string; startDate: string; endDate: string },
+  ) {
+    return this.stats.getLifeOverview(
+      data.userId,
+      data.startDate,
+      data.endDate,
+    );
+  }
 }

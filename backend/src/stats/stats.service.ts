@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { ClientProxy } from '@nestjs/microservices';
 import { call, PATTERNS } from '../common/services.js';
 import { money } from '../common/day.js';
@@ -54,6 +54,16 @@ export class StatsService {
     @Inject('SESSIONS') private readonly sessions: ClientProxy,
     @Inject('BANKROLL') private readonly bankroll: ClientProxy,
     @Inject('JOURNAL') private readonly journal: ClientProxy,
+    @Optional() @Inject('FINANCE') private readonly finance?: ClientProxy,
+    @Optional() @Inject('HOUSEHOLD') private readonly household?: ClientProxy,
+    @Optional() @Inject('HEALTH') private readonly health?: ClientProxy,
+    @Optional() @Inject('TRANSPORT') private readonly transport?: ClientProxy,
+    @Optional() @Inject('BUSINESS') private readonly business?: ClientProxy,
+    @Optional() @Inject('LEARNING') private readonly learning?: ClientProxy,
+    @Optional() @Inject('SOCIAL') private readonly social?: ClientProxy,
+    @Optional() @Inject('ASSETS') private readonly assets?: ClientProxy,
+    @Optional() @Inject('TIME') private readonly time?: ClientProxy,
+    @Optional() @Inject('GOALS') private readonly goals?: ClientProxy,
   ) {}
 
   async getDailySummary(userId: string, date: string): Promise<DailySummary> {
@@ -102,6 +112,67 @@ export class StatsService {
         profit,
       })),
       moodPerformance: this.byMood(played, entries, startDate, endDate),
+    };
+  }
+
+  /** Unified cross-module overview across all life & finance domains. */
+  async getLifeOverview(userId: string, startDate: string, endDate: string) {
+    const range = { userId, startDate, endDate };
+    const safeCall = async <T>(
+      client: ClientProxy | undefined,
+      pattern: string,
+      payload: object,
+    ): Promise<T | null> => {
+      if (!client) return null;
+      try {
+        return await call<T>(client, pattern, payload);
+      } catch {
+        return null;
+      }
+    };
+
+    const [
+      rangeSummary,
+      finance,
+      household,
+      health,
+      transport,
+      business,
+      learning,
+      social,
+      assets,
+      time,
+      goals,
+    ] = await Promise.all([
+      this.getRangeSummary(userId, startDate, endDate),
+      safeCall(this.finance, PATTERNS.finance.summary, range),
+      safeCall(this.household, PATTERNS.household.summary, range),
+      safeCall(this.health, PATTERNS.health.summary, range),
+      safeCall(this.transport, PATTERNS.transport.summary, range),
+      safeCall(this.business, PATTERNS.business.profitLoss, range),
+      safeCall(this.learning, PATTERNS.learning.summary, range),
+      safeCall(this.social, PATTERNS.social.summary, range),
+      safeCall(this.assets, PATTERNS.assets.summary, { userId }),
+      safeCall(this.time, PATTERNS.time.dailySummary, {
+        userId,
+        date: endDate,
+      }),
+      safeCall(this.goals, PATTERNS.goals.summary, { userId }),
+    ]);
+
+    return {
+      period: { startDate, endDate },
+      pokerAndBankroll: rangeSummary,
+      finance,
+      household,
+      health,
+      transport,
+      business,
+      learning,
+      social,
+      assets,
+      time,
+      goals,
     };
   }
 

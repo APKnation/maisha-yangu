@@ -8,7 +8,24 @@ import { StatsController } from './stats.controller.js';
 
 /** Stats service: owns no data; composes the other services' answers. */
 @Module({
-  imports: [config(), clients('SESSIONS', 'BANKROLL', 'JOURNAL')],
+  imports: [
+    config(),
+    clients(
+      'SESSIONS',
+      'BANKROLL',
+      'JOURNAL',
+      'FINANCE',
+      'HOUSEHOLD',
+      'HEALTH',
+      'TRANSPORT',
+      'BUSINESS',
+      'LEARNING',
+      'SOCIAL',
+      'ASSETS',
+      'TIME',
+      'GOALS',
+    ),
+  ],
   providers: [StatsService, { provide: APP_FILTER, useClass: RpcErrorFilter }],
   controllers: [StatsController],
 })
