@@ -1,32 +1,133 @@
 <div class="page">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="page-title">Dashboard</h1>
-      <p class="subtitle">Welcome back, {{ (user | async)?.name }}</p>
+      <h1 class="page-title">Life & Finance Dashboard</h1>
+      <p class="subtitle">Welcome back, {{ (user | async)?.name }} · 30-day integrated overview</p>
     </div>
-    <a class="btn btn-primary" routerLink="/sessions">Log a session</a>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn" routerLink="/finance">Record Finance</a>
+      <a class="btn" routerLink="/goals">Goals</a>
+      <a class="btn btn-primary" routerLink="/sessions">Log a session</a>
+    </div>
   </div>
 
   @if (error()) {
     <div class="alert" role="alert">{{ error() }}</div>
   }
 
+  <!-- Core Poker & Daily Pulse -->
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <a class="card transition-colors hover:border-brand" routerLink="/bankroll">
-      <p class="stat-label">Bankroll</p><p class="stat-value">{{ money(balance()?.balance) }}</p>
+      <p class="stat-label">Poker Bankroll</p>
+      <p class="stat-value">{{ money(balance()?.balance) }}</p>
     </a>
     <a class="card transition-colors hover:border-brand" routerLink="/stats">
-      <p class="stat-label">Result, last 30 days</p><p class="stat-value" [class]="tone(month()?.profit)">{{ money(month()?.profit) }}</p>
+      <p class="stat-label">Poker Result (30d)</p>
+      <p class="stat-value" [class]="tone(month()?.profit)">{{ money(month()?.profit) }}</p>
     </a>
     <a class="card transition-colors hover:border-brand" routerLink="/sessions">
-      <p class="stat-label">Today</p><p class="stat-value" [class]="tone(today()?.profit)">{{ money(today()?.profit) }}</p>
+      <p class="stat-label">Today’s Sessions</p>
+      <p class="stat-value" [class]="tone(today()?.profit)">{{ money(today()?.profit) }}</p>
       <p class="mt-1 text-xs text-muted">{{ today()?.sessions ?? 0 }} sessions · {{ today()?.durationMinutes ?? 0 }} min</p>
     </a>
     <a class="card transition-colors hover:border-brand" routerLink="/daybook">
-      <p class="stat-label">Today’s mood</p><p class="stat-value">{{ today()?.mood ? moods[today()!.mood!] : 'Not logged' }}</p>
+      <p class="stat-label">Today’s Mood</p>
+      <p class="stat-value">{{ today()?.mood ? moods[today()!.mood!] : 'Not logged' }}</p>
     </a>
   </div>
 
+  <!-- 10-Domain Unified Bento Grid -->
+  <div>
+    <h2 class="mb-3 text-base font-semibold">Life Domains</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <a class="card transition-colors hover:border-brand" routerLink="/finance">
+        <p class="stat-label">1. Finance</p>
+        <p class="stat-value" [class]="tone(overview()?.finance?.netCashFlow)">
+          {{ money(overview()?.finance?.netCashFlow) }}
+        </p>
+        <p class="mt-1 text-xs text-muted">
+          Savings: {{ money(overview()?.finance?.savings) }}
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/household">
+        <p class="stat-label">2. Food & Household</p>
+        <p class="stat-value">{{ money(overview()?.household?.totalCost) }}</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.household?.mealsLogged ?? 0 }} meals ·
+          {{ (overview()?.household?.lowStockItems ?? 0) + (overview()?.household?.outOfStockItems ?? 0) }} low stock
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/health">
+        <p class="stat-label">3. Health & Wellness</p>
+        <p class="stat-value">{{ overview()?.health?.workoutsCount ?? 0 }} workouts</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.health?.waterIntakeLiters ?? 0 }}L water · {{ overview()?.health?.averageSleepHours ?? '—' }}h sleep
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/transport">
+        <p class="stat-label">4. Transport</p>
+        <p class="stat-value">{{ money(overview()?.transport?.totalCost) }}</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.transport?.totalDistanceKm ?? 0 }} km · {{ overview()?.transport?.tripsCount ?? 0 }} trips
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/business">
+        <p class="stat-label">5. Work & Business</p>
+        <p class="stat-value" [class]="tone(overview()?.business?.netProfit)">
+          {{ money(overview()?.business?.netProfit) }}
+        </p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.business?.ongoingProjects ?? 0 }} projects · {{ overview()?.business?.completedTasks ?? 0 }} tasks
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/learning">
+        <p class="stat-label">6. Learning</p>
+        <p class="stat-value">{{ overview()?.learning?.totalStudyMinutes ?? 0 }} min</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.learning?.booksCompleted ?? 0 }} books · {{ overview()?.learning?.coursesCompleted ?? 0 }} courses
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/social">
+        <p class="stat-label">7. Social</p>
+        <p class="stat-value">{{ overview()?.social?.totalActivities ?? 0 }} events</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.social?.familyVisits ?? 0 }} family visits
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/assets">
+        <p class="stat-label">8. Assets</p>
+        <p class="stat-value text-gain">{{ money(overview()?.assets?.totalCurrentValue) }}</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.assets?.activeAssets ?? 0 }} active · {{ overview()?.assets?.damagedAssets ?? 0 }} damaged
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/time">
+        <p class="stat-label">9. Time Today</p>
+        <p class="stat-value">{{ overview()?.time?.workMinutes ?? 0 }} min work</p>
+        <p class="mt-1 text-xs text-muted">
+          Wake: {{ overview()?.time?.wakeUpTime || '—' }} · Social: {{ overview()?.time?.socialMediaMinutes ?? 0 }}m
+        </p>
+      </a>
+
+      <a class="card transition-colors hover:border-brand" routerLink="/goals">
+        <p class="stat-label">10. Goals & Growth</p>
+        <p class="stat-value">{{ overview()?.goals?.activeGoals ?? 0 }} active</p>
+        <p class="mt-1 text-xs text-muted">
+          {{ overview()?.goals?.achievedGoals ?? 0 }} achieved · {{ overview()?.goals?.achievementsLogged ?? 0 }} wins
+        </p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Poker Sessions -->
   <div class="card">
     <div class="mb-4 flex items-center justify-between">
       <h2 class="text-base font-semibold">Recent sessions</h2>

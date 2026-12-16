@@ -1,0 +1,280 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LifeService } from '../../core/services/life.service';
+import type {
+  BusinessActivity,
+  BusinessActivityType,
+  BusinessClient,
+  BusinessProject,
+  ProfitLossSummary,
+} from '../../core/models/life.model';
+import { errorText, localDay, money, tone } from '../../core/util/format';
+
+@Component({
+  selector: 'app-business',
+  imports: [ReactiveFormsModule],
+  template: `
+    <div class="page">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="page-title">Work & Business</h1>
+          <p class="subtitle">Clients, projects, tasks, sales, purchases, payments & profit/loss</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" class="btn" (click)="tab.set('activities')">Activities</button>
+          <button type="button" class="btn" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
+          <button type="button" class="btn" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
+          <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+        </div>
+      </div>
+
+      @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card"><p class="stat-label">Net Business Profit</p><p class="stat-value" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
+        <div class="card"><p class="stat-label">Sales · Payments</p><p class="stat-value text-gain">{{ money(pl()?.totalSales) }}</p><p class="mt-1 text-xs text-muted">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
+        <div class="card"><p class="stat-label">Purchases</p><p class="stat-value text-loss">{{ money(pl()?.businessPurchases) }}</p></div>
+        <div class="card"><p class="stat-label">Projects · Work Time</p><p class="stat-value">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="mt-1 text-xs text-muted">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
+      </div>
+
+      @if (showForm() && tab() === 'activities') {
+        <form class="card space-y-4" [formGroup]="actForm" (ngSubmit)="submitActivity()">
+          <h2 class="card-title">Log Business Activity</h2>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
+            <div>
+              <label class="label">Type</label>
+              <select class="input" formControlName="type">
+                <option value="task">task</option><option value="sale">sale</option>
+                <option value="purchase">purchase</option><option value="payment_received">payment_received</option>
+                <option value="work_log">work_log</option>
+              </select>
+            </div>
+            <div><label class="label">Title</label><input class="input" type="text" formControlName="title" /></div>
+            <div><label class="label">Amount (TSh)</label><input class="input" type="number" formControlName="amount" /></div>
+            <div><label class="label">Work Minutes</label><input class="input" type="number" formControlName="durationMinutes" /></div>
+            <div>
+              <label class="label">Project</label>
+              <select class="input" formControlName="projectId">
+                <option value="">None</option>
+                @for (p of projects(); track p.id) { <option [value]="p.id">{{ p.title }}</option> }
+              </select>
+            </div>
+            <div class="flex items-center gap-2"><input id="bz-fin" type="checkbox" formControlName="recordFinance" /><label for="bz-fin" class="text-sm">Sync to Finance</label></div>
+            <div class="flex items-center gap-2"><input id="bz-time" type="checkbox" formControlName="recordTime" /><label for="bz-time" class="text-sm">Sync to Time</label></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+        </form>
+      }
+
+      @if (showForm() && tab() === 'projects') {
+        <form class="card space-y-4" [formGroup]="projForm" (ngSubmit)="submitProject()">
+          <h2 class="card-title">New Project</h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div><label class="label">Title</label><input class="input" type="text" formControlName="title" /></div>
+            <div>
+              <label class="label">Client</label>
+              <select class="input" formControlName="clientId">
+                <option value="">None</option>
+                @for (c of clients(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+              </select>
+            </div>
+            <div><label class="label">Budget (TSh)</label><input class="input" type="number" formControlName="budget" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save project</button></div>
+        </form>
+      }
+
+      @if (showForm() && tab() === 'clients') {
+        <form class="card space-y-4" [formGroup]="clientForm" (ngSubmit)="submitClient()">
+          <h2 class="card-title">New Client</h2>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div><label class="label">Name</label><input class="input" type="text" formControlName="name" /></div>
+            <div><label class="label">Phone</label><input class="input" type="text" formControlName="phone" /></div>
+            <div><label class="label">Company</label><input class="input" type="text" formControlName="company" /></div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save client</button></div>
+        </form>
+      }
+
+      @if (tab() === 'activities') {
+        <div class="card">
+          <h2 class="card-title">Business Activities</h2>
+          @if (activities().length === 0) { <p class="empty">No business activities yet.</p> }
+          @else {
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Date</th><th>Type</th><th>Title</th><th class="num">Minutes</th><th class="num">Amount</th><th></th></tr></thead>
+                <tbody>
+                  @for (a of activities(); track a.id) {
+                    <tr>
+                      <td>{{ a.date }}</td>
+                      <td><span class="badge">{{ a.type.replace('_', ' ') }}</span></td>
+                      <td>{{ a.title }}</td>
+                      <td class="num">{{ a.durationMinutes }}</td>
+                      <td class="num">{{ money(a.amount) }}</td>
+                      <td class="num"><button type="button" class="link link-danger" (click)="removeActivity(a.id)">Delete</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      } @else if (tab() === 'projects') {
+        <div class="card">
+          <h2 class="card-title">Projects</h2>
+          @if (projects().length === 0) { <p class="empty">No projects yet.</p> }
+          @else {
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Title</th><th>Status</th><th class="num">Budget</th><th></th></tr></thead>
+                <tbody>
+                  @for (p of projects(); track p.id) {
+                    <tr>
+                      <td class="font-medium">{{ p.title }}</td>
+                      <td><span class="badge capitalize">{{ p.status }}</span></td>
+                      <td class="num">{{ money(p.budget) }}</td>
+                      <td class="num"><button type="button" class="link link-danger" (click)="removeProject(p.id)">Delete</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="card">
+          <h2 class="card-title">Clients</h2>
+          @if (clients().length === 0) { <p class="empty">No clients yet.</p> }
+          @else {
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Name</th><th>Company</th><th>Phone</th><th></th></tr></thead>
+                <tbody>
+                  @for (c of clients(); track c.id) {
+                    <tr>
+                      <td class="font-medium">{{ c.name }}</td>
+                      <td>{{ c.company || '—' }}</td>
+                      <td>{{ c.phone || '—' }}</td>
+                      <td class="num"><button type="button" class="link link-danger" (click)="removeClient(c.id)">Delete</button></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  `,
+})
+export class BusinessComponent {
+  private readonly life = inject(LifeService);
+  private readonly fb = inject(FormBuilder);
+
+  protected readonly money = money;
+  protected readonly tone = tone;
+  protected readonly tab = signal<'activities' | 'projects' | 'clients'>('activities');
+  protected readonly showForm = signal(false);
+  protected readonly pl = signal<ProfitLossSummary | null>(null);
+  protected readonly activities = signal<BusinessActivity[]>([]);
+  protected readonly projects = signal<BusinessProject[]>([]);
+  protected readonly clients = signal<BusinessClient[]>([]);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly actForm = this.fb.group({
+    date: [localDay(), Validators.required],
+    type: ['task' as BusinessActivityType, Validators.required],
+    title: ['', Validators.required],
+    amount: [0],
+    durationMinutes: [0],
+    projectId: [''],
+    recordFinance: [true],
+    recordTime: [true],
+  });
+
+  protected readonly projForm = this.fb.group({
+    title: ['', Validators.required],
+    clientId: [''],
+    budget: [0],
+  });
+
+  protected readonly clientForm = this.fb.group({
+    name: ['', Validators.required],
+    phone: [''],
+    company: [''],
+  });
+
+  constructor() {
+    this.load();
+  }
+
+  load() {
+    this.life.profitLoss().subscribe({ next: (s) => this.pl.set(s) });
+    this.life.listBusinessActivities().subscribe({ next: (a) => this.activities.set(a) });
+    this.life.listProjects().subscribe({ next: (p) => this.projects.set(p) });
+    this.life.listClients().subscribe({ next: (c) => this.clients.set(c) });
+  }
+
+  submitActivity() {
+    if (this.actForm.invalid) return;
+    const v = this.actForm.getRawValue();
+    this.life
+      .createBusinessActivity({
+        date: v.date,
+        type: v.type,
+        title: v.title,
+        amount: Number(v.amount ?? 0),
+        durationMinutes: Number(v.durationMinutes ?? 0),
+        projectId: v.projectId || null,
+        recordFinance: Boolean(v.recordFinance),
+        recordTime: Boolean(v.recordTime),
+      })
+      .subscribe({
+        next: () => {
+          this.showForm.set(false);
+          this.actForm.reset({ date: localDay(), type: 'task', amount: 0, durationMinutes: 0, recordFinance: true, recordTime: true });
+          this.load();
+        },
+        error: (e) => this.error.set(errorText(e, 'Failed to save activity.')),
+      });
+  }
+
+  submitProject() {
+    if (this.projForm.invalid) return;
+    const v = this.projForm.getRawValue();
+    this.life.createProject({ title: v.title, clientId: v.clientId || null, budget: Number(v.budget ?? 0) }).subscribe({
+      next: () => {
+        this.showForm.set(false);
+        this.projForm.reset({ budget: 0 });
+        this.load();
+      },
+    });
+  }
+
+  submitClient() {
+    if (this.clientForm.invalid) return;
+    const v = this.clientForm.getRawValue();
+    this.life.createClient({ name: v.name, phone: v.phone || null, company: v.company || null }).subscribe({
+      next: () => {
+        this.showForm.set(false);
+        this.clientForm.reset();
+        this.load();
+      },
+    });
+  }
+
+  removeActivity(id: string) {
+    if (!confirm('Delete activity?')) return;
+    this.life.removeBusinessActivity(id).subscribe({ next: () => this.load() });
+  }
+  removeProject(id: string) {
+    if (!confirm('Delete project?')) return;
+    this.life.removeProject(id).subscribe({ next: () => this.load() });
+  }
+  removeClient(id: string) {
+    if (!confirm('Delete client?')) return;
+    this.life.removeClient(id).subscribe({ next: () => this.load() });
+  }
+}

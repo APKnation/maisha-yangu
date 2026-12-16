@@ -63,5 +63,81 @@ export const routes: Routes = [
       ),
     canActivate: [requireAuth],
   },
+  {
+    path: 'finance',
+    loadComponent: () =>
+      import('./features/finance/finance.component').then(
+        (m) => m.FinanceComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'household',
+    loadComponent: () =>
+      import('./features/household/household.component').then(
+        (m) => m.HouseholdComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'health',
+    loadComponent: () =>
+      import('./features/health/health.component').then(
+        (m) => m.HealthComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'transport',
+    loadComponent: () =>
+      import('./features/transport/transport.component').then(
+        (m) => m.TransportComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'business',
+    loadComponent: () =>
+      import('./features/business/business.component').then(
+        (m) => m.BusinessComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'learning',
+    loadComponent: () =>
+      import('./features/learning/learning.component').then(
+        (m) => m.LearningComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'social',
+    loadComponent: () =>
+      import('./features/social/social.component').then(
+        (m) => m.SocialComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'assets',
+    loadComponent: () =>
+      import('./features/assets/assets.component').then(
+        (m) => m.AssetsComponent
+      ),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'time',
+    loadComponent: () =>
+      import('./features/time/time.component').then((m) => m.TimeComponent),
+    canActivate: [requireAuth],
+  },
+  {
+    path: 'goals',
+    loadComponent: () =>
+      import('./features/goals/goals.component').then((m) => m.GoalsComponent),
+    canActivate: [requireAuth],
+  },
   { path: '**', redirectTo: '/dashboard' },
 ];

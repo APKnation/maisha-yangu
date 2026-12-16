@@ -20,6 +20,16 @@ export class App {
     { path: '/bankroll', label: 'Bankroll' },
     { path: '/stats', label: 'Stats' },
     { path: '/daybook', label: 'Daybook' },
+    { path: '/finance', label: 'Finance' },
+    { path: '/household', label: 'Food & Household' },
+    { path: '/health', label: 'Health & Wellness' },
+    { path: '/transport', label: 'Transport' },
+    { path: '/business', label: 'Work & Business' },
+    { path: '/learning', label: 'Learning' },
+    { path: '/social', label: 'Social' },
+    { path: '/assets', label: 'Assets' },
+    { path: '/time', label: 'Time' },
+    { path: '/goals', label: 'Goals' },
   ];
 
   logout() {
