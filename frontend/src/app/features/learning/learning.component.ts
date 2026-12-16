@@ -86,9 +86,17 @@ import { errorText, localDay } from '../../core/util/format';
                     <td>{{ l.date }}</td>
                     <td><span class="badge">{{ l.category.replace('_', ' ') }}</span></td>
                     <td class="font-medium">{{ l.title }}</td>
-                    <td class="capitalize">{{ l.status.replace('_', ' ') }}</td>
+                    <td>
+                      <select class="input w-auto py-1 text-xs" [value]="l.status" (change)="updateStatus(l.id, $any($event.target).value)">
+                        <option value="planned">planned</option>
+                        <option value="in_progress">in_progress</option>
+                        <option value="completed">completed</option>
+                      </select>
+                    </td>
                     <td class="num">{{ l.durationMinutes }}</td>
-                    <td class="num">{{ l.progressPercent }}%</td>
+                    <td class="num">
+                      <button type="button" class="link" (click)="bumpProgress(l)">{{ l.progressPercent }}%</button>
+                    </td>
                     <td class="num"><button type="button" class="link link-danger" (click)="remove(l.id)">Delete</button></td>
                   </tr>
                 }
@@ -153,6 +161,15 @@ export class LearningComponent {
         },
         error: (e) => this.error.set(errorText(e, 'Failed to save learning log.')),
       });
+  }
+
+  updateStatus(id: string, status: string) {
+    this.life.updateLearning(id, { status }).subscribe({ next: () => this.load() });
+  }
+
+  bumpProgress(l: LearningLog) {
+    const next = Math.min(100, l.progressPercent + 25);
+    this.life.updateLearning(l.id, { progressPercent: next, status: next === 100 ? 'completed' : l.status }).subscribe({ next: () => this.load() });
   }
 
   remove(id: string) {

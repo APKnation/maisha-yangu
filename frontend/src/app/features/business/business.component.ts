@@ -133,7 +133,14 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                   @for (p of projects(); track p.id) {
                     <tr>
                       <td class="font-medium">{{ p.title }}</td>
-                      <td><span class="badge capitalize">{{ p.status }}</span></td>
+                      <td>
+                        <select class="input w-auto py-1 text-xs" [value]="p.status" (change)="updateProjectStatus(p.id, $any($event.target).value)">
+                          <option value="planned">planned</option>
+                          <option value="ongoing">ongoing</option>
+                          <option value="completed">completed</option>
+                          <option value="on_hold">on_hold</option>
+                        </select>
+                      </td>
                       <td class="num">{{ money(p.budget) }}</td>
                       <td class="num"><button type="button" class="link link-danger" (click)="removeProject(p.id)">Delete</button></td>
                     </tr>
@@ -263,6 +270,10 @@ export class BusinessComponent {
         this.load();
       },
     });
+  }
+
+  updateProjectStatus(id: string, status: string) {
+    this.life.updateProject(id, { status }).subscribe({ next: () => this.load() });
   }
 
   removeActivity(id: string) {

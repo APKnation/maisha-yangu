@@ -120,7 +120,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             <table class="table">
               <thead>
                 <tr>
-                  <th>Date</th><th>Type</th><th>Title</th><th>Counterparty</th><th class="num">Amount</th><th></th>
+                  <th>Date</th><th>Type</th><th>Title</th><th>Status</th><th>Counterparty</th><th class="num">Amount</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -133,6 +133,14 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       @if (r.linkedModule) {
                         <div class="text-xs text-muted">From: {{ r.linkedModule }}</div>
                       }
+                    </td>
+                    <td>
+                      <select class="input w-auto py-1 text-xs" [value]="r.status" (change)="updateStatus(r.id, $any($event.target).value)">
+                        <option value="pending">pending</option>
+                        <option value="completed">completed</option>
+                        <option value="overdue">overdue</option>
+                        <option value="cancelled">cancelled</option>
+                      </select>
                     </td>
                     <td>{{ r.counterparty || '—' }}</td>
                     <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-gain' : ''">{{ money(r.amount) }}</td>
@@ -226,6 +234,10 @@ export class FinanceComponent {
           this.error.set(errorText(e, 'Failed to save record.'));
         },
       });
+  }
+
+  updateStatus(id: string, status: string) {
+    this.life.updateFinance(id, { status }).subscribe({ next: () => this.load() });
   }
 
   remove(id: string) {

@@ -1,6 +1,6 @@
 # LifeLedger API
 
-NestJS microservices: one HTTP gateway and five services over TCP.
+NestJS microservices: one HTTP gateway and 15 services over TCP.
 
 | Process | Code | Port | Owns | Calls |
 | --- | --- | --- | --- | --- |
@@ -9,7 +9,17 @@ NestJS microservices: one HTTP gateway and five services over TCP.
 | Sessions | `src/sessions` | 4002 | `poker_sessions` | none |
 | Bankroll | `src/bankroll` | 4003 | `bankroll_transactions` | sessions |
 | Journal | `src/daybook` | 4004 | `daybook_entries` | sessions |
-| Stats | `src/stats` | 4005 | nothing | sessions, bankroll, journal |
+| Stats | `src/stats` | 4005 | nothing | all domain services |
+| Finance | `src/finance` | 4006 | `finance_records` | bankroll |
+| Household | `src/household` | 4007 | `household_items`, `household_logs` | finance |
+| Health | `src/health` | 4008 | `health_logs` | finance |
+| Transport | `src/transport` | 4009 | `transport_logs` | finance |
+| Business | `src/business` | 4010 | `business_clients`, `business_projects`, `business_activities` | finance, time |
+| Learning | `src/learning` | 4011 | `learning_logs` | time |
+| Social | `src/social` | 4012 | `social_contacts`, `social_activities` | finance |
+| Assets | `src/assets` | 4013 | `assets`, `asset_maintenance` | finance |
+| Time | `src/time` | 4014 | `time_entries` | none |
+| Goals | `src/goals` | 4015 | `goals`, `development_reflections` | none |
 
 - Balance = deposits − withdrawals + results of finished sessions (computed on read, never copied).
 - The weekly daybook shows what was played each day; stats compare mood with results.

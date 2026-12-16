@@ -147,7 +147,13 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <tr>
                       <td class="font-medium">{{ i.name }}</td>
                       <td>{{ i.category }}</td>
-                      <td class="num">{{ i.quantity }} {{ i.unit }}</td>
+                      <td class="num">
+                        <div class="inline-flex items-center gap-2">
+                          <button type="button" class="link" (click)="adjustQty(i, -1)">-</button>
+                          <span>{{ i.quantity }} {{ i.unit }}</span>
+                          <button type="button" class="link" (click)="adjustQty(i, 1)">+</button>
+                        </div>
+                      </td>
                       <td><span class="badge" [class]="i.status !== 'in_stock' ? 'text-loss' : 'text-gain'">{{ i.status.replace('_', ' ') }}</span></td>
                       <td class="num"><button type="button" class="link link-danger" (click)="removeItem(i.id)">Delete</button></td>
                     </tr>
@@ -242,6 +248,11 @@ export class HouseholdComponent {
         },
         error: (e) => this.error.set(errorText(e, 'Failed to save item.')),
       });
+  }
+
+  adjustQty(item: HouseholdItem, delta: number) {
+    const next = Math.max(0, Number(item.quantity) + delta);
+    this.life.updateHouseholdItem(item.id, { quantity: next }).subscribe({ next: () => this.load() });
   }
 
   removeLog(id: string) {

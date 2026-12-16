@@ -97,7 +97,14 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <tr>
                       <td class="font-medium">{{ a.name }}</td>
                       <td><span class="badge">{{ a.category.replace('_', ' ') }}</span></td>
-                      <td><span class="badge" [class]="a.status === 'damaged' ? 'text-loss' : ''">{{ a.status }}</span></td>
+                      <td>
+                        <select class="input w-auto py-1 text-xs" [value]="a.status" (change)="updateAssetStatus(a.id, $any($event.target).value)">
+                          <option value="active">active</option>
+                          <option value="damaged">damaged</option>
+                          <option value="in_repair">in_repair</option>
+                          <option value="disposed">disposed</option>
+                        </select>
+                      </td>
                       <td class="num">{{ money(a.purchaseValue) }}</td>
                       <td class="num font-medium">{{ money(a.currentValue) }}</td>
                       <td class="num"><button type="button" class="link link-danger" (click)="removeAsset(a.id)">Delete</button></td>
@@ -213,6 +220,10 @@ export class AssetsComponent {
           this.load();
         },
       });
+  }
+
+  updateAssetStatus(id: string, status: string) {
+    this.life.updateAsset(id, { status }).subscribe({ next: () => this.load() });
   }
 
   removeAsset(id: string) {
