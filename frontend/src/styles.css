@@ -1,67 +1,64 @@
 @import 'tailwindcss';
 
 /* ============================================================================
-   Design tokens — LifeLedger
-   Semantic, accessible, dashboard-grade color system.
+   LifeLedger — Senior-grade design system
+   Clean, accessible, content-responsive dashboard UI.
    ============================================================================ */
 @theme {
-  /* Brand / primary */
+  /* Brand */
   --color-brand: #1e3a5f;
-  --color-brand-hover: #162d4a;
-  --color-brand-soft: #eef2f7;
+  --color-brand-hover: #143252;
+  --color-brand-light: #e8edf4;
 
-  /* Semantic palette (meaningful colors) */
+  /* Semantic — meaning first */
   --color-success: #0f766e;
-  --color-success-soft: #dcfce7;
+  --color-success-light: #ccfbf1;
   --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
+  --color-warning-light: #fef3c7;
   --color-error: #b42318;
-  --color-error-soft: #fdeef2;
-  --color-info: #1d4ed8;
-  --color-info-soft: #dbeafe;
+  --color-error-light: #fee2e2;
+  --color-info: #2563eb;
+  --color-info-light: #dbeafe;
 
-  /* Neutrals */
-  --color-ink: #1f2933;
-  --color-ink-soft: #374151;
-  --color-muted: #616e7c;
-  --color-line: #dde3ea;
-  --color-canvas: #f6f8fa;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f3f6f9;
+  /* Neutral text scale */
+  --color-ink: #0f172a;        /* headings */
+  --color-ink-soft: #334155;   /* body */
+  --color-muted: #64748b;      /* captions */
+  --color-line: #e2e8f0;       /* borders */
+  --color-canvas: #f8fafc;     /* page bg */
+  --color-surface: #ffffff;    /* card bg */
+  --color-surface-hover: #f1f5f9;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  /* Shadows — subtle, layered */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.06), 0 4px 6px -4px rgb(0 0 0 / 0.05);
 
   /* Gradients */
-  --gradient-brand: linear-gradient(135deg, #1e3a5f 0%, #162d4a 100%);
-  --gradient-success: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
-  --gradient-warning: linear-gradient(135deg, #b45309 0%, #92400e 100%);
-  --gradient-error: linear-gradient(135deg, #b42318 0%, #991b1b 100%);
-  --gradient-info: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
-  --gradient-mesh: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+  --gradient-brand: linear-gradient(135deg, #1e3a5f 0%, #143252 100%);
+  --gradient-mesh: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 
-  /* Fonts */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --font-serif: Georgia, Cambria, 'Times New Roman', Times, serif;
+  /* Fonts — modern, readable, not Georgia */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
+  * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--color-canvas);
-    color: var(--color-ink);
+    color: var(--color-ink-soft);
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
   *:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
-
-  /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation: none !important;
@@ -73,80 +70,63 @@
 @layer components {
   /* Page shell */
   .page { @apply mx-auto max-w-6xl space-y-6 p-4 sm:p-6; }
-  .page-title { @apply text-2xl font-semibold tracking-tight text-ink; }
-  .subtitle { @apply mt-1 text-sm text-muted; }
+  .page-title { @apply text-xl font-semibold text-ink tracking-tight; }
+  .page-subtitle { @apply mt-1 text-sm text-muted; }
 
-  /* Cards */
-  .card { @apply rounded-xl border border-line bg-surface p-5 shadow-sm transition-all hover:shadow-md; }
-  .card-hover { @apply cursor-pointer hover:bg-surface-hover hover:border-brand/30 transition-all; }
+  /* Cards — content-responsive, no overflow */
+  .card { @apply rounded-xl border border-line bg-surface p-5 shadow-sm; }
+  .card-compact { @apply rounded-xl border border-line bg-surface p-4 shadow-sm; }
+  .card-hover { @apply rounded-xl border border-line bg-surface p-5 shadow-sm cursor-pointer transition-all duration-200 hover:shadow-md hover:border-brand/40; }
 
-  /* Typography helpers */
-  .stat-label { @apply text-xs font-medium uppercase tracking-wide text-muted; }
-  .stat-value { @apply mt-1 text-xl font-semibold tabular-nums xl:text-2xl text-ink; }
-  .value-big { @apply text-3xl font-bold tabular-nums text-ink lg:text-4xl; }
+  /* Typography */
+  .stat-label { @apply text-[10px] font-semibold uppercase tracking-wider text-muted mb-1.5; }
+  .stat-value { @apply text-2xl font-bold text-ink tabular-nums leading-tight; }
+  .stat-value-lg { @apply text-3xl font-bold text-ink tabular-nums leading-tight; }
+  .caption { @apply text-[11px] text-muted; }
 
   /* Buttons */
-  .btn { @apply inline-flex cursor-pointer items-center justify-center rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn { @apply inline-flex items-center justify-center rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed; }
   .btn-primary { @apply border-brand bg-brand text-white hover:bg-brand-hover; }
-  .btn-ghost { @apply bg-transparent text-brand hover:bg-brand/5; }
+  .btn-ghost { @apply bg-transparent text-brand hover:bg-brand-light; }
   .btn-icon { @apply inline-flex items-center justify-center rounded-md p-2 text-muted hover:bg-surface-hover hover:text-brand transition-colors; }
 
-  .link { @apply cursor-pointer text-sm font-medium text-brand hover:underline; }
-  .label { @apply mb-1 block text-sm font-medium text-ink-soft; }
+  .link { @apply text-sm font-medium text-brand hover:underline; }
+  .label { @apply mb-1 block text-sm font-semibold text-ink-soft; }
   .input { @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand; }
-  .alert { @apply rounded-md bg-red-50 px-4 py-3 text-sm; color: var(--color-loss); border: 1px solid rgb(180 35 24 / 0.3); }
+  .alert { @apply rounded-md border border-error-light bg-error-light/50 px-4 py-3 text-sm text-error; }
   .table-wrap { @apply overflow-x-auto; }
   .table { @apply w-full text-left text-sm; }
-  .table th { @apply whitespace-nowrap border-b border-line px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted; }
-  .table td { @apply border-b border-line px-3 py-3 align-top; }
+  .table th { @apply whitespace-nowrap border-b border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted; }
+  .table td { @apply border-b border-line px-3 py-3 align-top text-sm; }
   .table .num { @apply whitespace-nowrap text-right tabular-nums; }
-  .badge { @apply inline-block whitespace-nowrap rounded border border-line bg-canvas px-2.5 py-0.5 text-xs font-medium text-ink-soft; }
-  .badge-dot { @apply inline-flex h-2 w-2 items-center; }
+  .badge { @apply inline-flex items-center rounded border border-line bg-surface px-2.5 py-0.5 text-[10px] font-semibold text-ink-soft whitespace-nowrap; }
   .empty { @apply py-12 text-center text-sm text-muted; }
 
-  /* Skeleton loaders */
+  /* Skeleton loaders — contained, respect card boundaries */
   .skeleton {
-    @apply rounded bg-line animate-pulse;
-    background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%);
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 0.375rem;
   }
-  .skeleton-text { @apply rounded bg-line animate-pulse h-4 w-full mb-2; background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-  .skeleton-text-lg { @apply rounded bg-line animate-pulse h-5 w-3/4 mb-2; background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-  .skeleton-circle { @apply rounded bg-line animate-pulse h-10 w-10 rounded-full; background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-  .skeleton-rect { @apply rounded bg-line animate-pulse h-32 w-full; background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-  .skeleton-chip { @apply rounded bg-line animate-pulse h-2.5 w-24 rounded-full; background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
-
-  /* Page reveal */
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-  }
-  .page-enter { animation: rise 300ms ease-out both; }
+  .skeleton-text { @apply skeleton h-4 w-full mb-2; }
+  .skeleton-text-lg { @apply skeleton h-5 w-3/4 mb-2; }
+  .skeleton-circle { @apply skeleton h-10 w-10 rounded-full; }
+  .skeleton-rect { @apply skeleton h-40 w-full; }
+  .skeleton-chip { @apply skeleton h-2.5 w-24 rounded-full; }
 
   @keyframes shimmer {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
   }
-  .skeleton {
-    background: linear-gradient(90deg, #eef2f7 25%, #f6f8fa 50%, #eef2f7 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
+
+  /* Page reveal */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
   }
+  .page-enter { animation: rise 300ms ease-out both; }
 }
 
-/* ============================================================================
-   Dashboard-specific utilities
-   ============================================================================ */
-.domain-card {
-  @apply rounded-xl border border-line bg-surface p-5 shadow-sm transition-all hover:shadow-md cursor-pointer hover:bg-surface-hover hover:border-brand/30 transition-all;
-}
-.domain-icon {
-  @apply w-10 h-10 rounded-lg flex items-center justify-center text-white shadow-md;
-}
-.domain-score {
-  @apply text-xs font-bold;
-}
-.domain-bar {
-  @apply h-1.5 rounded-full bg-line overflow-hidden mt-2;
-}
-.domain-bar-fill { @apply h-full rounded-full transition-all duration-500; }
+/* Utility overrides for content safety */
+.truncate-money { @apply truncate; }
+.no-overflow { overflow: hidden; }
