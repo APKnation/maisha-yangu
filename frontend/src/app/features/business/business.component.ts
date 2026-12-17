@@ -32,8 +32,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="cell p-6 sm:p-8"><p class="stat-label">Net Business Profit</p><p class="stat-value-lg" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Sales · Payments</p><p class="stat-value text-gain">{{ money(pl()?.totalSales) }}</p><p class="caption-mono">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Purchases</p><p class="stat-value text-loss">{{ money(pl()?.businessPurchases) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Sales · Payments</p><p class="stat-value text-primary">{{ money(pl()?.totalSales) }}</p><p class="caption-mono">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Purchases</p><p class="stat-value text-primary-deep">{{ money(pl()?.businessPurchases) }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Projects · Work Time</p><p class="stat-value-lg">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="caption-mono">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
       </div>
 

@@ -29,7 +29,7 @@ import { errorText, localDay } from '../../core/util/format';
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="cell p-6 sm:p-8"><p class="stat-label">Active Goals</p><p class="stat-value-lg">{{ summary()?.activeGoals ?? 0 }}</p><p class="caption-mono">{{ summary()?.achievedGoals ?? 0 }} achieved</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Achievements</p><p class="stat-value text-gain">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Achievements</p><p class="stat-value text-primary">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Challenges</p><p class="stat-value-lg">{{ summary()?.challengesLogged ?? 0 }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Lessons Learned</p><p class="stat-value-lg">{{ summary()?.lessonsLearned ?? 0 }}</p></div>
       </div>
@@ -105,7 +105,7 @@ import { errorText, localDay } from '../../core/util/format';
                       <td><span class="badge capitalize">{{ g.domain }}</span></td>
                       <td class="num">{{ g.currentValue }} / {{ g.targetValue ?? '—' }} {{ g.unit ?? '' }}</td>
                       <td>
-                        <button type="button" class="link" (click)="markAchieved(g)">
+                        <button type="button" class="link-plain" (click)="markAchieved(g)">
                           {{ g.status === 'achieved' ? 'Achieved' : 'Mark achieved' }}
                         </button>
                       </td>

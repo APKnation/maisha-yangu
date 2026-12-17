@@ -95,7 +95,7 @@ import { errorText, localDay } from '../../core/util/format';
                     </td>
                     <td class="num">{{ l.durationMinutes }}</td>
                     <td class="num">
-                      <button type="button" class="link" (click)="bumpProgress(l)">{{ l.progressPercent }}%</button>
+                      <button type="button" class="link-plain" (click)="bumpProgress(l)">{{ l.progressPercent }}%</button>
                     </td>
                     <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(l.id)">Delete</button></td>
                   </tr>

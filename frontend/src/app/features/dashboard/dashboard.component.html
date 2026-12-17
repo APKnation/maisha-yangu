@@ -41,7 +41,7 @@
   @if (isEmpty()) {
     <div class="cell p-8 sm:p-10 text-center border-dashed">
       <h3 class="text-lg font-normal text-ink">Your dashboard is ready</h3>
-      <p class="mt-2 text-sm text-muted max-w-xs mx-auto">
+      <p class="mt-2 text-sm text-ink-muted max-w-xs mx-auto">
         Log your first session, finance record, or health entry to see your personal life overview.
       </p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center mt-8">
@@ -85,10 +85,10 @@
 
       <div class="cell min-w-0" routerLink="/finance" (click)="navigate('/finance')" role="button" tabindex="0">
         <p class="stat-label">Net Cash Flow (30 days)</p>
-        <p class="stat-value-lg" [class]="overview()?.finance?.netCashFlow! >= 0 ? 'text-primary' : 'text-loss'">
+        <p class="stat-value-lg" [class]="overview()?.finance?.netCashFlow! >= 0 ? 'text-primary' : 'text-primary-deep'">
           {{ money(overview()?.finance?.netCashFlow) }}
         </p>
-        <p class="caption-mono" [class]="overview()?.finance?.netCashFlow! >= 0 ? 'text-primary-deep' : 'text-loss'">
+        <p class="caption-mono" [class]="overview()?.finance?.netCashFlow! >= 0 ? 'text-primary-deep' : 'text-primary-deep'">
           {{ overview()?.finance?.netCashFlow! >= 0 ? 'Positive' : 'Negative' }}
         </p>
       </div>
@@ -108,7 +108,7 @@
       <div class="cell min-w-0" routerLink="/household" (click)="navigate('/household')" role="button" tabindex="0">
         <p class="stat-label">Stock Alerts</p>
         <p class="stat-value-lg">{{ lowStock().length }}</p>
-        <p class="caption-mono" [class]="lowStock().length > 0 ? 'text-loss' : 'text-primary-deep'">
+        <p class="caption-mono" [class]="lowStock().length > 0 ? 'text-primary-deep' : 'text-primary'">
           {{ lowStock().length > 0 ? 'Needs attention' : 'All stocked' }}
         </p>
       </div>

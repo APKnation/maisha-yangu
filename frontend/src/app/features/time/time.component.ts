@@ -30,7 +30,7 @@ import { errorText, localDay } from '../../core/util/format';
         <div class="cell p-6 sm:p-8"><p class="stat-label">Wake-up Time</p><p class="stat-value-lg">{{ today()?.wakeUpTime || '—' }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Work · Rest Today</p><p class="stat-value-lg">{{ today()?.workMinutes ?? 0 }}m</p><p class="caption-mono">Rest: {{ today()?.restMinutes ?? 0 }}m</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Social Media Today</p><p class="stat-value-lg">{{ today()?.socialMediaMinutes ?? 0 }} min</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-gain">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-primary">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
       </div>
 
       @if (showForm()) {
@@ -79,7 +79,7 @@ import { errorText, localDay } from '../../core/util/format';
                     <td>{{ e.startTime || '—' }}</td>
                     <td class="num">{{ e.durationMinutes }}</td>
                     <td>
-                      <button type="button" class="link" (click)="toggle(e)">
+                      <button type="button" class="link-plain" (click)="toggle(e)">
                         {{ e.completed ? 'Completed' : 'Mark done' }}
                       </button>
                     </td>

@@ -17,7 +17,7 @@ export const money = (value: number | null | undefined) =>
     : `${value < 0 ? '−' : ''}TSh\u00a0${amount.format(Math.abs(value))}`;
 
 export const tone = (value: number | null | undefined) =>
-  !value ? '' : value > 0 ? 'text-gain' : 'text-loss';
+  !value ? '' : value > 0 ? 'text-primary' : 'text-primary-deep';
 
 export const MOODS: Record<number, string> = {
   1: 'Terrible',

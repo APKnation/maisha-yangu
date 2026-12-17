@@ -36,11 +36,11 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
         </div>
         <div class="cell p-6 sm:p-8">
           <p class="stat-label">Income</p>
-          <p class="stat-value text-gain">{{ money(summary()?.income) }}</p>
+          <p class="stat-value text-primary">{{ money(summary()?.income) }}</p>
         </div>
         <div class="cell p-6 sm:p-8">
           <p class="stat-label">Expenses & Bills</p>
-          <p class="stat-value text-loss">{{ money((summary()?.expenses ?? 0) + (summary()?.purchases ?? 0) + (summary()?.bills ?? 0)) }}</p>
+          <p class="stat-value text-primary-deep">{{ money((summary()?.expenses ?? 0) + (summary()?.purchases ?? 0) + (summary()?.bills ?? 0)) }}</p>
         </div>
         <div class="cell p-6 sm:p-8">
           <p class="stat-label">Savings · Poker Bankroll</p>
@@ -131,7 +131,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                     <td>
                       <div class="font-medium">{{ r.title }}</div>
                       @if (r.linkedModule) {
-                        <div class="text-xs text-muted">From: {{ r.linkedModule }}</div>
+                        <div class="text-xs text-ink-muted">From: {{ r.linkedModule }}</div>
                       }
                     </td>
                     <td>
@@ -143,7 +143,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       </select>
                     </td>
                     <td>{{ r.counterparty || '—' }}</td>
-                    <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-gain' : ''">{{ money(r.amount) }}</td>
+                    <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-primary' : ''">{{ money(r.amount) }}</td>
                     <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(r.id)">Delete</button></td>
                   </tr>
                 }

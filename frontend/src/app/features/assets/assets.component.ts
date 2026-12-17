@@ -29,7 +29,7 @@ import { errorText, localDay, money } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Total Current Value</p><p class="stat-value text-gain">{{ money(summary()?.totalCurrentValue) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Total Current Value</p><p class="stat-value text-primary">{{ money(summary()?.totalCurrentValue) }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Purchase Value</p><p class="stat-value-lg">{{ money(summary()?.totalPurchaseValue) }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Active · Damaged</p><p class="stat-value-lg">{{ summary()?.activeAssets ?? 0 }} / {{ summary()?.damagedAssets ?? 0 }}</p></div>
         <div class="cell p-6 sm:p-8"><p class="stat-label">Maintenance Cost</p><p class="stat-value-lg">{{ money(summary()?.totalMaintenanceCost) }}</p></div>
