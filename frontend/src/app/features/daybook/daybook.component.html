@@ -1,53 +1,62 @@
 <div class="page">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="page-title">Daybook</h1>
-      <p class="subtitle">Log your mindset and compare it with your results.</p>
+  <header class="page-header">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="eyebrow">Daybook</p>
+        <h1 class="section-title">Daybook</h1>
+        <p class="caption-mono">Log your mindset and compare it with your results.</p>
+      </div>
+      <button type="button" class="btn-primary" (click)="open(todayEntry())">
+        {{ todayEntry() ? 'Edit today' : 'Log today' }}
+      </button>
     </div>
-    <button type="button" class="btn btn-primary" (click)="open(todayEntry())">
-      {{ todayEntry() ? 'Edit today' : 'Log today' }}
-    </button>
-  </div>
+  </header>
 
   @if (error()) {
     <div class="alert" role="alert">{{ error() }}</div>
   }
 
   @if (showForm()) {
-    <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-      <h2 class="card-title">{{ editingId() ? 'Edit entry' : 'New entry' }}</h2>
-      <label class="block max-w-xs"><span class="label">Date</span><input class="input" type="date" formControlName="date" /></label>
-      <fieldset>
-        <legend class="label">Mood</legend>
-        <div class="flex flex-wrap gap-2">
-          @for (m of ratings; track m) {
-            <button type="button" class="btn" [class.btn-active]="form.controls.mood.value === m" [attr.aria-pressed]="form.controls.mood.value === m" (click)="form.controls.mood.setValue(m)">
-              {{ m }} · {{ moods[m] }}
-            </button>
-          }
+    <div class="cell p-6 sm:p-8">
+      <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="cell-header">
+          <h2 class="text-base font-normal text-ink">{{ editingId() ? 'Edit entry' : 'New entry' }}</h2>
         </div>
-      </fieldset>
-      <label class="block"><span class="label">Notes</span><textarea class="input" rows="3" formControlName="notes" placeholder="Focus, tilt, decisions worth remembering"></textarea></label>
-      <div class="flex gap-2">
-        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save entry' }}</button>
-        <button type="button" class="btn" (click)="showForm.set(false)">Cancel</button>
-      </div>
-    </form>
+        <label class="block max-w-xs"><span class="label">Date</span><input class="input" type="date" formControlName="date" /></label>
+        <fieldset>
+          <legend class="label">Mood</legend>
+          <div class="flex flex-wrap gap-2">
+            @for (m of ratings; track m) {
+              <button type="button" class="btn-sm" [class.btn-primary]="form.controls.mood.value === m" [class.btn-sm-secondary]="form.controls.mood.value !== m" [attr.aria-pressed]="form.controls.mood.value === m" (click)="form.controls.mood.setValue(m)">
+                {{ m }} · {{ moods[m] }}
+              </button>
+            }
+          </div>
+        </fieldset>
+        <label class="block"><span class="label">Notes</span><textarea class="input" rows="3" formControlName="notes" placeholder="Focus, tilt, decisions worth remembering"></textarea></label>
+        <div class="flex gap-2">
+          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save entry' }}</button>
+          <button type="button" class="btn-sm-secondary" (click)="showForm.set(false)">Cancel</button>
+        </div>
+      </form>
+    </div>
   }
 
-  <div class="card">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-base font-semibold">Week</h2>
-      <label class="flex items-center gap-2 text-sm">Starting
-        <input class="input" type="date" [value]="week()" (change)="changeWeek($any($event.target).value)" />
-      </label>
+  <div class="cell p-6 sm:p-8">
+    <div class="cell-header">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-base font-normal text-ink">Week</h2>
+        <label class="flex items-center gap-2 text-sm">Starting
+          <input class="input" type="date" [value]="week()" (change)="changeWeek($any($event.target).value)" />
+        </label>
+      </div>
     </div>
     @if (insight(); as i) {
       <div class="mb-4 grid gap-4 sm:grid-cols-4">
-        <div><p class="stat-label">Entries</p><p class="stat-value">{{ i.entryCount }}</p></div>
-        <div><p class="stat-label">Average mood</p><p class="stat-value">{{ i.averageMood ?? '—' }}</p></div>
-        <div><p class="stat-label">Trend</p><p class="stat-value capitalize">{{ i.moodTrend ?? '—' }}</p></div>
-        <div><p class="stat-label">Session results</p><p class="stat-value" [class]="tone(i.sessionProfit)">{{ money(i.sessionProfit) }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Entries</p><p class="stat-value-lg">{{ i.entryCount }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Average mood</p><p class="stat-value-lg">{{ i.averageMood ?? '—' }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Trend</p><p class="stat-value-lg capitalize">{{ i.moodTrend ?? '—' }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Session results</p><p class="stat-value-lg" [class]="tone(i.sessionProfit)">{{ money(i.sessionProfit) }}</p></div>
       </div>
       <div class="table-wrap">
         <table class="table">
@@ -59,7 +68,7 @@
                 <td>{{ d.label ?? '—' }}</td>
                 <td class="num">{{ d.sessions ?? '—' }}</td>
                 <td class="num" [class]="tone(d.profit)">{{ money(d.profit) }}</td>
-                <td class="text-muted">{{ d.notes || '—' }}</td>
+                <td class="text-sm text-ink-muted">{{ d.notes || '—' }}</td>
               </tr>
             }
           </tbody>
@@ -70,8 +79,10 @@
     }
   </div>
 
-  <div class="card">
-    <h2 class="card-title">Recent entries</h2>
+  <div class="cell p-6 sm:p-8">
+    <div class="cell-header">
+      <h2 class="text-base font-normal text-ink">Recent entries</h2>
+    </div>
     @if (loading()) {
       <p class="empty">Loading entries…</p>
     } @else if (entries().length === 0) {
@@ -85,10 +96,10 @@
               <tr>
                 <td class="whitespace-nowrap">{{ e.date }}</td>
                 <td><span class="badge">{{ moods[e.mood] }}</span></td>
-                <td class="text-muted">{{ e.notes || '—' }}</td>
+                <td class="text-sm text-ink-muted">{{ e.notes || '—' }}</td>
                 <td class="whitespace-nowrap text-right">
-                  <button type="button" class="link mr-3" (click)="open(e)">Edit</button>
-                  <button type="button" class="link link-danger" (click)="remove(e.id)">Delete</button>
+                  <button type="button" class="link-plain mr-3" (click)="open(e)">Edit</button>
+                  <button type="button" class="link-plain text-primary-deep" (click)="remove(e.id)">Delete</button>
                 </td>
               </tr>
             }

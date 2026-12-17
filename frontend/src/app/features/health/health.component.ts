@@ -17,10 +17,10 @@ import { errorText, localDay, money } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Health & Wellness</h1>
-          <p class="subtitle">Exercise, sleep & wake times, water intake, weight, hospital visits & medications</p>
+          <h1 class="section-title">Health & Wellness</h1>
+          <p class="caption-mono">Exercise, sleep & wake times, water intake, weight, hospital visits & medications</p>
         </div>
-        <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Cancel' : 'Log health entry' }}
         </button>
       </div>
@@ -28,30 +28,30 @@ import { errorText, localDay, money } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Workouts</p>
-          <p class="stat-value">{{ summary()?.workoutsCount ?? 0 }}</p>
-          <p class="mt-1 text-xs text-muted">{{ summary()?.totalExerciseMinutes ?? 0 }} min total</p>
+          <p class="stat-value-lg">{{ summary()?.workoutsCount ?? 0 }}</p>
+          <p class="caption-mono">{{ summary()?.totalExerciseMinutes ?? 0 }} min total</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Water Intake</p>
-          <p class="stat-value">{{ summary()?.waterIntakeLiters ?? 0 }} L</p>
+          <p class="stat-value-lg">{{ summary()?.waterIntakeLiters ?? 0 }} L</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Avg Sleep · Weight</p>
-          <p class="stat-value">{{ summary()?.averageSleepHours ?? '—' }} hrs</p>
-          <p class="mt-1 text-xs text-muted">Latest weight: {{ summary()?.latestWeightKg ?? '—' }} kg</p>
+          <p class="stat-value-lg">{{ summary()?.averageSleepHours ?? '—' }} hrs</p>
+          <p class="caption-mono">Latest weight: {{ summary()?.latestWeightKg ?? '—' }} kg</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Medical Cost</p>
-          <p class="stat-value">{{ money(summary()?.totalCost) }}</p>
-          <p class="mt-1 text-xs text-muted">{{ summary()?.hospitalAppointments ?? 0 }} appointments</p>
+          <p class="stat-value-lg">{{ money(summary()?.totalCost) }}</p>
+          <p class="caption-mono">{{ summary()?.hospitalAppointments ?? 0 }} appointments</p>
         </div>
       </div>
 
       @if (showForm()) {
         <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-          <h2 class="card-title">New Health Entry</h2>
+          <h2 class="text-base font-normal text-ink">New Health Entry</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -84,12 +84,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="hl-fin" class="text-sm">Record cost in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
-      <div class="card">
-        <h2 class="card-title">Health Logs</h2>
+      <div class="cell p-6 sm:p-8">
+        <h2 class="text-base font-normal text-ink">Health Logs</h2>
         @if (logs().length === 0) {
           <p class="empty">No health logs yet.</p>
         } @else {
@@ -104,7 +104,7 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <td>{{ l.title }}</td>
                     <td class="num">{{ l.value ?? '—' }} {{ l.unit ?? '' }}</td>
                     <td class="num">{{ money(l.cost) }}</td>
-                    <td class="num"><button type="button" class="link link-danger" (click)="remove(l.id)">Delete</button></td>
+                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(l.id)">Delete</button></td>
                   </tr>
                 }
               </tbody>

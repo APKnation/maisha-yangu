@@ -1,13 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../../core/services/session.service';
 import { LifeService } from '../../core/services/life.service';
+import { ChartComponent } from '../../shared/chart/chart.component';
 import type { RangeSummary } from '../../core/models/session.model';
 import type { LifeOverview } from '../../core/models/life.model';
 import { errorText, localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-stats',
-  imports: [],
+  standalone: true,
+  imports: [ChartComponent],
   templateUrl: './stats.component.html',
   styleUrl: './stats.component.css',
 })
@@ -31,6 +33,55 @@ export class StatsComponent {
     const peak = Math.max(1, ...days.map((d) => Math.abs(d.profit)));
     return days.map((d) => ({ ...d, size: (Math.abs(d.profit) / peak) * 100 }));
   });
+
+  /** Chart.js data for daily result bar chart */
+  protected readonly statsChartData = computed(() => {
+    const days = this.summary()?.byDate ?? [];
+    return {
+      labels: days.map((d) => d.date.slice(5)),
+      datasets: [
+        {
+          label: 'Daily Result',
+          data: days.map((d) => d.profit),
+          backgroundColor: days.map((d) => (d.profit >= 0 ? '#0f766e' : '#b42318')),
+          borderRadius: 4,
+          barThickness: 'flex',
+          maxBarThickness: 16,
+        },
+      ],
+    };
+  });
+
+  protected readonly statsChartOptions = computed(() => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 600, easing: 'easeInOutQuart' },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+        titleColor: '#fff',
+        bodyColor: '#fff',
+        titleFont: { size: 11 },
+        bodyFont: { size: 12 },
+        padding: 8,
+        displayColors: false,
+        callbacks: {
+          label: (ctx: any) => {
+            const v = ctx.parsed.y ?? 0;
+            return `TSh ${v.toLocaleString()}`;
+          },
+        },
+      },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#64748b' } },
+      y: {
+        grid: { color: '#f1f5f9' },
+        ticks: { font: { size: 10 }, color: '#64748b', callback: (v: any) => `TSh ${v}` },
+      },
+    },
+  }));
 
   constructor() {
     this.load();

@@ -1,72 +1,65 @@
 <div class="min-h-screen flex items-center justify-center bg-canvas px-4">
-  <div class="w-full max-w-md bg-white rounded-lg border border-line p-8">
+  <div class="cell p-6 sm:p-8 max-w-md">
     <div class="text-center mb-8">
-      <div class="w-12 h-12 rounded-md bg-brand flex items-center justify-center text-white font-bold text-lg mx-auto mb-4">
-        P
-      </div>
-      <h2 class="text-2xl font-bold text-ink">Create account</h2>
-      <p class="text-muted mt-1">Start tracking your poker journey</p>
+      <h2 class="text-lg font-normal text-ink">Create account</h2>
+      <p class="caption-mono mt-1">Start tracking your poker journey</p>
     </div>
 
     <form (ngSubmit)="onSubmit()" [formGroup]="form" class="space-y-5">
       @if (error()) {
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-start gap-3">
-          <svg class="w-5 h-5 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
-          {{ error() }}
-        </div>
+        <div class="alert" role="alert">{{ error() }}</div>
       }
 
       <div>
-        <label class="block text-sm font-semibold text-ink mb-1.5">Full name</label>
+        <label class="label">Full name</label>
         <input
           type="text"
           formControlName="name"
           placeholder="Enter your full name"
           class="input"
-          [class.border-red-300]="form.get('name')?.invalid && form.get('name')?.touched"
+          [class.border-primary]="form.get('name')?.invalid && form.get('name')?.touched"
         />
       </div>
 
       <div>
-        <label class="block text-sm font-semibold text-ink mb-1.5">Email</label>
+        <label class="label">Email</label>
         <input
           type="email"
           formControlName="email"
           placeholder="you@example.com"
           class="input"
-          [class.border-red-300]="form.get('email')?.invalid && form.get('email')?.touched"
+          [class.border-primary]="form.get('email')?.invalid && form.get('email')?.touched"
         />
       </div>
 
       <div>
-        <label class="block text-sm font-semibold text-ink mb-1.5">Password</label>
+        <label class="label">Password</label>
         <input
           type="password"
           formControlName="password"
           placeholder="••••••••"
           class="input"
-          [class.border-red-300]="form.get('password')?.invalid && form.get('password')?.touched"
+          [class.border-primary]="form.get('password')?.invalid && form.get('password')?.touched"
         />
-        <p class="text-xs text-muted mt-1">Minimum 6 characters</p>
+        <p class="caption-mono mt-1">Minimum 6 characters</p>
       </div>
 
       <button
         type="submit"
         [disabled]="loading() || form.invalid"
-        class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand text-white font-semibold rounded-lg hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+        class="btn-primary w-full"
       >
         @if (loading()) {
-          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-          Creating account...
+          Creating account…
         } @else {
           Create account
         }
       </button>
     </form>
 
-    <p class="mt-6 text-center text-sm text-muted">
+    <p class="mt-6 text-center text-sm text-ink-muted">
       Already have an account?
-      <a routerLink="/login" class="font-medium text-brand hover:underline">Sign in</a>
+      <a routerLink="/login" class="link-plain">Sign in</a>
     </p>
   </div>
 </div>

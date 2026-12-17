@@ -15,28 +15,28 @@ import { errorText, localDay } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Goals & Personal Development</h1>
-          <p class="subtitle">Monthly, yearly, financial & health goals, achievements, challenges & lessons learned</p>
+          <h1 class="section-title">Goals & Personal Development</h1>
+          <p class="caption-mono">Monthly, yearly, financial & health goals, achievements, challenges & lessons learned</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" class="btn" (click)="tab.set('goals')">Goals ({{ goals().length }})</button>
-          <button type="button" class="btn" (click)="tab.set('reflections')">Reflections ({{ reflections().length }})</button>
-          <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('goals')">Goals ({{ goals().length }})</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('reflections')">Reflections ({{ reflections().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Active Goals</p><p class="stat-value">{{ summary()?.activeGoals ?? 0 }}</p><p class="mt-1 text-xs text-muted">{{ summary()?.achievedGoals ?? 0 }} achieved</p></div>
-        <div class="card"><p class="stat-label">Achievements</p><p class="stat-value text-gain">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
-        <div class="card"><p class="stat-label">Challenges</p><p class="stat-value">{{ summary()?.challengesLogged ?? 0 }}</p></div>
-        <div class="card"><p class="stat-label">Lessons Learned</p><p class="stat-value">{{ summary()?.lessonsLearned ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Active Goals</p><p class="stat-value-lg">{{ summary()?.activeGoals ?? 0 }}</p><p class="caption-mono">{{ summary()?.achievedGoals ?? 0 }} achieved</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Achievements</p><p class="stat-value text-gain">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Challenges</p><p class="stat-value-lg">{{ summary()?.challengesLogged ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Lessons Learned</p><p class="stat-value-lg">{{ summary()?.lessonsLearned ?? 0 }}</p></div>
       </div>
 
       @if (showForm() && tab() === 'goals') {
         <form class="card space-y-4" [formGroup]="goalForm" (ngSubmit)="submitGoal()">
-          <h2 class="card-title">Create Goal</h2>
+          <h2 class="text-base font-normal text-ink">Create Goal</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Title</label><input class="input" type="text" formControlName="title" /></div>
             <div>
@@ -58,13 +58,13 @@ import { errorText, localDay } from '../../core/util/format';
             <div><label class="label">Unit</label><input class="input" type="text" formControlName="unit" placeholder="TSh, kg, books" /></div>
             <div><label class="label">Target Date</label><input class="input" type="date" formControlName="targetDate" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save goal</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save goal</button></div>
         </form>
       }
 
       @if (showForm() && tab() === 'reflections') {
         <form class="card space-y-4" [formGroup]="reflForm" (ngSubmit)="submitReflection()">
-          <h2 class="card-title">Log Achievement, Challenge, or Lesson</h2>
+          <h2 class="text-base font-normal text-ink">Log Achievement, Challenge, or Lesson</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -85,13 +85,13 @@ import { errorText, localDay } from '../../core/util/format';
             </div>
             <div class="sm:col-span-2"><label class="label">Description</label><input class="input" type="text" formControlName="description" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
       @if (tab() === 'goals') {
-        <div class="card">
-          <h2 class="card-title">Goals</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Goals</h2>
           @if (goals().length === 0) { <p class="empty">No goals yet.</p> }
           @else {
             <div class="table-wrap">
@@ -109,7 +109,7 @@ import { errorText, localDay } from '../../core/util/format';
                           {{ g.status === 'achieved' ? 'Achieved' : 'Mark achieved' }}
                         </button>
                       </td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeGoal(g.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeGoal(g.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>
@@ -118,8 +118,8 @@ import { errorText, localDay } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="card">
-          <h2 class="card-title">Reflections</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Reflections</h2>
           @if (reflections().length === 0) { <p class="empty">No reflections yet.</p> }
           @else {
             <div class="table-wrap">
@@ -132,7 +132,7 @@ import { errorText, localDay } from '../../core/util/format';
                       <td><span class="badge">{{ r.type.replace('_', ' ') }}</span></td>
                       <td class="font-medium">{{ r.title }}</td>
                       <td>{{ r.description || '—' }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeRefl(r.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeRefl(r.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>

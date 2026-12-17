@@ -18,10 +18,10 @@ import { errorText, localDay, money } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Transport & Travel</h1>
-          <p class="subtitle">Fares, fuel, parking, trips, distance & vehicle maintenance</p>
+          <h1 class="section-title">Transport & Travel</h1>
+          <p class="caption-mono">Fares, fuel, parking, trips, distance & vehicle maintenance</p>
         </div>
-        <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Cancel' : 'Add transport log' }}
         </button>
       </div>
@@ -29,15 +29,15 @@ import { errorText, localDay, money } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Total Transport Cost</p><p class="stat-value">{{ money(summary()?.totalCost) }}</p></div>
-        <div class="card"><p class="stat-label">Fuel Cost</p><p class="stat-value">{{ money(summary()?.fuelCost) }}</p><p class="mt-1 text-xs text-muted">{{ summary()?.totalFuelLiters ?? 0 }} L</p></div>
-        <div class="card"><p class="stat-label">Distance Traveled</p><p class="stat-value">{{ summary()?.totalDistanceKm ?? 0 }} km</p></div>
-        <div class="card"><p class="stat-label">Fares · Maintenance</p><p class="stat-value">{{ money(summary()?.fareCost) }}</p><p class="mt-1 text-xs text-muted">Maint: {{ money(summary()?.maintenanceCost) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Total Transport Cost</p><p class="stat-value-lg">{{ money(summary()?.totalCost) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Fuel Cost</p><p class="stat-value-lg">{{ money(summary()?.fuelCost) }}</p><p class="caption-mono">{{ summary()?.totalFuelLiters ?? 0 }} L</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Distance Traveled</p><p class="stat-value-lg">{{ summary()?.totalDistanceKm ?? 0 }} km</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Fares · Maintenance</p><p class="stat-value-lg">{{ money(summary()?.fareCost) }}</p><p class="caption-mono">Maint: {{ money(summary()?.maintenanceCost) }}</p></div>
       </div>
 
       @if (showForm()) {
         <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-          <h2 class="card-title">Log Transport / Trip</h2>
+          <h2 class="text-base font-normal text-ink">Log Transport / Trip</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -69,12 +69,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="tr-fin" class="text-sm">Record cost in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
-      <div class="card">
-        <h2 class="card-title">Transport History</h2>
+      <div class="cell p-6 sm:p-8">
+        <h2 class="text-base font-normal text-ink">Transport History</h2>
         @if (logs().length === 0) { <p class="empty">No transport logs yet.</p> }
         @else {
           <div class="table-wrap">
@@ -89,7 +89,7 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <td>{{ l.title }}</td>
                     <td class="num">{{ l.distanceKm }} km</td>
                     <td class="num">{{ money(l.cost) }}</td>
-                    <td class="num"><button type="button" class="link link-danger" (click)="remove(l.id)">Delete</button></td>
+                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(l.id)">Delete</button></td>
                   </tr>
                 }
               </tbody>

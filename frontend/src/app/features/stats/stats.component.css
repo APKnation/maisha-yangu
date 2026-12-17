@@ -1,6 +1,1 @@
-.chart { display: flex; gap: 2px; height: 10rem; }
-.column { display: flex; flex: 1; flex-direction: column; max-width: 2rem; }
-.half { display: flex; flex: 1; flex-direction: column; border-bottom: 1px solid var(--color-line); }
-.half:last-child { border-bottom: 0; }
-.half.up { justify-content: flex-end; }
-.bar { display: block; border-radius: 1px; transition: height 250ms ease; }
+/* Stats component — Chart.js handles all charts now */

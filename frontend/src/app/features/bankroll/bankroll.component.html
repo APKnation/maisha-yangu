@@ -1,56 +1,66 @@
 <div class="page">
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="page-title">Bankroll</h1>
-      <p class="subtitle">Deposits and withdrawals, plus the results of finished sessions.</p>
+  <header class="page-header">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="eyebrow">Bankroll</p>
+        <h1 class="section-title">Bankroll</h1>
+        <p class="caption-mono">Deposits and withdrawals, plus the results of finished sessions.</p>
+      </div>
+      <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        {{ showForm() ? 'Close' : 'Add transaction' }}
+      </button>
     </div>
-    <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
-      {{ showForm() ? 'Close' : 'Add transaction' }}
-    </button>
-  </div>
+  </header>
 
   @if (error()) {
     <div class="alert" role="alert">{{ error() }}</div>
   }
 
-  <div class="grid gap-4 sm:grid-cols-3">
-    <div class="card"><p class="stat-label">Current balance</p><p class="stat-value">{{ money(balance()?.balance) }}</p></div>
-    <div class="card"><p class="stat-label">Cash in minus out</p><p class="stat-value">{{ money(balance()?.cashFlow) }}</p></div>
-    <div class="card"><p class="stat-label">Session results</p><p class="stat-value" [class]="tone(balance()?.sessionProfit)">{{ money(balance()?.sessionProfit) }}</p></div>
+  <div class="grid gap-4 grid-cols-1 sm:grid-cols-3">
+    <div class="cell min-w-0"><p class="stat-label">Current balance</p><p class="stat-value-lg">{{ money(balance()?.balance) }}</p></div>
+    <div class="cell min-w-0"><p class="stat-label">Cash in minus out</p><p class="stat-value-lg">{{ money(balance()?.cashFlow) }}</p></div>
+    <div class="cell min-w-0"><p class="stat-label">Session results</p><p class="stat-value-lg" [class]="tone(balance()?.sessionProfit)">{{ money(balance()?.sessionProfit) }}</p></div>
   </div>
 
   @if (showForm()) {
-    <form class="card" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="mb-4 flex gap-2" role="group" aria-label="Transaction type">
-        <button type="button" class="btn" [class.btn-active]="kind() === 'deposit'" (click)="kind.set('deposit')">Deposit</button>
-        <button type="button" class="btn" [class.btn-active]="kind() === 'withdrawal'" (click)="kind.set('withdrawal')">Withdrawal</button>
+    <div class="cell p-6 sm:p-8">
+      <div class="cell-header">
+        <h2 class="text-base font-normal text-ink">Record {{ kind() === 'deposit' ? 'deposit' : 'withdrawal' }}</h2>
       </div>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <label><span class="label">Amount (TSh)</span><input class="input" type="number" step="any" min="0.01" formControlName="amount" /></label>
-        <label><span class="label">Date</span><input class="input" type="date" formControlName="date" /></label>
-        @if (kind() === 'withdrawal') {
-          <label><span class="label">Category</span>
-            <select class="input" formControlName="category">
-              @for (c of withdrawalCategories; track c) {
-                <option [value]="c">{{ categories[c] }}</option>
-              }
-            </select>
-          </label>
+      <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="mb-4 flex gap-2" role="group" aria-label="Transaction type">
+          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'deposit'" [class.btn-sm-secondary]="kind() !== 'deposit'" (click)="kind.set('deposit')">Deposit</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'withdrawal'" [class.btn-sm-secondary]="kind() !== 'withdrawal'" (click)="kind.set('withdrawal')">Withdrawal</button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label><span class="label">Amount (TSh)</span><input class="input" type="number" step="any" min="0.01" formControlName="amount" /></label>
+          <label><span class="label">Date</span><input class="input" type="date" formControlName="date" /></label>
+          @if (kind() === 'withdrawal') {
+            <label><span class="label">Category</span>
+              <select class="select" formControlName="category">
+                @for (c of withdrawalCategories; track c) {
+                  <option [value]="c">{{ categories[c] }}</option>
+                }
+              </select>
+            </label>
+          }
+          <label><span class="label">Method</span><input class="input" formControlName="method" placeholder="card, cash, app" /></label>
+          <label class="sm:col-span-2"><span class="label">Notes</span><input class="input" formControlName="notes" /></label>
+        </div>
+        @if (form.invalid && form.touched) {
+          <p class="mt-3 text-sm text-primary-deep">Enter a date and an amount above 0.</p>
         }
-        <label><span class="label">Method</span><input class="input" formControlName="method" placeholder="card, cash, app" /></label>
-        <label class="sm:col-span-2"><span class="label">Notes</span><input class="input" formControlName="notes" /></label>
-      </div>
-      @if (form.invalid && form.touched) {
-        <p class="mt-3 text-sm text-loss">Enter a date and an amount above 0.</p>
-      }
-      <button type="submit" class="btn btn-primary mt-4" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : kind() === 'deposit' ? 'Record deposit' : 'Record withdrawal' }}
-      </button>
-    </form>
+        <div class="mt-4 flex gap-2">
+          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : kind() === 'deposit' ? 'Record deposit' : 'Record withdrawal' }}</button>
+        </div>
+      </form>
+    </div>
   }
 
-  <div class="card">
-    <h2 class="card-title">Transactions</h2>
+  <div class="cell p-6 sm:p-8">
+    <div class="cell-header">
+      <h2 class="text-base font-normal text-ink">Transactions</h2>
+    </div>
     @if (loading()) {
       <p class="empty">Loading transactions…</p>
     } @else if (transactions().length === 0) {
@@ -65,11 +75,11 @@
                 <td class="whitespace-nowrap">{{ t.date }}</td>
                 <td><span class="badge">{{ categories[t.category ?? 'other'] }}</span></td>
                 <td>{{ t.method || '—' }}</td>
-                <td class="text-muted">{{ t.notes || '—' }}</td>
-                <td class="num font-medium" [class]="t.type === 'deposit' ? 'text-gain' : 'text-loss'">
+                <td class="text-sm text-ink-muted">{{ t.notes || '—' }}</td>
+                <td class="num font-normal" [class]="t.type === 'deposit' ? 'text-primary' : 'text-primary-deep'">
                   {{ t.type === 'deposit' ? '+' : '−' }}{{ money(t.amount) }}
                 </td>
-                <td class="text-right"><button type="button" class="link link-danger" (click)="remove(t.id)">Delete</button></td>
+                <td class="text-right"><button type="button" class="link-plain" (click)="remove(t.id)">Delete</button></td>
               </tr>
             }
           </tbody>

@@ -1,16 +1,21 @@
 <div class="page">
-  <div>
-    <h1 class="page-title">Statistics</h1>
-    <p class="subtitle">Results, bankroll movement and mood over a date range.</p>
-  </div>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Statistics</p>
+      <h1 class="section-title">Statistics</h1>
+      <p class="caption-mono">Results, bankroll movement and mood over a date range.</p>
+    </div>
+  </header>
 
-  <div class="card flex flex-wrap items-end gap-3">
-    @for (days of presets; track days) {
-      <button type="button" class="btn" [class.btn-active]="isPreset(days)" (click)="preset(days)">{{ days }} days</button>
-    }
-    <label><span class="label">From</span><input class="input" type="date" [value]="start()" (change)="start.set($any($event.target).value)" /></label>
-    <label><span class="label">To</span><input class="input" type="date" [value]="end()" (change)="end.set($any($event.target).value)" /></label>
-    <button type="button" class="btn btn-primary" (click)="load()">Apply</button>
+  <div class="cell p-6 sm:p-8">
+    <div class="mb-4 flex flex-wrap items-end gap-3">
+      @for (days of presets; track days) {
+        <button type="button" class="btn-sm" [class.btn-primary]="isPreset(days)" [class.btn-sm-secondary]="!isPreset(days)" (click)="preset(days)">{{ days }} days</button>
+      }
+      <label><span class="label">From</span><input class="input" type="date" [value]="start()" (change)="start.set($any($event.target).value)" /></label>
+      <label><span class="label">To</span><input class="input" type="date" [value]="end()" (change)="end.set($any($event.target).value)" /></label>
+      <button type="button" class="btn-primary" (click)="load()">Apply</button>
+    </div>
   </div>
 
   @if (error()) {
@@ -21,61 +26,64 @@
     <p class="empty">Loading statistics…</p>
   } @else if (summary(); as s) {
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="card"><p class="stat-label">Result</p><p class="stat-value" [class]="tone(s.profit)">{{ money(s.profit) }}</p></div>
-      <div class="card"><p class="stat-label">ROI</p><p class="stat-value" [class]="tone(s.roi)">{{ s.roi === null ? '—' : s.roi + '%' }}</p></div>
-      <div class="card"><p class="stat-label">Sessions</p><p class="stat-value">{{ s.sessions }}</p><p class="mt-1 text-xs text-muted">{{ s.durationHours }} hours</p></div>
-      <div class="card">
+      <div class="cell min-w-0"><p class="stat-label">Result</p><p class="stat-value-lg" [class]="tone(s.profit)">{{ money(s.profit) }}</p></div>
+      <div class="cell min-w-0"><p class="stat-label">ROI</p><p class="stat-value-lg" [class]="tone(s.roi)">{{ s.roi === null ? '—' : s.roi + '%' }}</p></div>
+      <div class="cell min-w-0"><p class="stat-label">Sessions</p><p class="stat-value-lg">{{ s.sessions }}</p><p class="caption-mono">{{ s.durationHours }} hours</p></div>
+      <div class="cell min-w-0">
         <p class="stat-label">Bankroll Net Flow</p>
-        <p class="stat-value" [class]="tone(s.netBankroll)">{{ money(s.netBankroll) }}</p>
-        <p class="mt-1 text-xs text-muted">In: {{ money(s.deposits) }} · Out: {{ money(s.withdrawals) }}</p>
+        <p class="stat-value-lg" [class]="tone(s.netBankroll)">{{ money(s.netBankroll) }}</p>
+        <p class="caption-mono">In: {{ money(s.deposits) }} · Out: {{ money(s.withdrawals) }}</p>
       </div>
     </div>
 
     @if (overview(); as o) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card">
+        <div class="cell min-w-0">
           <p class="stat-label">Finance Net Cash Flow</p>
-          <p class="stat-value" [class]="tone(o.finance?.netCashFlow)">{{ money(o.finance?.netCashFlow) }}</p>
-          <p class="mt-1 text-xs text-muted">Income: {{ money(o.finance?.income) }} · Out: {{ money((o.finance?.expenses ?? 0) + (o.finance?.purchases ?? 0) + (o.finance?.bills ?? 0)) }}</p>
+          <p class="stat-value-lg" [class]="tone(o.finance?.netCashFlow)">{{ money(o.finance?.netCashFlow) }}</p>
+          <p class="caption-mono">Income: {{ money(o.finance?.income) }} · Out: {{ money((o.finance?.expenses ?? 0) + (o.finance?.purchases ?? 0) + (o.finance?.bills ?? 0)) }}</p>
         </div>
-        <div class="card">
-          <p class="stat-label">Business Profit & Loss</p>
-          <p class="stat-value" [class]="tone(o.business?.netProfit)">{{ money(o.business?.netProfit) }}</p>
-          <p class="mt-1 text-xs text-muted">Sales: {{ money(o.business?.totalSales) }}</p>
+        <div class="cell min-w-0">
+          <p class="stat-label">Business Profit &amp; Loss</p>
+          <p class="stat-value-lg" [class]="tone(o.business?.netProfit)">{{ money(o.business?.netProfit) }}</p>
+          <p class="caption-mono">Sales: {{ money(o.business?.totalSales) }}</p>
         </div>
-        <div class="card">
-          <p class="stat-label">Household & Transport</p>
-          <p class="stat-value">{{ money((o.household?.totalCost ?? 0) + (o.transport?.totalCost ?? 0)) }}</p>
-          <p class="mt-1 text-xs text-muted">Home: {{ money(o.household?.totalCost) }} · Travel: {{ money(o.transport?.totalCost) }}</p>
+        <div class="cell min-w-0">
+          <p class="stat-label">Household &amp; Transport</p>
+          <p class="stat-value-lg">{{ money((o.household?.totalCost ?? 0) + (o.transport?.totalCost ?? 0)) }}</p>
+          <p class="caption-mono">Home: {{ money(o.household?.totalCost) }} · Travel: {{ money(o.transport?.totalCost) }}</p>
         </div>
-        <div class="card">
+        <div class="cell min-w-0">
           <p class="stat-label">Health · Learning</p>
-          <p class="stat-value">{{ o.health?.workoutsCount ?? 0 }} workouts</p>
-          <p class="mt-1 text-xs text-muted">Study: {{ o.learning?.totalStudyMinutes ?? 0 }} min</p>
+          <p class="stat-value-lg">{{ o.health?.workoutsCount ?? 0 }} workouts</p>
+          <p class="caption-mono">Study: {{ o.learning?.totalStudyMinutes ?? 0 }} min</p>
         </div>
       </div>
     }
 
-    <div class="card">
-      <h2 class="card-title">Daily result</h2>
+    <div class="cell p-6 sm:p-8">
+      <div class="cell-header">
+        <h2 class="text-base font-normal text-ink">Daily Result</h2>
+      </div>
       @if (bars().length === 0) {
         <p class="empty">No sessions in this range.</p>
       } @else {
-        <div class="chart" role="img" aria-label="Profit or loss for each day played; the Sessions page lists exact values">
-          @for (d of bars(); track d.date) {
-            <div class="column" [title]="d.date + ': ' + money(d.profit)">
-              <div class="half up"><span class="bar bg-gain" [style.height.%]="d.profit > 0 ? d.size : 0"></span></div>
-              <div class="half"><span class="bar bg-loss" [style.height.%]="d.profit < 0 ? d.size : 0"></span></div>
-            </div>
-          }
+        <div class="h-64 w-full">
+          <app-chart
+            type="bar"
+            [data]="statsChartData()"
+            [options]="statsChartOptions()"
+          />
         </div>
-        <p class="mt-2 flex justify-between text-xs text-muted"><span>{{ bars()[0].date }}</span><span>{{ bars()[bars().length - 1].date }}</span></p>
+        <p class="mt-2 flex justify-between text-xs text-ink-muted"><span>{{ bars()[0].date }}</span><span>{{ bars()[bars().length - 1].date }}</span></p>
       }
     </div>
 
     <div class="grid gap-4 lg:grid-cols-2">
-      <div class="card">
-        <h2 class="card-title">Mood and results</h2>
+      <div class="cell p-6 sm:p-8">
+        <div class="cell-header">
+          <h2 class="text-base font-normal text-ink">Mood and Results</h2>
+        </div>
         @if (s.moodPerformance.length === 0) {
           <p class="empty">Log a mood on days you play to compare them.</p>
         } @else {
@@ -89,13 +97,15 @@
           </table>
         }
       </div>
-      <div class="card">
-        <h2 class="card-title">Bankroll movement</h2>
+      <div class="cell p-6 sm:p-8">
+        <div class="cell-header">
+          <h2 class="text-base font-normal text-ink">Bankroll Movement</h2>
+        </div>
         <table class="table">
           <tbody>
             <tr><td>Deposits</td><td class="num">{{ money(s.deposits) }}</td></tr>
             <tr><td>Withdrawals</td><td class="num">{{ money(s.withdrawals) }}</td></tr>
-            <tr><td class="font-medium">Net cash flow</td><td class="num font-medium">{{ money(s.netBankroll) }}</td></tr>
+            <tr><td class="font-normal">Net cash flow</td><td class="num font-normal">{{ money(s.netBankroll) }}</td></tr>
           </tbody>
         </table>
       </div>

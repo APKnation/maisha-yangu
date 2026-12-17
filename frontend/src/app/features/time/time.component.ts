@@ -16,10 +16,10 @@ import { errorText, localDay } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Time Management</h1>
-          <p class="subtitle">Wake-up time, work, rest, social media, daily schedules & daily goals</p>
+          <h1 class="section-title">Time Management</h1>
+          <p class="caption-mono">Wake-up time, work, rest, social media, daily schedules & daily goals</p>
         </div>
-        <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Cancel' : 'Add time entry' }}
         </button>
       </div>
@@ -27,15 +27,15 @@ import { errorText, localDay } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Wake-up Time</p><p class="stat-value">{{ today()?.wakeUpTime || '—' }}</p></div>
-        <div class="card"><p class="stat-label">Work · Rest Today</p><p class="stat-value">{{ today()?.workMinutes ?? 0 }}m</p><p class="mt-1 text-xs text-muted">Rest: {{ today()?.restMinutes ?? 0 }}m</p></div>
-        <div class="card"><p class="stat-label">Social Media Today</p><p class="stat-value">{{ today()?.socialMediaMinutes ?? 0 }} min</p></div>
-        <div class="card"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-gain">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Wake-up Time</p><p class="stat-value-lg">{{ today()?.wakeUpTime || '—' }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Work · Rest Today</p><p class="stat-value-lg">{{ today()?.workMinutes ?? 0 }}m</p><p class="caption-mono">Rest: {{ today()?.restMinutes ?? 0 }}m</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Social Media Today</p><p class="stat-value-lg">{{ today()?.socialMediaMinutes ?? 0 }} min</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-gain">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
       </div>
 
       @if (showForm()) {
         <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-          <h2 class="card-title">Log Time / Schedule</h2>
+          <h2 class="text-base font-normal text-ink">Log Time / Schedule</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -59,12 +59,12 @@ import { errorText, localDay } from '../../core/util/format';
             </div>
             <div class="flex items-center gap-2"><input id="tm-done" type="checkbox" formControlName="completed" /><label for="tm-done" class="text-sm">Completed</label></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
-      <div class="card">
-        <h2 class="card-title">Time & Schedule Entries</h2>
+      <div class="cell p-6 sm:p-8">
+        <h2 class="text-base font-normal text-ink">Time & Schedule Entries</h2>
         @if (entries().length === 0) { <p class="empty">No time entries yet.</p> }
         @else {
           <div class="table-wrap">
@@ -83,7 +83,7 @@ import { errorText, localDay } from '../../core/util/format';
                         {{ e.completed ? 'Completed' : 'Mark done' }}
                       </button>
                     </td>
-                    <td class="num"><button type="button" class="link link-danger" (click)="remove(e.id)">Delete</button></td>
+                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(e.id)">Delete</button></td>
                   </tr>
                 }
               </tbody>

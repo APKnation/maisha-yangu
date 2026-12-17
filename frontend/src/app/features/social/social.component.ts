@@ -16,28 +16,28 @@ import { errorText, localDay, money } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Relationships & Social</h1>
-          <p class="subtitle">Family visits, friends, help/support, contributions, gifts & events</p>
+          <h1 class="section-title">Relationships & Social</h1>
+          <p class="caption-mono">Family visits, friends, help/support, contributions, gifts & events</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" class="btn" (click)="tab.set('activities')">Activities</button>
-          <button type="button" class="btn" (click)="tab.set('contacts')">Contacts ({{ contacts().length }})</button>
-          <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('contacts')">Contacts ({{ contacts().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Activities</p><p class="stat-value">{{ summary()?.totalActivities ?? 0 }}</p><p class="mt-1 text-xs text-muted">{{ summary()?.familyVisits ?? 0 }} family visits</p></div>
-        <div class="card"><p class="stat-label">Events Attended</p><p class="stat-value">{{ summary()?.eventsAttended ?? 0 }}</p></div>
-        <div class="card"><p class="stat-label">Support & Contributions</p><p class="stat-value">{{ money(summary()?.contributionsAndHelp) }}</p></div>
-        <div class="card"><p class="stat-label">Gifts Given / Received</p><p class="stat-value">{{ money(summary()?.giftsGivenValue) }}</p><p class="mt-1 text-xs text-muted">Received: {{ money(summary()?.giftsReceivedValue) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Activities</p><p class="stat-value-lg">{{ summary()?.totalActivities ?? 0 }}</p><p class="caption-mono">{{ summary()?.familyVisits ?? 0 }} family visits</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Events Attended</p><p class="stat-value-lg">{{ summary()?.eventsAttended ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Support & Contributions</p><p class="stat-value-lg">{{ money(summary()?.contributionsAndHelp) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Gifts Given / Received</p><p class="stat-value-lg">{{ money(summary()?.giftsGivenValue) }}</p><p class="caption-mono">Received: {{ money(summary()?.giftsReceivedValue) }}</p></div>
       </div>
 
       @if (showForm() && tab() === 'activities') {
         <form class="card space-y-4" [formGroup]="actForm" (ngSubmit)="submitActivity()">
-          <h2 class="card-title">Log Social Activity</h2>
+          <h2 class="text-base font-normal text-ink">Log Social Activity</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -63,13 +63,13 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="sc-fin" class="text-sm">Sync amount to Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
       @if (showForm() && tab() === 'contacts') {
         <form class="card space-y-4" [formGroup]="contactForm" (ngSubmit)="submitContact()">
-          <h2 class="card-title">New Contact</h2>
+          <h2 class="text-base font-normal text-ink">New Contact</h2>
           <div class="grid gap-4 sm:grid-cols-3">
             <div><label class="label">Name</label><input class="input" type="text" formControlName="name" /></div>
             <div>
@@ -82,13 +82,13 @@ import { errorText, localDay, money } from '../../core/util/format';
             </div>
             <div><label class="label">Phone</label><input class="input" type="text" formControlName="phone" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save contact</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save contact</button></div>
         </form>
       }
 
       @if (tab() === 'activities') {
-        <div class="card">
-          <h2 class="card-title">Social Activities</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Social Activities</h2>
           @if (activities().length === 0) { <p class="empty">No social activities yet.</p> }
           @else {
             <div class="table-wrap">
@@ -101,7 +101,7 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td><span class="badge">{{ a.category.replace('_', ' ') }}</span></td>
                       <td>{{ a.title }}</td>
                       <td class="num">{{ money(a.amount) }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeActivity(a.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>
@@ -110,8 +110,8 @@ import { errorText, localDay, money } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="card">
-          <h2 class="card-title">Contacts</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Contacts</h2>
           @if (contacts().length === 0) { <p class="empty">No contacts yet.</p> }
           @else {
             <div class="table-wrap">
@@ -123,7 +123,7 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td class="font-medium">{{ c.name }}</td>
                       <td class="capitalize">{{ c.relationshipType }}</td>
                       <td>{{ c.phone || '—' }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeContact(c.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeContact(c.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>

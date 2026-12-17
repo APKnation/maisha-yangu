@@ -17,10 +17,10 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Financial Management</h1>
-          <p class="subtitle">Track purchases, expenses, income, savings, bills, debts, loans & transfers</p>
+          <h1 class="section-title">Financial Management</h1>
+          <p class="caption-mono">Track purchases, expenses, income, savings, bills, debts, loans & transfers</p>
         </div>
-        <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Cancel' : 'New record' }}
         </button>
       </div>
@@ -30,28 +30,28 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
       }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Net Cash Flow</p>
-          <p class="stat-value" [class]="tone(summary()?.netCashFlow)">{{ money(summary()?.netCashFlow) }}</p>
+          <p class="stat-value-lg" [class]="tone(summary()?.netCashFlow)">{{ money(summary()?.netCashFlow) }}</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Income</p>
           <p class="stat-value text-gain">{{ money(summary()?.income) }}</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Expenses & Bills</p>
           <p class="stat-value text-loss">{{ money((summary()?.expenses ?? 0) + (summary()?.purchases ?? 0) + (summary()?.bills ?? 0)) }}</p>
         </div>
-        <div class="card">
+        <div class="cell p-6 sm:p-8">
           <p class="stat-label">Savings · Poker Bankroll</p>
-          <p class="stat-value">{{ money(summary()?.savings) }}</p>
-          <p class="mt-1 text-xs text-muted">Bankroll: {{ money(summary()?.bankrollBalance) }}</p>
+          <p class="stat-value-lg">{{ money(summary()?.savings) }}</p>
+          <p class="caption-mono">Bankroll: {{ money(summary()?.bankrollBalance) }}</p>
         </div>
       </div>
 
       @if (showForm()) {
         <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-          <h2 class="card-title">Add Financial Record</h2>
+          <h2 class="text-base font-normal text-ink">Add Financial Record</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label class="label">Date</label>
@@ -96,14 +96,14 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             </div>
           </div>
           <div class="flex justify-end gap-2">
-            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
               {{ saving() ? 'Saving...' : 'Save record' }}
             </button>
           </div>
         </form>
       }
 
-      <div class="card">
+      <div class="cell p-6 sm:p-8">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-semibold">Transactions</h2>
           <select class="input w-auto" [value]="filterType()" (change)="onFilter($any($event.target).value)">
@@ -144,7 +144,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                     </td>
                     <td>{{ r.counterparty || '—' }}</td>
                     <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-gain' : ''">{{ money(r.amount) }}</td>
-                    <td class="num"><button type="button" class="link link-danger" (click)="remove(r.id)">Delete</button></td>
+                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(r.id)">Delete</button></td>
                   </tr>
                 }
               </tbody>

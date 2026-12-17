@@ -16,48 +16,38 @@ import { errorText, localDay, money } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <header class="page-header">
         <div>
-          <h1 class="page-title">Food & Household</h1>
-          <p class="subtitle">Groceries, meals, cooking costs, water, electricity, cooking gas & low-stock alerts</p>
+          <p class="eyebrow">Food & Household</p>
+          <h1 class="section-title">Food & Household</h1>
+          <p class="caption-mono">Groceries, meals, cooking costs, water, electricity, cooking gas & low-stock alerts</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" class="btn" (click)="tab.set('logs')">Logs</button>
-          <button type="button" class="btn" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
-          <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('logs')">Logs</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
             {{ showForm() ? 'Cancel' : (tab() === 'items' ? 'Add item' : 'Add log') }}
           </button>
         </div>
-      </div>
+      </header>
 
       @if (error()) {
         <div class="alert" role="alert">{{ error() }}</div>
       }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card">
-          <p class="stat-label">Total Household Cost</p>
-          <p class="stat-value">{{ money(summary()?.totalCost) }}</p>
-        </div>
-        <div class="card">
-          <p class="stat-label">Food & Cooking</p>
-          <p class="stat-value">{{ money((summary()?.foodPurchaseCost ?? 0) + (summary()?.cookingCost ?? 0)) }}</p>
-          <p class="mt-1 text-xs text-muted">{{ summary()?.mealsLogged ?? 0 }} meals logged</p>
-        </div>
-        <div class="card">
-          <p class="stat-label">Utilities (Water/Power/Gas)</p>
-          <p class="stat-value">{{ money(summary()?.utilitiesCost) }}</p>
-        </div>
-        <div class="card">
-          <p class="stat-label">Stock Alerts</p>
-          <p class="stat-value text-loss">{{ (summary()?.lowStockItems ?? 0) + (summary()?.outOfStockItems ?? 0) }}</p>
-          <p class="mt-1 text-xs text-muted">{{ summary()?.outOfStockItems ?? 0 }} out of stock</p>
-        </div>
+        <div class="cell min-w-0"><p class="stat-label">Total Household Cost</p><p class="stat-value-lg">{{ money(summary()?.totalCost) }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Food & Cooking</p><p class="stat-value-lg">{{ money((summary()?.foodPurchaseCost ?? 0) + (summary()?.cookingCost ?? 0)) }}</p><p class="caption-mono">{{ summary()?.mealsLogged ?? 0 }} meals logged</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Utilities (Water/Power/Gas)</p><p class="stat-value-lg">{{ money(summary()?.utilitiesCost) }}</p></div>
+        <div class="cell min-w-0"><p class="stat-label">Stock Alerts</p><p class="stat-value-lg text-primary-deep">{{ (summary()?.lowStockItems ?? 0) + (summary()?.outOfStockItems ?? 0) }}</p><p class="caption-mono">{{ summary()?.outOfStockItems ?? 0 }} out of stock</p></div>
       </div>
 
       @if (showForm() && tab() === 'logs') {
-        <form class="card space-y-4" [formGroup]="logForm" (ngSubmit)="submitLog()">
-          <h2 class="card-title">Log Food, Meal, or Utility</h2>
+        <div class="cell p-6 sm:p-8">
+          <div class="cell-header">
+            <h2 class="text-base font-normal text-ink">Log Food, Meal, or Utility</h2>
+          </div>
+          <form class="space-y-4" [formGroup]="logForm" (ngSubmit)="submitLog()">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -78,16 +68,20 @@ import { errorText, localDay, money } from '../../core/util/format';
             </div>
             <div class="flex items-center gap-2 pt-6">
               <input id="hh-fin" type="checkbox" formControlName="recordExpense" />
-              <label for="hh-fin" class="text-sm">Also record in Finance</label>
+              <label for="hh-fin" class="caption-mono">Also record in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save log</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save log</button></div>
         </form>
+      </div>
       }
 
       @if (showForm() && tab() === 'items') {
-        <form class="card space-y-4" [formGroup]="itemForm" (ngSubmit)="submitItem()">
-          <h2 class="card-title">Add Household Item</h2>
+        <div class="cell p-6 sm:p-8">
+          <div class="cell-header">
+            <h2 class="text-base font-normal text-ink">Add Household Item</h2>
+          </div>
+          <form class="space-y-4" [formGroup]="itemForm" (ngSubmit)="submitItem()">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div><label class="label">Name</label><input class="input" type="text" formControlName="name" placeholder="e.g. Cooking Gas, Sugar" /></div>
             <div>
@@ -104,13 +98,14 @@ import { errorText, localDay, money } from '../../core/util/format';
             <div><label class="label">Quantity</label><input class="input" type="number" step="0.1" formControlName="quantity" /></div>
             <div><label class="label">Unit</label><input class="input" type="text" formControlName="unit" placeholder="kg, liters, pcs" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save item</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save item</button></div>
         </form>
+      </div>
       }
 
       @if (tab() === 'logs') {
-        <div class="card">
-          <h2 class="card-title">Household Logs</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Household Logs</h2>
           @if (logs().length === 0) {
             <p class="empty">No household logs yet.</p>
           } @else {
@@ -125,7 +120,7 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td>{{ l.title }}</td>
                       <td class="num">{{ l.quantity ?? '—' }} {{ l.unit ?? '' }}</td>
                       <td class="num">{{ money(l.cost) }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeLog(l.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeLog(l.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>
@@ -134,8 +129,8 @@ import { errorText, localDay, money } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="card">
-          <h2 class="card-title">Home Inventory</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Home Inventory</h2>
           @if (items().length === 0) {
             <p class="empty">No inventory items yet.</p>
           } @else {
@@ -149,13 +144,13 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td>{{ i.category }}</td>
                       <td class="num">
                         <div class="inline-flex items-center gap-2">
-                          <button type="button" class="link" (click)="adjustQty(i, -1)">-</button>
+                          <button type="button" class="link-plain" (click)="adjustQty(i, -1)">-</button>
                           <span>{{ i.quantity }} {{ i.unit }}</span>
-                          <button type="button" class="link" (click)="adjustQty(i, 1)">+</button>
+                          <button type="button" class="link-plain" (click)="adjustQty(i, 1)">+</button>
                         </div>
                       </td>
-                      <td><span class="badge" [class]="i.status !== 'in_stock' ? 'text-loss' : 'text-gain'">{{ i.status.replace('_', ' ') }}</span></td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeItem(i.id)">Delete</button></td>
+                      <td><span class="badge" [class]="i.status !== 'in_stock' ? 'text-primary-deep' : 'text-primary'">{{ i.status.replace('_', ' ') }}</span></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeItem(i.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>

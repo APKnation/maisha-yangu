@@ -16,10 +16,10 @@ import { errorText, localDay } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Learning & Education</h1>
-          <p class="subtitle">Books, courses, study time, lessons, new skills, exams & assignments</p>
+          <h1 class="section-title">Learning & Education</h1>
+          <p class="caption-mono">Books, courses, study time, lessons, new skills, exams & assignments</p>
         </div>
-        <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Cancel' : 'Add learning log' }}
         </button>
       </div>
@@ -27,15 +27,15 @@ import { errorText, localDay } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Study Time</p><p class="stat-value">{{ summary()?.totalStudyMinutes ?? 0 }} min</p></div>
-        <div class="card"><p class="stat-label">Books · Courses</p><p class="stat-value">{{ summary()?.booksCompleted ?? 0 }} / {{ summary()?.coursesCompleted ?? 0 }}</p></div>
-        <div class="card"><p class="stat-label">Lessons Completed</p><p class="stat-value">{{ summary()?.lessonsCompleted ?? 0 }}</p></div>
-        <div class="card"><p class="stat-label">Skills · Exams</p><p class="stat-value">{{ summary()?.skillsAcquired ?? 0 }} / {{ summary()?.examsLogged ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Study Time</p><p class="stat-value-lg">{{ summary()?.totalStudyMinutes ?? 0 }} min</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Books · Courses</p><p class="stat-value-lg">{{ summary()?.booksCompleted ?? 0 }} / {{ summary()?.coursesCompleted ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Lessons Completed</p><p class="stat-value-lg">{{ summary()?.lessonsCompleted ?? 0 }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Skills · Exams</p><p class="stat-value-lg">{{ summary()?.skillsAcquired ?? 0 }} / {{ summary()?.examsLogged ?? 0 }}</p></div>
       </div>
 
       @if (showForm()) {
         <form class="card space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-          <h2 class="card-title">New Learning Entry</h2>
+          <h2 class="text-base font-normal text-ink">New Learning Entry</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -69,12 +69,12 @@ import { errorText, localDay } from '../../core/util/format';
               <label for="lr-time" class="text-sm">Sync study time to Time Management</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
-      <div class="card">
-        <h2 class="card-title">Learning Logs</h2>
+      <div class="cell p-6 sm:p-8">
+        <h2 class="text-base font-normal text-ink">Learning Logs</h2>
         @if (logs().length === 0) { <p class="empty">No learning logs yet.</p> }
         @else {
           <div class="table-wrap">
@@ -97,7 +97,7 @@ import { errorText, localDay } from '../../core/util/format';
                     <td class="num">
                       <button type="button" class="link" (click)="bumpProgress(l)">{{ l.progressPercent }}%</button>
                     </td>
-                    <td class="num"><button type="button" class="link link-danger" (click)="remove(l.id)">Delete</button></td>
+                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(l.id)">Delete</button></td>
                   </tr>
                 }
               </tbody>

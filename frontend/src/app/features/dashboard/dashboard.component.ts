@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { AsyncPipe, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
@@ -44,6 +44,7 @@ export class DashboardComponent {
   private bankroll = inject(BankrollService);
   private life = inject(LifeService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   /* ---------------------------------------------------------------- */
   /*  Loading / error state                                           */
@@ -151,7 +152,7 @@ export class DashboardComponent {
         {
           label: 'Money in',
           data: moneyIn,
-          backgroundColor: '#0f766e',
+          backgroundColor: '#08872b',
           borderRadius: 6,
           barThickness: 'flex',
           maxBarThickness: 22,
@@ -193,11 +194,11 @@ export class DashboardComponent {
       },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#64748b' } },
+      x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#58635b' } },
       y: {
         beginAtZero: true,
-        grid: { color: '#f1f5f9' },
-        ticks: { font: { size: 10 }, color: '#64748b', callback: (v: any) => `TSh ${v}` },
+        grid: { color: '#e4e7e5' },
+        ticks: { font: { size: 10 }, color: '#58635b', callback: (v: any) => `TSh ${v}` },
       },
     },
   }));
@@ -211,7 +212,7 @@ export class DashboardComponent {
       datasets: [
         {
           data: [g.achieved, g.active, g.other],
-          backgroundColor: ['#0f766e', '#b45309', '#b42318'],
+          backgroundColor: ['#08872b', '#b45309', '#b42318'],
           borderWidth: 0,
           hoverOffset: 16,
         },
@@ -266,7 +267,7 @@ export class DashboardComponent {
         {
           label: 'Health score',
           data: [bankrollScore, cashScore, assetScore, goalScore, healthScore, businessScore, learnScore],
-          backgroundColor: ['#1e3a5f', '#0f766e', '#2563eb', '#1e3a5f', '#0f766e', '#b42318', '#b45309'],
+          backgroundColor: ['#08872b', '#08872b', '#0055d5', '#08872b', '#08872b', '#b42318', '#b45309'],
           borderRadius: 6,
           barThickness: 24,
         },
@@ -289,7 +290,7 @@ export class DashboardComponent {
       },
       y: {
         grid: { display: false },
-        ticks: { font: { size: 12, weight: '600' }, color: '#0f172a' },
+        ticks: { font: { size: 12, weight: '600' }, color: '#000000' },
       },
     },
   }));
@@ -416,5 +417,9 @@ export class DashboardComponent {
   retry() {
     const fail = (e: unknown) => this.error.set(errorText(e, 'Some figures could not be loaded.'));
     this.loadAll(fail);
+  }
+
+  navigate(path: string) {
+    this.router.navigateByUrl(path);
   }
 }

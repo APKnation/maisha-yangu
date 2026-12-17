@@ -1,12 +1,3 @@
 @reference '../../../styles.css';
 
-/* ============================================================================
-   Dashboard — component-specific overrides
-   ============================================================================ */
-
-/* Responsive fine-tuning */
-@media (max-width: 640px) {
-  .page {
-    @apply p-3;
-  }
-}
+/* Dashboard — no component-specific overrides needed; all styling lives in styles.css */

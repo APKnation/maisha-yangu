@@ -17,29 +17,29 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
     <div class="page">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="page-title">Work & Business</h1>
-          <p class="subtitle">Clients, projects, tasks, sales, purchases, payments & profit/loss</p>
+          <h1 class="section-title">Work & Business</h1>
+          <p class="caption-mono">Clients, projects, tasks, sales, purchases, payments & profit/loss</p>
         </div>
         <div class="flex gap-2">
-          <button type="button" class="btn" (click)="tab.set('activities')">Activities</button>
-          <button type="button" class="btn" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
-          <button type="button" class="btn" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
-          <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
+          <button type="button" class="btn-sm-secondary" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="card"><p class="stat-label">Net Business Profit</p><p class="stat-value" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
-        <div class="card"><p class="stat-label">Sales · Payments</p><p class="stat-value text-gain">{{ money(pl()?.totalSales) }}</p><p class="mt-1 text-xs text-muted">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
-        <div class="card"><p class="stat-label">Purchases</p><p class="stat-value text-loss">{{ money(pl()?.businessPurchases) }}</p></div>
-        <div class="card"><p class="stat-label">Projects · Work Time</p><p class="stat-value">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="mt-1 text-xs text-muted">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Net Business Profit</p><p class="stat-value-lg" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Sales · Payments</p><p class="stat-value text-gain">{{ money(pl()?.totalSales) }}</p><p class="caption-mono">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Purchases</p><p class="stat-value text-loss">{{ money(pl()?.businessPurchases) }}</p></div>
+        <div class="cell p-6 sm:p-8"><p class="stat-label">Projects · Work Time</p><p class="stat-value-lg">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="caption-mono">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
       </div>
 
       @if (showForm() && tab() === 'activities') {
         <form class="card space-y-4" [formGroup]="actForm" (ngSubmit)="submitActivity()">
-          <h2 class="card-title">Log Business Activity</h2>
+          <h2 class="text-base font-normal text-ink">Log Business Activity</h2>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
             <div>
@@ -63,13 +63,13 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             <div class="flex items-center gap-2"><input id="bz-fin" type="checkbox" formControlName="recordFinance" /><label for="bz-fin" class="text-sm">Sync to Finance</label></div>
             <div class="flex items-center gap-2"><input id="bz-time" type="checkbox" formControlName="recordTime" /><label for="bz-time" class="text-sm">Sync to Time</label></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
         </form>
       }
 
       @if (showForm() && tab() === 'projects') {
         <form class="card space-y-4" [formGroup]="projForm" (ngSubmit)="submitProject()">
-          <h2 class="card-title">New Project</h2>
+          <h2 class="text-base font-normal text-ink">New Project</h2>
           <div class="grid gap-4 sm:grid-cols-3">
             <div><label class="label">Title</label><input class="input" type="text" formControlName="title" /></div>
             <div>
@@ -81,25 +81,25 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             </div>
             <div><label class="label">Budget (TSh)</label><input class="input" type="number" formControlName="budget" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save project</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save project</button></div>
         </form>
       }
 
       @if (showForm() && tab() === 'clients') {
         <form class="card space-y-4" [formGroup]="clientForm" (ngSubmit)="submitClient()">
-          <h2 class="card-title">New Client</h2>
+          <h2 class="text-base font-normal text-ink">New Client</h2>
           <div class="grid gap-4 sm:grid-cols-3">
             <div><label class="label">Name</label><input class="input" type="text" formControlName="name" /></div>
             <div><label class="label">Phone</label><input class="input" type="text" formControlName="phone" /></div>
             <div><label class="label">Company</label><input class="input" type="text" formControlName="company" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save client</button></div>
+          <div class="flex justify-end"><button type="submit" class="btn-primary">Save client</button></div>
         </form>
       }
 
       @if (tab() === 'activities') {
-        <div class="card">
-          <h2 class="card-title">Business Activities</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Business Activities</h2>
           @if (activities().length === 0) { <p class="empty">No business activities yet.</p> }
           @else {
             <div class="table-wrap">
@@ -113,7 +113,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       <td>{{ a.title }}</td>
                       <td class="num">{{ a.durationMinutes }}</td>
                       <td class="num">{{ money(a.amount) }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeActivity(a.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>
@@ -122,8 +122,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           }
         </div>
       } @else if (tab() === 'projects') {
-        <div class="card">
-          <h2 class="card-title">Projects</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Projects</h2>
           @if (projects().length === 0) { <p class="empty">No projects yet.</p> }
           @else {
             <div class="table-wrap">
@@ -142,7 +142,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                         </select>
                       </td>
                       <td class="num">{{ money(p.budget) }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeProject(p.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeProject(p.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>
@@ -151,8 +151,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="card">
-          <h2 class="card-title">Clients</h2>
+        <div class="cell p-6 sm:p-8">
+          <h2 class="text-base font-normal text-ink">Clients</h2>
           @if (clients().length === 0) { <p class="empty">No clients yet.</p> }
           @else {
             <div class="table-wrap">
@@ -164,7 +164,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       <td class="font-medium">{{ c.name }}</td>
                       <td>{{ c.company || '—' }}</td>
                       <td>{{ c.phone || '—' }}</td>
-                      <td class="num"><button type="button" class="link link-danger" (click)="removeClient(c.id)">Delete</button></td>
+                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeClient(c.id)">Delete</button></td>
                     </tr>
                   }
                 </tbody>

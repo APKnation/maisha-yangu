@@ -1,7 +1,7 @@
 @if (user | async; as me) {
-  <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-white px-4 lg:hidden">
-    <span class="font-semibold text-brand">LifeLedger</span>
-    <button type="button" class="btn" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
+  <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-hairline-soft bg-canvas px-4 sm:px-6 lg:hidden">
+    <span class="text-sm font-normal text-ink">LifeLedger</span>
+    <button type="button" class="btn-sm" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
       Menu
     </button>
   </header>
@@ -11,20 +11,20 @@
   }
 
   <nav id="sidebar" class="sidebar" [class.open]="menuOpen()" aria-label="Main">
-    <div class="flex h-14 items-center border-b border-white/15 px-5 font-semibold">LifeLedger</div>
-    <ul class="flex-1 space-y-1 p-3">
+    <div class="flex h-[68px] items-center border-b border-hairline-soft px-4 sm:px-6 font-normal text-ink">LifeLedger</div>
+    <ul class="flex-1 space-y-1 p-2">
       @for (link of links; track link.path) {
         <li>
-          <a class="nav-link" [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">
+          <a class="flex items-center gap-2 rounded-md border border-transparent bg-transparent px-3 py-2 text-sm font-normal text-ink-body hover:bg-control-fill hover:text-primary [&.active]:bg-primary-wash [&.active]:text-primary" [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">
             {{ link.label }}
           </a>
         </li>
       }
     </ul>
-    <div class="border-t border-white/15 p-4">
-      <p class="truncate text-sm font-medium">{{ me.name }}</p>
-      <p class="truncate text-xs text-white/70">{{ me.email }}</p>
-      <button type="button" class="nav-link mt-3 w-full text-left" (click)="logout()">Sign out</button>
+    <div class="border-t border-hairline-soft p-4">
+      <p class="truncate text-sm font-normal text-ink">{{ me.name }}</p>
+      <p class="truncate caption-mono">{{ me.email }}</p>
+      <button type="button" class="mt-3 w-full flex items-center justify-start gap-2 rounded-md border border-transparent bg-transparent px-3 py-2 text-sm font-normal text-primary-deep hover:bg-primary-wash" (click)="logout()">Sign out</button>
     </div>
   </nav>
 
