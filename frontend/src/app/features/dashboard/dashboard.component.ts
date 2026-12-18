@@ -1,7 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
@@ -20,7 +18,7 @@ import { MOODS, errorText, localDay, money, tone } from '../../core/util/format'
 
 @Component({
   selector: 'app-dashboard',
-  imports: [AsyncPipe, RouterLink],
+  imports: [RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -29,7 +27,6 @@ export class DashboardComponent {
   private bankroll = inject(BankrollService);
   private life = inject(LifeService);
 
-  protected readonly user = inject(AuthService).currentUser$;
   protected readonly money = money;
   protected readonly tone = tone;
   protected readonly moods = MOODS;

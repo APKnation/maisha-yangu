@@ -2,8 +2,23 @@
   <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-hairline-soft bg-surface px-4 sm:px-6 lg:hidden">
     <span class="text-sm font-bold text-ink">LifeLedger</span>
     <div class="flex items-center gap-2">
-      <button type="button" class="btn-sm" (click)="theme.toggle()">
-        {{ theme.dark() ? 'White' : 'Dark' }}
+      <button
+        type="button"
+        class="btn-sm"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.dark() ? 'Switch to white mode' : 'Switch to dark mode'"
+        [title]="theme.dark() ? 'White mode' : 'Dark mode'"
+      >
+        @if (theme.dark()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        }
       </button>
       <button type="button" class="btn-sm" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
         Menu
@@ -16,13 +31,28 @@
   }
 
   <nav id="sidebar" class="sidebar" [class.open]="menuOpen()" aria-label="Main">
-    <div class="sidebar-brand">
+    <div class="sidebar-brand justify-between">
       <span class="font-semibold tracking-tight text-white">LifeLedger</span>
+      <button
+        type="button"
+        class="flex h-8 w-8 items-center justify-center rounded-md text-white/90 transition hover:bg-white/15 hover:text-white"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.dark() ? 'Switch to white mode' : 'Switch to dark mode'"
+        [title]="theme.dark() ? 'White mode' : 'Dark mode'"
+      >
+        @if (theme.dark()) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        }
+      </button>
     </div>
-    <div class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-      Navigation
-    </div>
-    <ul class="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
+    <ul class="flex-1 space-y-0.5 overflow-y-auto px-2 py-3">
       @for (link of links; track link.path) {
         <li>
           <a
@@ -41,15 +71,11 @@
       }
     </ul>
     <div class="border-t border-hairline-soft bg-surface-soft p-3 space-y-2">
-      <button type="button" class="nav-link w-full" (click)="theme.toggle()">
-        <span>{{ theme.dark() ? 'White Mode' : 'Dark Mode' }}</span>
-        <span class="badge">{{ theme.dark() ? 'Light' : 'Dark' }}</span>
-      </button>
       <div class="px-1">
         <p class="truncate text-sm font-bold text-ink">{{ me.name }}</p>
         <p class="truncate text-xs text-ink-muted">{{ me.email }}</p>
       </div>
-      <button type="button" class="nav-link w-full text-rose-500 hover:bg-rose-500/10" (click)="logout()">
+      <button type="button" class="nav-link signout-btn w-full" (click)="logout()">
         <span>Sign out</span>
         <svg viewBox="0 0 20 20" fill="currentColor" class="nav-arrow" aria-hidden="true">
           <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />

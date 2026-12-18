@@ -69,6 +69,15 @@
   color: #ffffff;
 }
 
+.signout-btn {
+  color: #dc2626;
+}
+
+.signout-btn:hover {
+  background: rgb(220 38 38 / 0.12);
+  color: #ef4444;
+}
+
 @media (max-width: 1023px) {
   .sidebar:not(.open) {
     transform: translateX(-100%);
