@@ -1,9 +1,14 @@
 @if (user | async; as me) {
-  <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-hairline-soft bg-canvas px-4 sm:px-6 lg:hidden">
-    <span class="text-sm font-normal text-ink">LifeLedger</span>
-    <button type="button" class="btn-sm" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
-      Menu
-    </button>
+  <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-hairline-soft bg-surface px-4 sm:px-6 lg:hidden">
+    <span class="text-sm font-bold text-ink">LifeLedger</span>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn-sm" (click)="theme.toggle()">
+        {{ theme.dark() ? 'White' : 'Dark' }}
+      </button>
+      <button type="button" class="btn-sm" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="sidebar">
+        Menu
+      </button>
+    </div>
   </header>
 
   @if (menuOpen()) {
@@ -35,12 +40,16 @@
         </li>
       }
     </ul>
-    <div class="border-t border-slate-200 bg-slate-50/70 p-3 space-y-2">
+    <div class="border-t border-hairline-soft bg-surface-soft p-3 space-y-2">
+      <button type="button" class="nav-link w-full" (click)="theme.toggle()">
+        <span>{{ theme.dark() ? 'White Mode' : 'Dark Mode' }}</span>
+        <span class="badge">{{ theme.dark() ? 'Light' : 'Dark' }}</span>
+      </button>
       <div class="px-1">
-        <p class="truncate text-sm font-bold text-slate-800">{{ me.name }}</p>
-        <p class="truncate text-xs text-slate-500">{{ me.email }}</p>
+        <p class="truncate text-sm font-bold text-ink">{{ me.name }}</p>
+        <p class="truncate text-xs text-ink-muted">{{ me.email }}</p>
       </div>
-      <button type="button" class="nav-link w-full text-rose-600 hover:bg-rose-50 hover:text-rose-700" (click)="logout()">
+      <button type="button" class="nav-link w-full text-rose-500 hover:bg-rose-500/10" (click)="logout()">
         <span>Sign out</span>
         <svg viewBox="0 0 20 20" fill="currentColor" class="nav-arrow" aria-hidden="true">
           <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />

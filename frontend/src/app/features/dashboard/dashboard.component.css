@@ -17,11 +17,11 @@
 }
 
 .elevated-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 8px;
   padding: 20px;
-  box-shadow: rgba(0, 222, 255, 0.008) 0px 0px 0.631972px -0.105329px, 0 2px 10px rgba(15, 23, 42, 0.04);
-  border: 1px solid #d6e2ef;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-hairline);
 }
 
 .mini-stat {
@@ -35,13 +35,13 @@
 }
 
 .mini-stat:hover {
-  background: #f8fafc;
+  background: var(--color-surface-soft);
 }
 
 .mini-title {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--color-ink-muted);
   margin-bottom: 0.75rem;
 }
 
@@ -62,7 +62,7 @@
 .mini-val {
   font-size: 0.95rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -71,8 +71,8 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 8px;
-  border: 1px solid #d6e2ef;
-  box-shadow: rgba(0, 222, 255, 0.008) 0px 0px 0.631972px -0.105329px, 0 2px 10px rgba(15, 23, 42, 0.06);
+  border: 1px solid var(--color-hairline);
+  box-shadow: var(--shadow-card);
 }
 
 .spark-top {
