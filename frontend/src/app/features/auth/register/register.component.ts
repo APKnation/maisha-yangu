@@ -23,6 +23,7 @@ export class RegisterComponent {
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
   protected readonly loading = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly error = signal<string | null>(null);
 
   async onSubmit() {

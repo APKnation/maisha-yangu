@@ -15,12 +15,12 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Financial Management</h1>
-          <p class="caption-mono">Track purchases, expenses, income, savings, bills, debts, loans & transfers</p>
+          <h1 class="page-title">Financial Management</h1>
+          <p class="subtitle">Track purchases, expenses, income, savings, bills, debts, loans &amp; transfers</p>
         </div>
-        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
           {{ showForm() ? 'Cancel' : '+ New record' }}
         </button>
       </div>
@@ -30,22 +30,22 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
       }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8">
+        <div class="card">
           <p class="stat-label">Net Cash Flow</p>
-          <p class="stat-value-lg" [class]="tone(summary()?.netCashFlow)">{{ money(summary()?.netCashFlow) }}</p>
+          <p class="stat-value" [class]="tone(summary()?.netCashFlow)">{{ money(summary()?.netCashFlow) }}</p>
         </div>
-        <div class="cell p-6 sm:p-8">
+        <div class="card">
           <p class="stat-label">Income</p>
-          <p class="stat-value text-primary">{{ money(summary()?.income) }}</p>
+          <p class="stat-value text-gain">{{ money(summary()?.income) }}</p>
         </div>
-        <div class="cell p-6 sm:p-8">
-          <p class="stat-label">Expenses & Bills</p>
-          <p class="stat-value text-primary-deep">{{ money((summary()?.expenses ?? 0) + (summary()?.purchases ?? 0) + (summary()?.bills ?? 0)) }}</p>
+        <div class="card">
+          <p class="stat-label">Expenses &amp; Bills</p>
+          <p class="stat-value text-loss">{{ money((summary()?.expenses ?? 0) + (summary()?.purchases ?? 0) + (summary()?.bills ?? 0)) }}</p>
         </div>
-        <div class="cell p-6 sm:p-8">
+        <div class="card">
           <p class="stat-label">Savings · Poker Bankroll</p>
-          <p class="stat-value-lg">{{ money(summary()?.savings) }}</p>
-          <p class="caption-mono">Bankroll: {{ money(summary()?.bankrollBalance) }}</p>
+          <p class="stat-value">{{ money(summary()?.savings) }}</p>
+          <p class="subtitle text-xs">Bankroll: {{ money(summary()?.bankrollBalance) }}</p>
         </div>
       </div>
 
@@ -98,15 +98,15 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <div class="flex justify-end gap-2">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save record' }}
+              {{ saving() ? 'Saving...' : (editingId() ? 'Update record' : '+ Save record') }}
             </button>
           </div>
         </form>
       }
 
-      <div class="cell p-6 sm:p-8">
+      <div class="card">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-semibold">Transactions</h2>
+          <h2 class="text-base font-bold">Transactions</h2>
           <select class="input w-auto" [value]="filterType()" (change)="onFilter($any($event.target).value)">
             <option value="">All types</option>
             @for (t of types; track t) {
@@ -145,7 +145,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                     </td>
                     <td>{{ r.counterparty || '—' }}</td>
                     <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-primary' : ''">{{ money(r.amount) }}</td>
-                    <td class="num">
+                    <td class="num space-x-3">
+                      <button type="button" class="link-plain" (click)="edit(r)">Edit</button>
                       <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === r.id" (click)="remove(r.id)">
                         @if (busyId() === r.id) { <span class="spinner"></span> }
                         {{ busyId() === r.id ? 'Deleting...' : 'Delete' }}
@@ -173,6 +174,7 @@ export class FinanceComponent {
   protected readonly goals = signal<Goal[]>([]);
   protected readonly filterType = signal('');
   protected readonly showForm = signal(false);
+  protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -211,6 +213,26 @@ export class FinanceComponent {
     this.load();
   }
 
+  edit(r: FinanceRecord) {
+    this.editingId.set(r.id);
+    this.form.patchValue({
+      date: r.date,
+      type: r.type,
+      title: r.title,
+      amount: r.amount,
+      method: r.method ?? 'cash',
+      counterparty: r.counterparty ?? '',
+      notes: r.notes ?? '',
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingId.set(null);
+    this.form.reset({ date: localDay(), type: 'expense', method: 'cash', goalId: '' });
+  }
+
   submit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -218,29 +240,29 @@ export class FinanceComponent {
     }
     const v = this.form.getRawValue();
     this.saving.set(true);
-    this.life
-      .createFinance({
-        date: v.date,
-        type: v.type,
-        title: v.title,
-        amount: Number(v.amount),
-        method: v.method || null,
-        counterparty: v.counterparty || null,
-        goalId: v.goalId || null,
-        notes: v.notes || null,
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.form.reset({ date: localDay(), type: 'expense', method: 'cash', goalId: '' });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save record.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      type: v.type,
+      title: v.title,
+      amount: Number(v.amount),
+      method: v.method || null,
+      counterparty: v.counterparty || null,
+      goalId: v.goalId || null,
+      notes: v.notes || null,
+    };
+    const id = this.editingId();
+    const req = id ? this.life.updateFinance(id, payload) : this.life.createFinance(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save record.'));
+      },
+    });
   }
 
   updateStatus(id: string, status: string) {

@@ -4,11 +4,11 @@
    LifeLedger — Raleway & Clean Card Design Tokens
    ============================================================================ */
 @theme {
-  --color-primary: #2563eb;
+  --color-primary: #285882;
   --color-on-primary: #ffffff;
-  --color-primary-deep: #1d4ed8;
-  --color-primary-wash: #eff6ff;
-  --color-link: #2563eb;
+  --color-primary-deep: #1f4668;
+  --color-primary-wash: #eaf1f7;
+  --color-link: #285882;
   --color-canvas: #f4f7fb;
   --color-surface: #ffffff;
   --color-surface-soft: #f8fafc;
@@ -21,7 +21,7 @@
   --color-ink: #0f172a;
   --color-ink-body: #1e293b;
   --color-ink-muted: #64748b;
-  --color-gain: #2563eb;
+  --color-gain: #285882;
   --color-loss: #e11d48;
 
   /* Typography — Raleway */
@@ -116,6 +116,10 @@
     border-radius: 8px;
     padding: var(--space-5);
     box-shadow: var(--shadow-card);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .card:hover {
+    border-color: #bfd1e5;
   }
 
   .card-title {
@@ -198,15 +202,27 @@
     cursor: pointer;
   }
 
-  .link {
+  .link,
+  .link-plain,
+  .link-danger {
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    color: var(--color-link);
+    color: var(--color-primary);
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .link:hover,
+  .link-plain:hover,
+  .link-danger:hover {
+    background: var(--color-primary-wash);
+    color: var(--color-primary-deep);
     text-decoration: none;
   }
-  .link:hover { text-decoration: underline; }
-  .link-danger { color: var(--color-loss); }
 
   .label {
     display: block;
@@ -250,6 +266,10 @@
     border-bottom: 1px solid #d6e2ef;
     padding: var(--space-3);
     vertical-align: top;
+    transition: background-color 120ms ease;
+  }
+  .table tbody tr:hover td {
+    background: var(--color-surface-soft);
   }
   .table .num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 

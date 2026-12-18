@@ -6,12 +6,15 @@ import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
 import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
-import type { BalanceResponse } from '../../core/models/bankroll.model';
+import type { BalanceResponse, BankrollTransaction } from '../../core/models/bankroll.model';
 import type {
+  BusinessActivity,
   FinanceRecord,
   Goal,
   HouseholdItem,
+  HouseholdLog,
   LifeOverview,
+  TransportLog,
 } from '../../core/models/life.model';
 import { MOODS, errorText, localDay, money, tone } from '../../core/util/format';
 
@@ -36,68 +39,113 @@ export class DashboardComponent {
   protected readonly overview = signal<LifeOverview | null>(null);
   protected readonly recent = signal<PokerSession[]>([]);
   protected readonly recentFinance = signal<FinanceRecord[]>([]);
+  protected readonly bankrollTxs = signal<BankrollTransaction[]>([]);
+  protected readonly householdLogs = signal<HouseholdLog[]>([]);
+  protected readonly transportLogs = signal<TransportLog[]>([]);
+  protected readonly businessActs = signal<BusinessActivity[]>([]);
   protected readonly lowStock = signal<HouseholdItem[]>([]);
   protected readonly goals = signal<Goal[]>([]);
   protected readonly error = signal<string | null>(null);
 
-  /** 4 mini bar-chart strips for the top card (Bankroll, Cash Flow, Business P&L, Outflow). */
+  /** 4 dynamic mini bar-chart strips driven by real backend records (baseline 8% when empty). */
   protected readonly miniBars = computed(() => {
-    const fin = this.recentFinance().slice(0, 7).reverse();
-    const byDate = (this.month()?.byDate ?? []).slice(-7);
-
-    const pad7 = (vals: number[], fallback: number[]) => {
-      const base = vals.length > 0 ? vals : fallback;
-      const max = Math.max(1, ...base.map((v) => Math.abs(v)));
-      const heights = base.map((v) => Math.max(18, Math.round((Math.abs(v) / max) * 100)));
-      while (heights.length < 7) heights.unshift(28);
-      return heights.slice(-7);
+    const to7Bars = (vals: number[]) => {
+      if (vals.length === 0) return [8, 8, 8, 8, 8, 8, 8];
+      const slice = vals.slice(-7);
+      const max = Math.max(1, ...slice.map((v) => Math.abs(v)));
+      const heights = slice.map((v) =>
+        v === 0 ? 8 : Math.max(16, Math.round((Math.abs(v) / max) * 100)),
+      );
+      while (heights.length < 7) heights.unshift(8);
+      return heights;
     };
 
-    const incomeVals = fin.filter((r) => r.type === 'income' || r.type === 'savings').map((r) => r.amount);
-    const expenseVals = fin.filter((r) => r.type === 'expense' || r.type === 'purchase' || r.type === 'bill').map((r) => r.amount);
-    const sessionVals = byDate.map((d) => d.profit);
+    // 1. Bankroll movements + session results
+    const bankrollVals = [
+      ...this.bankrollTxs().slice(0, 7).reverse().map((t) => t.amount),
+      ...(this.month()?.byDate ?? []).slice(-7).map((d) => d.profit),
+    ].slice(-7);
+
+    // 2. Finance net cash flow by date
+    const finMap = new Map<string, number>();
+    for (const r of this.recentFinance().slice().reverse()) {
+      const cur = finMap.get(r.date) ?? 0;
+      const delta =
+        r.type === 'income' || r.type === 'savings' ? r.amount : -r.amount;
+      finMap.set(r.date, cur + delta);
+    }
+    const cashFlowVals = [...finMap.values()];
+
+    // 3. Business P&L by activity
+    const bizVals = this.businessActs()
+      .slice(0, 7)
+      .reverse()
+      .map((a) => (a.type === 'purchase' ? -a.amount : a.amount));
+
+    // 4. Household & Transport combined daily costs
+    const costMap = new Map<string, number>();
+    for (const h of this.householdLogs()) {
+      costMap.set(h.date, (costMap.get(h.date) ?? 0) + h.cost);
+    }
+    for (const t of this.transportLogs()) {
+      costMap.set(t.date, (costMap.get(t.date) ?? 0) + t.cost);
+    }
+    const outflowVals = [...costMap.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, v]) => v);
 
     return {
-      bankroll: pad7(sessionVals, [45, 70, 55, 65, 80, 90, 60]),
-      cashFlow: pad7(incomeVals, [40, 65, 50, 85, 35, 55, 75]),
-      business: pad7(incomeVals.map((v, i) => v - (expenseVals[i] ?? 0)), [35, 60, 85, 30, 55, 90, 70]),
-      outflow: pad7(expenseVals, [75, 45, 60, 90, 70, 55, 45]),
+      bankroll: to7Bars(bankrollVals),
+      cashFlow: to7Bars(cashFlowVals),
+      business: to7Bars(bizVals),
+      outflow: to7Bars(outflowVals),
     };
   });
 
-  /** Smooth SVG area/wave chart comparing Income, Expenses, and Session results. */
+  /** Dynamic SVG wave chart combining Finance, Bankroll, Business, Household, and Transport by date. */
   protected readonly waveChart = computed(() => {
-    const fin = this.recentFinance().slice().reverse();
-    const byDate = this.month()?.byDate ?? [];
+    const map = new Map<string, { inc: number; exp: number; sav: number }>();
+    const touch = (date: string) => {
+      if (!map.has(date)) map.set(date, { inc: 0, exp: 0, sav: 0 });
+      return map.get(date)!;
+    };
 
-    const seriesA: number[] = [];
-    const seriesB: number[] = [];
-    const seriesC: number[] = [];
-    const labels: string[] = [];
-
-    if (fin.length >= 2) {
-      const map = new Map<string, { inc: number; exp: number; sav: number }>();
-      for (const r of fin) {
-        const cur = map.get(r.date) ?? { inc: 0, exp: 0, sav: 0 };
-        if (r.type === 'income') cur.inc += r.amount;
-        else if (r.type === 'savings') cur.sav += r.amount;
-        else cur.exp += r.amount;
-        map.set(r.date, cur);
-      }
-      for (const [date, v] of [...map.entries()].slice(-8)) {
-        labels.push(date.slice(5));
-        seriesA.push(v.inc);
-        seriesB.push(v.exp);
-        seriesC.push(v.sav);
-      }
-    } else if (byDate.length >= 2) {
-      for (const d of byDate.slice(-8)) {
-        labels.push(d.date.slice(5));
-        seriesA.push(Math.max(0, d.profit));
-        seriesB.push(Math.max(0, -d.profit));
-        seriesC.push(d.sessions * 10000);
-      }
+    for (const r of this.recentFinance()) {
+      const row = touch(r.date);
+      if (r.type === 'income') row.inc += r.amount;
+      else if (r.type === 'savings') row.sav += r.amount;
+      else row.exp += r.amount;
     }
+    for (const t of this.bankrollTxs()) {
+      const row = touch(t.date);
+      if (t.type === 'deposit') row.inc += t.amount;
+      else row.exp += t.amount;
+    }
+    for (const b of this.businessActs()) {
+      const row = touch(b.date);
+      if (b.type === 'sale' || b.type === 'payment_received') row.inc += b.amount;
+      else if (b.type === 'purchase') row.exp += b.amount;
+    }
+    for (const h of this.householdLogs()) {
+      if (h.cost > 0) touch(h.date).exp += h.cost;
+    }
+    for (const tr of this.transportLogs()) {
+      if (tr.cost > 0) touch(tr.date).exp += tr.cost;
+    }
+    for (const d of this.month()?.byDate ?? []) {
+      const row = touch(d.date);
+      if (d.profit >= 0) row.inc += d.profit;
+      else row.exp += Math.abs(d.profit);
+    }
+
+    const sorted = [...map.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-10);
+
+    const labels = sorted.map(([date]) => date.slice(5));
+    const seriesA = sorted.map(([, v]) => v.inc);
+    const seriesB = sorted.map(([, v]) => v.exp);
+    const seriesC = sorted.map(([, v]) => v.sav);
 
     const w = 560;
     const h = 165;
@@ -131,15 +179,31 @@ export class DashboardComponent {
     };
   });
 
-  /** Sparkline points for the red highlight card. */
+  /** Dynamic sparkline built from the last 7 days of combined transaction activity. */
   protected readonly sparkline = computed(() => {
-    const vals = this.miniBars().bankroll;
+    const dayCounts = new Map<string, number>();
+    for (let i = 6; i >= 0; i--) {
+      dayCounts.set(localDay(-i), 0);
+    }
+    const bump = (date: string) => {
+      if (dayCounts.has(date)) {
+        dayCounts.set(date, (dayCounts.get(date) ?? 0) + 1);
+      }
+    };
+    this.recentFinance().forEach((r) => bump(r.date));
+    this.bankrollTxs().forEach((t) => bump(t.date));
+    this.householdLogs().forEach((h) => bump(h.date));
+    this.transportLogs().forEach((t) => bump(t.date));
+    this.businessActs().forEach((b) => bump(b.date));
+
+    const vals = [...dayCounts.values()];
+    const max = Math.max(1, ...vals);
     const w = 260;
     const h = 90;
     const pad = 12;
     const pts = vals.map((v, i) => ({
       x: pad + (i / (vals.length - 1)) * (w - pad * 2),
-      y: h - pad - (v / 100) * (h - pad * 2),
+      y: h - pad - (v / max) * (h - pad * 2),
     }));
     return {
       points: pts,
@@ -152,9 +216,13 @@ export class DashboardComponent {
     this.sessions.daily(localDay()).subscribe({ next: (v) => this.today.set(v), error: fail });
     this.sessions.range(localDay(-29), localDay()).subscribe({ next: (v) => this.month.set(v), error: fail });
     this.bankroll.balance().subscribe({ next: (v) => this.balance.set(v), error: fail });
+    this.bankroll.list().subscribe({ next: (v) => this.bankrollTxs.set(v) });
     this.sessions.list().subscribe({ next: (v) => this.recent.set(v.slice(0, 5)), error: fail });
     this.life.overview(localDay(-29), localDay()).subscribe({ next: (v) => this.overview.set(v) });
-    this.life.listFinance().subscribe({ next: (v) => this.recentFinance.set(v.slice(0, 20)) });
+    this.life.listFinance().subscribe({ next: (v) => this.recentFinance.set(v) });
+    this.life.listHouseholdLogs().subscribe({ next: (v) => this.householdLogs.set(v) });
+    this.life.listTransport().subscribe({ next: (v) => this.transportLogs.set(v) });
+    this.life.listBusinessActivities().subscribe({ next: (v) => this.businessActs.set(v) });
     this.life.listHouseholdItems().subscribe({
       next: (items) => this.lowStock.set(items.filter((i) => i.status !== 'in_stock').slice(0, 4)),
     });

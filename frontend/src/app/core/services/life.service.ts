@@ -74,6 +74,9 @@ export class LifeService {
   createHouseholdLog(dto: unknown) {
     return this.api.post<HouseholdLog>('/household/logs', dto);
   }
+  updateHouseholdLog(id: string, dto: unknown) {
+    return this.api.patch<HouseholdLog>(`/household/logs/${id}`, dto);
+  }
   removeHouseholdLog(id: string) {
     return this.api.delete(`/household/logs/${id}`);
   }
@@ -87,6 +90,9 @@ export class LifeService {
   }
   createHealth(dto: unknown) {
     return this.api.post<HealthLog>('/health-logs', dto);
+  }
+  updateHealth(id: string, dto: unknown) {
+    return this.api.patch<HealthLog>(`/health-logs/${id}`, dto);
   }
   removeHealth(id: string) {
     return this.api.delete(`/health-logs/${id}`);
@@ -102,6 +108,9 @@ export class LifeService {
   createTransport(dto: unknown) {
     return this.api.post<TransportLog>('/transport', dto);
   }
+  updateTransport(id: string, dto: unknown) {
+    return this.api.patch<TransportLog>(`/transport/${id}`, dto);
+  }
   removeTransport(id: string) {
     return this.api.delete(`/transport/${id}`);
   }
@@ -115,6 +124,9 @@ export class LifeService {
   }
   createClient(dto: unknown) {
     return this.api.post<BusinessClient>('/business/clients', dto);
+  }
+  updateClient(id: string, dto: unknown) {
+    return this.api.patch<BusinessClient>(`/business/clients/${id}`, dto);
   }
   removeClient(id: string) {
     return this.api.delete(`/business/clients/${id}`);
@@ -136,6 +148,9 @@ export class LifeService {
   }
   createBusinessActivity(dto: unknown) {
     return this.api.post<BusinessActivity>('/business/activities', dto);
+  }
+  updateBusinessActivity(id: string, dto: unknown) {
+    return this.api.patch<BusinessActivity>(`/business/activities/${id}`, dto);
   }
   removeBusinessActivity(id: string) {
     return this.api.delete(`/business/activities/${id}`);
@@ -168,6 +183,9 @@ export class LifeService {
   createContact(dto: unknown) {
     return this.api.post<SocialContact>('/social/contacts', dto);
   }
+  updateContact(id: string, dto: unknown) {
+    return this.api.patch<SocialContact>(`/social/contacts/${id}`, dto);
+  }
   removeContact(id: string) {
     return this.api.delete(`/social/contacts/${id}`);
   }
@@ -176,6 +194,9 @@ export class LifeService {
   }
   createSocialActivity(dto: unknown) {
     return this.api.post<SocialActivity>('/social/activities', dto);
+  }
+  updateSocialActivity(id: string, dto: unknown) {
+    return this.api.patch<SocialActivity>(`/social/activities/${id}`, dto);
   }
   removeSocialActivity(id: string) {
     return this.api.delete(`/social/activities/${id}`);
@@ -202,6 +223,9 @@ export class LifeService {
   }
   createAssetMaintenance(dto: unknown) {
     return this.api.post<AssetMaintenance>('/assets/maintenance', dto);
+  }
+  updateAssetMaintenance(id: string, dto: unknown) {
+    return this.api.patch<AssetMaintenance>(`/assets/maintenance/${id}`, dto);
   }
   removeAssetMaintenance(id: string) {
     return this.api.delete(`/assets/maintenance/${id}`);
@@ -245,6 +269,9 @@ export class LifeService {
   }
   createReflection(dto: unknown) {
     return this.api.post<DevelopmentReflection>('/goals/reflections', dto);
+  }
+  updateReflection(id: string, dto: unknown) {
+    return this.api.patch<DevelopmentReflection>(`/goals/reflections/${id}`, dto);
   }
   removeReflection(id: string) {
     return this.api.delete(`/goals/reflections/${id}`);

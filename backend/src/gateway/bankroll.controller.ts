@@ -6,6 +6,7 @@ import {
   Inject,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -57,6 +58,19 @@ export class BankrollHttpController {
     return call(this.bankroll, PATTERNS.bankroll.totals, {
       ...query,
       userId: user.id,
+    });
+  }
+
+  @Patch(':id')
+  update(
+    @User() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WithdrawalDto,
+  ) {
+    return call(this.bankroll, PATTERNS.bankroll.update, {
+      id,
+      userId: user.id,
+      dto,
     });
   }
 

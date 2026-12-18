@@ -14,25 +14,25 @@ import { errorText, localDay, money } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Relationships & Social</h1>
-          <p class="caption-mono">Family visits, friends, help/support, contributions, gifts & events</p>
+          <h1 class="page-title">Relationships &amp; Social</h1>
+          <p class="subtitle">Family visits, friends, help/support, contributions, gifts &amp; events</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('contacts')">Contacts ({{ contacts().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'activities'" (click)="tab.set('activities')">Activities</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'contacts'" (click)="tab.set('contacts')">Contacts ({{ contacts().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Activities</p><p class="stat-value-lg">{{ summary()?.totalActivities ?? 0 }}</p><p class="caption-mono">{{ summary()?.familyVisits ?? 0 }} family visits</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Events Attended</p><p class="stat-value-lg">{{ summary()?.eventsAttended ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Support & Contributions</p><p class="stat-value-lg">{{ money(summary()?.contributionsAndHelp) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Gifts Given / Received</p><p class="stat-value-lg">{{ money(summary()?.giftsGivenValue) }}</p><p class="caption-mono">Received: {{ money(summary()?.giftsReceivedValue) }}</p></div>
+        <div class="card"><p class="stat-label">Activities</p><p class="stat-value">{{ summary()?.totalActivities ?? 0 }}</p><p class="subtitle text-xs">{{ summary()?.familyVisits ?? 0 }} family visits</p></div>
+        <div class="card"><p class="stat-label">Events Attended</p><p class="stat-value">{{ summary()?.eventsAttended ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Support &amp; Contributions</p><p class="stat-value">{{ money(summary()?.contributionsAndHelp) }}</p></div>
+        <div class="card"><p class="stat-label">Gifts Given / Received</p><p class="stat-value">{{ money(summary()?.giftsGivenValue) }}</p><p class="subtitle text-xs">Received: {{ money(summary()?.giftsReceivedValue) }}</p></div>
       </div>
 
       @if (showForm() && tab() === 'activities') {
@@ -66,7 +66,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingActId() ? 'Update activity' : '+ Save') }}
             </button>
           </div>
         </form>
@@ -90,15 +90,15 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save contact' }}
+              {{ saving() ? 'Saving...' : (editingContactId() ? 'Update contact' : '+ Save contact') }}
             </button>
           </div>
         </form>
       }
 
       @if (tab() === 'activities') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Social Activities</h2>
+        <div class="card">
+          <h2 class="card-title">Social Activities</h2>
           @if (activities().length === 0) { <p class="empty">No social activities yet.</p> }
           @else {
             <div class="table-wrap">
@@ -111,7 +111,10 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td><span class="badge">{{ a.category.replace('_', ' ') }}</span></td>
                       <td>{{ a.title }}</td>
                       <td class="num">{{ money(a.amount) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editActivity(a)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -120,8 +123,8 @@ import { errorText, localDay, money } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Contacts</h2>
+        <div class="card">
+          <h2 class="card-title">Contacts</h2>
           @if (contacts().length === 0) { <p class="empty">No contacts yet.</p> }
           @else {
             <div class="table-wrap">
@@ -133,7 +136,10 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td class="font-medium">{{ c.name }}</td>
                       <td class="capitalize">{{ c.relationshipType }}</td>
                       <td>{{ c.phone || '—' }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeContact(c.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editContact(c)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeContact(c.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -152,6 +158,8 @@ export class SocialComponent {
   protected readonly money = money;
   protected readonly tab = signal<'activities' | 'contacts'>('activities');
   protected readonly showForm = signal(false);
+  protected readonly editingActId = signal<string | null>(null);
+  protected readonly editingContactId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly summary = signal<SocialSummary | null>(null);
   protected readonly activities = signal<SocialActivity[]>([]);
@@ -183,42 +191,73 @@ export class SocialComponent {
     this.life.listContacts().subscribe({ next: (c) => this.contacts.set(c) });
   }
 
+  editActivity(a: SocialActivity) {
+    this.tab.set('activities');
+    this.editingActId.set(a.id);
+    this.actForm.patchValue({
+      date: a.date,
+      category: a.category,
+      title: a.title,
+      contactId: a.contactId ?? '',
+      amount: a.amount,
+      recordFinance: false,
+    });
+    this.showForm.set(true);
+  }
+
+  editContact(c: SocialContact) {
+    this.tab.set('contacts');
+    this.editingContactId.set(c.id);
+    this.contactForm.patchValue({ name: c.name, relationshipType: c.relationshipType, phone: c.phone ?? '' });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingActId.set(null);
+    this.editingContactId.set(null);
+    this.actForm.reset({ date: localDay(), category: 'family_visit', amount: 0, recordFinance: true });
+    this.contactForm.reset({ relationshipType: 'friend' });
+  }
+
   submitActivity() {
     if (this.actForm.invalid) return;
     const v = this.actForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createSocialActivity({
-        date: v.date,
-        category: v.category,
-        title: v.title,
-        contactId: v.contactId || null,
-        amount: Number(v.amount ?? 0),
-        recordFinance: Boolean(v.recordFinance),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.actForm.reset({ date: localDay(), category: 'family_visit', amount: 0, recordFinance: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save activity.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      category: v.category,
+      title: v.title,
+      contactId: v.contactId || null,
+      amount: Number(v.amount ?? 0),
+      recordFinance: Boolean(v.recordFinance),
+    };
+    const id = this.editingActId();
+    const req = id ? this.life.updateSocialActivity(id, payload) : this.life.createSocialActivity(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save activity.'));
+      },
+    });
   }
 
   submitContact() {
     if (this.contactForm.invalid) return;
     const v = this.contactForm.getRawValue();
     this.saving.set(true);
-    this.life.createContact({ name: v.name, relationshipType: v.relationshipType, phone: v.phone || null }).subscribe({
+    const payload = { name: v.name, relationshipType: v.relationshipType, phone: v.phone || null };
+    const id = this.editingContactId();
+    const req = id ? this.life.updateContact(id, payload) : this.life.createContact(payload);
+    req.subscribe({
       next: () => {
         this.saving.set(false);
-        this.showForm.set(false);
-        this.contactForm.reset({ relationshipType: 'friend' });
+        this.cancelEdit();
         this.load();
       },
       error: () => this.saving.set(false),

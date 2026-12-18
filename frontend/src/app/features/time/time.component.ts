@@ -14,12 +14,12 @@ import { errorText, localDay } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Time Management</h1>
-          <p class="caption-mono">Wake-up time, work, rest, social media, daily schedules & daily goals</p>
+          <h1 class="page-title">Time Management</h1>
+          <p class="subtitle">Wake-up time, work, rest, social media, daily schedules &amp; daily goals</p>
         </div>
-        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
           {{ showForm() ? 'Cancel' : '+ Add time entry' }}
         </button>
       </div>
@@ -27,10 +27,10 @@ import { errorText, localDay } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Wake-up Time</p><p class="stat-value-lg">{{ today()?.wakeUpTime || '—' }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Work · Rest Today</p><p class="stat-value-lg">{{ today()?.workMinutes ?? 0 }}m</p><p class="caption-mono">Rest: {{ today()?.restMinutes ?? 0 }}m</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Social Media Today</p><p class="stat-value-lg">{{ today()?.socialMediaMinutes ?? 0 }} min</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-primary">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Wake-up Time</p><p class="stat-value">{{ today()?.wakeUpTime || '—' }}</p></div>
+        <div class="card"><p class="stat-label">Work · Rest Today</p><p class="stat-value">{{ today()?.workMinutes ?? 0 }}m</p><p class="subtitle text-xs">Rest: {{ today()?.restMinutes ?? 0 }}m</p></div>
+        <div class="card"><p class="stat-label">Social Media Today</p><p class="stat-value">{{ today()?.socialMediaMinutes ?? 0 }} min</p></div>
+        <div class="card"><p class="stat-label">Completed Goals · Tasks</p><p class="stat-value text-gain">{{ today()?.completedDailyGoals ?? 0 }} / {{ today()?.completedActivities ?? 0 }}</p></div>
       </div>
 
       @if (showForm()) {
@@ -62,14 +62,14 @@ import { errorText, localDay } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingId() ? 'Update entry' : '+ Save') }}
             </button>
           </div>
         </form>
       }
 
-      <div class="cell p-6 sm:p-8">
-        <h2 class="text-base font-normal text-ink">Time & Schedule Entries</h2>
+      <div class="card">
+        <h2 class="card-title">Time &amp; Schedule Entries</h2>
         @if (entries().length === 0) { <p class="empty">No time entries yet.</p> }
         @else {
           <div class="table-wrap">
@@ -88,7 +88,8 @@ import { errorText, localDay } from '../../core/util/format';
                         {{ e.completed ? 'Completed' : 'Mark done' }}
                       </button>
                     </td>
-                    <td class="num">
+                    <td class="num space-x-3">
+                      <button type="button" class="link-plain" (click)="edit(e)">Edit</button>
                       <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === e.id" (click)="remove(e.id)">
                         @if (busyId() === e.id) { <span class="spinner"></span> }
                         {{ busyId() === e.id ? 'Deleting...' : 'Delete' }}
@@ -109,6 +110,7 @@ export class TimeComponent {
   private readonly fb = inject(FormBuilder);
 
   protected readonly showForm = signal(false);
+  protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly today = signal<DailyTimeSummary | null>(null);
@@ -136,32 +138,51 @@ export class TimeComponent {
     this.life.listTime().subscribe({ next: (rows) => this.entries.set(rows) });
   }
 
+  edit(e: TimeEntry) {
+    this.editingId.set(e.id);
+    this.form.patchValue({
+      date: e.date,
+      category: e.category,
+      title: e.title,
+      startTime: e.startTime ?? '',
+      durationMinutes: e.durationMinutes,
+      completed: e.completed,
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingId.set(null);
+    this.form.reset({ date: localDay(), category: 'work', durationMinutes: 60, completed: true });
+  }
+
   submit() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     this.saving.set(true);
-    this.life
-      .createTime({
-        date: v.date,
-        category: v.category,
-        title: v.title,
-        startTime: v.startTime || null,
-        durationMinutes: Number(v.durationMinutes ?? 0),
-        goalId: v.goalId || null,
-        completed: Boolean(v.completed),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.form.reset({ date: localDay(), category: 'work', durationMinutes: 60, completed: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save time entry.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      category: v.category,
+      title: v.title,
+      startTime: v.startTime || null,
+      durationMinutes: Number(v.durationMinutes ?? 0),
+      goalId: v.goalId || null,
+      completed: Boolean(v.completed),
+    };
+    const id = this.editingId();
+    const req = id ? this.life.updateTime(id, payload) : this.life.createTime(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save time entry.'));
+      },
+    });
   }
 
   toggle(e: TimeEntry) {

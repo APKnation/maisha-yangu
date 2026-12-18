@@ -1,36 +1,31 @@
 <div class="page">
-  <header class="page-header">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <p class="eyebrow">Bankroll</p>
-        <h1 class="section-title">Bankroll</h1>
-        <p class="caption-mono">Deposits and withdrawals, plus the results of finished sessions.</p>
-      </div>
-      <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-        {{ showForm() ? 'Close' : '+ Add transaction' }}
-      </button>
+  <div class="card flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="page-title">Bankroll</h1>
+      <p class="subtitle">Deposits and withdrawals, plus the results of finished sessions.</p>
     </div>
-  </header>
+    <button type="button" class="btn-primary" (click)="toggleForm()">
+      {{ showForm() ? 'Close' : '+ Add transaction' }}
+    </button>
+  </div>
 
   @if (error()) {
     <div class="alert" role="alert">{{ error() }}</div>
   }
 
   <div class="grid gap-4 grid-cols-1 sm:grid-cols-3">
-    <div class="cell min-w-0"><p class="stat-label">Current balance</p><p class="stat-value-lg">{{ money(balance()?.balance) }}</p></div>
-    <div class="cell min-w-0"><p class="stat-label">Cash in minus out</p><p class="stat-value-lg">{{ money(balance()?.cashFlow) }}</p></div>
-    <div class="cell min-w-0"><p class="stat-label">Session results</p><p class="stat-value-lg" [class]="tone(balance()?.sessionProfit)">{{ money(balance()?.sessionProfit) }}</p></div>
+    <div class="card"><p class="stat-label">Current balance</p><p class="stat-value">{{ money(balance()?.balance) }}</p></div>
+    <div class="card"><p class="stat-label">Cash in minus out</p><p class="stat-value">{{ money(balance()?.cashFlow) }}</p></div>
+    <div class="card"><p class="stat-label">Session results</p><p class="stat-value" [class]="tone(balance()?.sessionProfit)">{{ money(balance()?.sessionProfit) }}</p></div>
   </div>
 
   @if (showForm()) {
-    <div class="cell p-6 sm:p-8">
-      <div class="cell-header">
-        <h2 class="text-base font-normal text-ink">Record {{ kind() === 'deposit' ? 'deposit' : 'withdrawal' }}</h2>
-      </div>
+    <div class="card">
+      <h2 class="card-title">{{ editingId() ? 'Edit' : 'Record' }} {{ kind() === 'deposit' ? 'deposit' : 'withdrawal' }}</h2>
       <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
-        <div class="mb-4 flex gap-2" role="group" aria-label="Transaction type">
-          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'deposit'" [class.btn-sm-secondary]="kind() !== 'deposit'" (click)="kind.set('deposit')">Deposit</button>
-          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'withdrawal'" [class.btn-sm-secondary]="kind() !== 'withdrawal'" (click)="kind.set('withdrawal')">Withdrawal</button>
+        <div class="flex gap-2" role="group" aria-label="Transaction type">
+          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'deposit'" (click)="kind.set('deposit')">Deposit</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="kind() === 'withdrawal'" (click)="kind.set('withdrawal')">Withdrawal</button>
         </div>
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label><span class="label">Amount (TSh)</span><input class="input" type="number" step="any" min="0.01" formControlName="amount" /></label>
@@ -48,22 +43,20 @@
           <label class="sm:col-span-2"><span class="label">Notes</span><input class="input" formControlName="notes" /></label>
         </div>
         @if (form.invalid && form.touched) {
-          <p class="mt-3 text-sm text-primary-deep">Enter a date and an amount above 0.</p>
+          <p class="text-sm text-loss">Enter a date and an amount above 0.</p>
         }
-        <div class="mt-4 flex gap-2">
+        <div class="flex gap-2">
           <button type="submit" class="btn-primary" [disabled]="saving()">
             @if (saving()) { <span class="spinner"></span> }
-            {{ saving() ? 'Saving…' : kind() === 'deposit' ? '+ Record deposit' : '+ Record withdrawal' }}
+            {{ saving() ? 'Saving…' : editingId() ? 'Update transaction' : (kind() === 'deposit' ? '+ Record deposit' : '+ Record withdrawal') }}
           </button>
         </div>
       </form>
     </div>
   }
 
-  <div class="cell p-6 sm:p-8">
-    <div class="cell-header">
-      <h2 class="text-base font-normal text-ink">Transactions</h2>
-    </div>
+  <div class="card">
+    <h2 class="card-title">Transactions</h2>
     @if (loading()) {
       <p class="empty">Loading transactions…</p>
     } @else if (transactions().length === 0) {
@@ -78,11 +71,14 @@
                 <td class="whitespace-nowrap">{{ t.date }}</td>
                 <td><span class="badge">{{ categories[t.category ?? 'other'] }}</span></td>
                 <td>{{ t.method || '—' }}</td>
-                <td class="text-sm text-ink-muted">{{ t.notes || '—' }}</td>
-                <td class="num font-normal" [class]="t.type === 'deposit' ? 'text-primary' : 'text-primary-deep'">
+                <td class="text-sm text-slate-500">{{ t.notes || '—' }}</td>
+                <td class="num font-bold" [class]="t.type === 'deposit' ? 'text-gain' : 'text-loss'">
                   {{ t.type === 'deposit' ? '+' : '−' }}{{ money(t.amount) }}
                 </td>
-                <td class="text-right"><button type="button" class="link-plain" (click)="remove(t.id)">Delete</button></td>
+                <td class="text-right space-x-3 whitespace-nowrap">
+                  <button type="button" class="link" (click)="edit(t)">Edit</button>
+                  <button type="button" class="link link-danger" (click)="remove(t.id)">Delete</button>
+                </td>
               </tr>
             }
           </tbody>

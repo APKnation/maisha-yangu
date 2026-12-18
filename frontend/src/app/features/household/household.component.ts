@@ -16,37 +16,34 @@ import { errorText, localDay, money } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <header class="page-header">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="eyebrow">Food & Household</p>
-          <h1 class="section-title">Food & Household</h1>
-          <p class="caption-mono">Groceries, meals, cooking costs, water, electricity, cooking gas & low-stock alerts</p>
+          <h1 class="page-title">Food &amp; Household</h1>
+          <p class="subtitle">Groceries, meals, cooking costs, water, electricity, cooking gas &amp; low-stock alerts</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('logs')">Logs</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'logs'" (click)="tab.set('logs')">Logs</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'items'" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
             {{ showForm() ? 'Cancel' : (tab() === 'items' ? '+ Add item' : '+ Add log') }}
           </button>
         </div>
-      </header>
+      </div>
 
       @if (error()) {
         <div class="alert" role="alert">{{ error() }}</div>
       }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell min-w-0"><p class="stat-label">Total Household Cost</p><p class="stat-value-lg">{{ money(summary()?.totalCost) }}</p></div>
-        <div class="cell min-w-0"><p class="stat-label">Food & Cooking</p><p class="stat-value-lg">{{ money((summary()?.foodPurchaseCost ?? 0) + (summary()?.cookingCost ?? 0)) }}</p><p class="caption-mono">{{ summary()?.mealsLogged ?? 0 }} meals logged</p></div>
-        <div class="cell min-w-0"><p class="stat-label">Utilities (Water/Power/Gas)</p><p class="stat-value-lg">{{ money(summary()?.utilitiesCost) }}</p></div>
-        <div class="cell min-w-0"><p class="stat-label">Stock Alerts</p><p class="stat-value-lg text-primary-deep">{{ (summary()?.lowStockItems ?? 0) + (summary()?.outOfStockItems ?? 0) }}</p><p class="caption-mono">{{ summary()?.outOfStockItems ?? 0 }} out of stock</p></div>
+        <div class="card"><p class="stat-label">Total Household Cost</p><p class="stat-value">{{ money(summary()?.totalCost) }}</p></div>
+        <div class="card"><p class="stat-label">Food &amp; Cooking</p><p class="stat-value">{{ money((summary()?.foodPurchaseCost ?? 0) + (summary()?.cookingCost ?? 0)) }}</p><p class="subtitle text-xs">{{ summary()?.mealsLogged ?? 0 }} meals logged</p></div>
+        <div class="card"><p class="stat-label">Utilities (Water/Power/Gas)</p><p class="stat-value">{{ money(summary()?.utilitiesCost) }}</p></div>
+        <div class="card"><p class="stat-label">Stock Alerts</p><p class="stat-value text-loss">{{ (summary()?.lowStockItems ?? 0) + (summary()?.outOfStockItems ?? 0) }}</p><p class="subtitle text-xs">{{ summary()?.outOfStockItems ?? 0 }} out of stock</p></div>
       </div>
 
       @if (showForm() && tab() === 'logs') {
-        <div class="cell p-6 sm:p-8">
-          <div class="cell-header">
-            <h2 class="text-base font-normal text-ink">Log Food, Meal, or Utility</h2>
-          </div>
+        <div class="card">
+          <h2 class="card-title">Log Food, Meal, or Utility</h2>
           <form class="space-y-4" [formGroup]="logForm" (ngSubmit)="submitLog()">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label class="label">Date</label><input class="input" type="date" formControlName="date" /></div>
@@ -74,7 +71,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save log' }}
+              {{ saving() ? 'Saving...' : (editingLogId() ? 'Update log' : '+ Save log') }}
             </button>
           </div>
         </form>
@@ -82,10 +79,8 @@ import { errorText, localDay, money } from '../../core/util/format';
       }
 
       @if (showForm() && tab() === 'items') {
-        <div class="cell p-6 sm:p-8">
-          <div class="cell-header">
-            <h2 class="text-base font-normal text-ink">Add Household Item</h2>
-          </div>
+        <div class="card">
+          <h2 class="card-title">Add Household Item</h2>
           <form class="space-y-4" [formGroup]="itemForm" (ngSubmit)="submitItem()">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div><label class="label">Name</label><input class="input" type="text" formControlName="name" placeholder="e.g. Cooking Gas, Sugar" /></div>
@@ -106,7 +101,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save item' }}
+              {{ saving() ? 'Saving...' : (editingItemId() ? 'Update item' : '+ Save item') }}
             </button>
           </div>
         </form>
@@ -114,8 +109,8 @@ import { errorText, localDay, money } from '../../core/util/format';
       }
 
       @if (tab() === 'logs') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Household Logs</h2>
+        <div class="card">
+          <h2 class="card-title">Household Logs</h2>
           @if (logs().length === 0) {
             <p class="empty">No household logs yet.</p>
           } @else {
@@ -130,7 +125,8 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td>{{ l.title }}</td>
                       <td class="num">{{ l.quantity ?? '—' }} {{ l.unit ?? '' }}</td>
                       <td class="num">{{ money(l.cost) }}</td>
-                      <td class="num">
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editLog(l)">Edit</button>
                         <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === l.id" (click)="removeLog(l.id)">
                           @if (busyId() === l.id) { <span class="spinner"></span> }
                           {{ busyId() === l.id ? 'Deleting...' : 'Delete' }}
@@ -144,8 +140,8 @@ import { errorText, localDay, money } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Home Inventory</h2>
+        <div class="card">
+          <h2 class="card-title">Home Inventory</h2>
           @if (items().length === 0) {
             <p class="empty">No inventory items yet.</p>
           } @else {
@@ -165,7 +161,8 @@ import { errorText, localDay, money } from '../../core/util/format';
                         </div>
                       </td>
                       <td><span class="badge" [class]="i.status !== 'in_stock' ? 'text-primary-deep' : 'text-primary'">{{ i.status.replace('_', ' ') }}</span></td>
-                      <td class="num">
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editItem(i)">Edit</button>
                         <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === i.id" (click)="removeItem(i.id)">
                           @if (busyId() === i.id) { <span class="spinner"></span> }
                           {{ busyId() === i.id ? 'Deleting...' : 'Delete' }}
@@ -190,6 +187,8 @@ export class HouseholdComponent {
   protected readonly money = money;
   protected readonly tab = signal<'logs' | 'items'>('logs');
   protected readonly showForm = signal(false);
+  protected readonly editingLogId = signal<string | null>(null);
+  protected readonly editingItemId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly summary = signal<HouseholdSummary | null>(null);
@@ -224,57 +223,92 @@ export class HouseholdComponent {
     this.life.listHouseholdItems().subscribe({ next: (i) => this.items.set(i) });
   }
 
+  editLog(l: HouseholdLog) {
+    this.tab.set('logs');
+    this.editingLogId.set(l.id);
+    this.logForm.patchValue({
+      date: l.date,
+      category: l.category,
+      title: l.title,
+      cost: l.cost,
+      quantity: l.quantity,
+      itemId: l.itemId ?? '',
+      recordExpense: false,
+    });
+    this.showForm.set(true);
+  }
+
+  editItem(i: HouseholdItem) {
+    this.tab.set('items');
+    this.editingItemId.set(i.id);
+    this.itemForm.patchValue({
+      name: i.name,
+      category: i.category,
+      quantity: i.quantity,
+      unit: i.unit,
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingLogId.set(null);
+    this.editingItemId.set(null);
+    this.logForm.reset({ date: localDay(), category: 'food_purchase', cost: 0, itemId: '', recordExpense: true });
+    this.itemForm.reset({ category: 'food', quantity: 1, unit: 'pieces' });
+  }
+
   submitLog() {
     if (this.logForm.invalid) return;
     const v = this.logForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createHouseholdLog({
-        date: v.date,
-        category: v.category,
-        title: v.title,
-        cost: Number(v.cost ?? 0),
-        quantity: v.quantity ? Number(v.quantity) : null,
-        itemId: v.itemId || null,
-        recordExpense: Boolean(v.recordExpense),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.logForm.reset({ date: localDay(), category: 'food_purchase', cost: 0, itemId: '', recordExpense: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save household log.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      category: v.category,
+      title: v.title,
+      cost: Number(v.cost ?? 0),
+      quantity: v.quantity ? Number(v.quantity) : null,
+      itemId: v.itemId || null,
+      recordExpense: Boolean(v.recordExpense),
+    };
+    const id = this.editingLogId();
+    const req = id ? this.life.updateHouseholdLog(id, payload) : this.life.createHouseholdLog(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save household log.'));
+      },
+    });
   }
 
   submitItem() {
     if (this.itemForm.invalid) return;
     const v = this.itemForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createHouseholdItem({
-        name: v.name,
-        category: v.category,
-        quantity: Number(v.quantity),
-        unit: v.unit || 'pieces',
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.itemForm.reset({ category: 'food', quantity: 1, unit: 'pieces' });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save item.'));
-        },
-      });
+    const payload = {
+      name: v.name,
+      category: v.category,
+      quantity: Number(v.quantity),
+      unit: v.unit || 'pieces',
+    };
+    const id = this.editingItemId();
+    const req = id ? this.life.updateHouseholdItem(id, payload) : this.life.createHouseholdItem(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save item.'));
+      },
+    });
   }
 
   adjustQty(item: HouseholdItem, delta: number) {

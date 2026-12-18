@@ -18,6 +18,7 @@ export declare class BankrollService {
     withdrawal(userId: string, withdrawalDto: WithdrawalDto): Promise<TransactionResponseDto>;
     findAll(userId: string, filters: TransactionFilters): Promise<TransactionResponseDto[]>;
     findOne(id: string, userId: string): Promise<TransactionResponseDto>;
+    update(id: string, userId: string, dto: Partial<WithdrawalDto>): Promise<TransactionResponseDto>;
     remove(id: string, userId: string): Promise<void>;
     getBalance(userId: string): Promise<number>;
     getTotals(userId: string, startDate?: string, endDate?: string): Promise<{

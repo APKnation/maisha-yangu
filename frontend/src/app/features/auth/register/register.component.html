@@ -1,65 +1,109 @@
-<div class="min-h-screen flex items-center justify-center bg-canvas px-4">
-  <div class="cell p-6 sm:p-8 max-w-md">
-    <div class="text-center mb-8">
-      <h2 class="text-lg font-normal text-ink">Create account</h2>
-      <p class="caption-mono mt-1">Start tracking your poker journey</p>
+<div class="min-h-screen flex items-center justify-center bg-canvas p-4 sm:p-8">
+  <div class="w-full max-w-5xl grid md:grid-cols-2 overflow-hidden rounded-xl border border-[#d6e2ef] bg-white shadow-sm min-h-[600px]">
+    <!-- Left Panel: Image Showcase -->
+    <div
+      class="relative hidden md:flex flex-col justify-end overflow-hidden bg-cover bg-center p-8 text-white"
+      style="background-image: url('/life.jpg')"
+    >
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent"></div>
+      <div class="relative z-10 rounded-xl border border-white/20 bg-white/10 p-5 backdrop-blur-md">
+        <div class="mb-2 flex items-center gap-3">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xs font-bold">LL</span>
+          <span class="text-sm font-bold tracking-wide">10 Connected Life Domains</span>
+        </div>
+        <p class="text-sm leading-relaxed text-white/90">
+          “Track every shilling, habit, asset, and milestone in one unified space built for everyday clarity.”
+        </p>
+      </div>
     </div>
 
-    <form (ngSubmit)="onSubmit()" [formGroup]="form" class="space-y-5">
-      @if (error()) {
-        <div class="alert" role="alert">{{ error() }}</div>
-      }
+    <!-- Right Panel: Form -->
+    <div class="flex flex-col justify-center px-6 py-10 sm:px-10">
+      <div class="mx-auto w-full max-w-sm">
+        <div class="mb-7 text-center">
+          <h1 class="text-3xl font-bold tracking-tight text-ink">Create Account</h1>
+          <p class="mt-2 text-sm text-ink-muted">Start organizing your finances, health &amp; daily goals.</p>
+        </div>
 
-      <div>
-        <label class="label">Full name</label>
-        <input
-          type="text"
-          formControlName="name"
-          placeholder="Enter your full name"
-          class="input"
-          [class.border-primary]="form.get('name')?.invalid && form.get('name')?.touched"
-        />
+        <form (ngSubmit)="onSubmit()" [formGroup]="form" class="space-y-4">
+          @if (error()) {
+            <div class="alert" role="alert">{{ error() }}</div>
+          }
+
+          <div>
+            <label class="label">Full Name</label>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="Enter Your Full Name"
+              class="input"
+            />
+            @if (form.get('name')?.invalid && form.get('name')?.touched) {
+              <p class="mt-1 text-xs text-loss">Full name is required.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label">Email</label>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="Enter Your Email Address"
+              class="input"
+            />
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+              <p class="mt-1 text-xs text-loss">Please enter a valid email address.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label">Password</label>
+            <div class="relative">
+              <input
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Minimum 6 characters"
+                class="input pr-10"
+              />
+              <button
+                type="button"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
+                (click)="showPassword.set(!showPassword())"
+                aria-label="Toggle password visibility"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            @if (form.get('password')?.invalid && form.get('password')?.touched) {
+              <p class="mt-1 text-xs text-loss">Password must be at least 6 characters.</p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            [disabled]="loading() || form.invalid"
+            class="btn-primary w-full py-2.5"
+          >
+            @if (loading()) {
+              <span class="spinner"></span>
+              Creating account…
+            } @else {
+              <span>Register</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+              </svg>
+            }
+          </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-ink-muted">
+          Already have an account?
+          <a routerLink="/login" class="link ml-1">Log in</a>
+        </p>
       </div>
-
-      <div>
-        <label class="label">Email</label>
-        <input
-          type="email"
-          formControlName="email"
-          placeholder="you@example.com"
-          class="input"
-          [class.border-primary]="form.get('email')?.invalid && form.get('email')?.touched"
-        />
-      </div>
-
-      <div>
-        <label class="label">Password</label>
-        <input
-          type="password"
-          formControlName="password"
-          placeholder="••••••••"
-          class="input"
-          [class.border-primary]="form.get('password')?.invalid && form.get('password')?.touched"
-        />
-        <p class="caption-mono mt-1">Minimum 6 characters</p>
-      </div>
-
-      <button
-        type="submit"
-        [disabled]="loading() || form.invalid"
-        class="btn-primary w-full"
-      >
-        @if (loading()) {
-          Creating account…
-        } @else {
-          Create account
-        }
-      </button>
-    </form>
-
-    <p class="mt-6 text-center text-sm text-ink-muted">
-      Already have an account?
-      <a routerLink="/login" class="link-plain">Sign in</a>
-    </p>
+    </div>
   </div>
 </div>

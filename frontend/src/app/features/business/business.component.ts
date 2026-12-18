@@ -15,26 +15,26 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Work & Business</h1>
-          <p class="caption-mono">Clients, projects, tasks, sales, purchases, payments & profit/loss</p>
+          <h1 class="page-title">Work &amp; Business</h1>
+          <p class="subtitle">Clients, projects, tasks, sales, purchases, payments &amp; profit/loss</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'activities'" (click)="tab.set('activities')">Activities</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'projects'" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'clients'" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Net Business Profit</p><p class="stat-value-lg" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Sales · Payments</p><p class="stat-value text-primary">{{ money(pl()?.totalSales) }}</p><p class="caption-mono">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Purchases</p><p class="stat-value text-primary-deep">{{ money(pl()?.businessPurchases) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Projects · Work Time</p><p class="stat-value-lg">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="caption-mono">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
+        <div class="card"><p class="stat-label">Net Business Profit</p><p class="stat-value" [class]="tone(pl()?.netProfit)">{{ money(pl()?.netProfit) }}</p></div>
+        <div class="card"><p class="stat-label">Sales · Payments</p><p class="stat-value text-gain">{{ money(pl()?.totalSales) }}</p><p class="subtitle text-xs">Received: {{ money(pl()?.paymentsReceived) }}</p></div>
+        <div class="card"><p class="stat-label">Purchases</p><p class="stat-value text-loss">{{ money(pl()?.businessPurchases) }}</p></div>
+        <div class="card"><p class="stat-label">Projects · Work Time</p><p class="stat-value">{{ pl()?.ongoingProjects ?? 0 }} ongoing</p><p class="subtitle text-xs">{{ pl()?.totalWorkMinutes ?? 0 }} min · {{ pl()?.completedTasks ?? 0 }} tasks</p></div>
       </div>
 
       @if (showForm() && tab() === 'activities') {
@@ -66,7 +66,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingActId() ? 'Update activity' : '+ Save') }}
             </button>
           </div>
         </form>
@@ -89,7 +89,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save project' }}
+              {{ saving() ? 'Saving...' : (editingProjId() ? 'Update project' : '+ Save project') }}
             </button>
           </div>
         </form>
@@ -106,15 +106,15 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save client' }}
+              {{ saving() ? 'Saving...' : (editingClientId() ? 'Update client' : '+ Save client') }}
             </button>
           </div>
         </form>
       }
 
       @if (tab() === 'activities') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Business Activities</h2>
+        <div class="card">
+          <h2 class="card-title">Business Activities</h2>
           @if (activities().length === 0) { <p class="empty">No business activities yet.</p> }
           @else {
             <div class="table-wrap">
@@ -128,7 +128,10 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       <td>{{ a.title }}</td>
                       <td class="num">{{ a.durationMinutes }}</td>
                       <td class="num">{{ money(a.amount) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editActivity(a)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeActivity(a.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -137,8 +140,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           }
         </div>
       } @else if (tab() === 'projects') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Projects</h2>
+        <div class="card">
+          <h2 class="card-title">Projects</h2>
           @if (projects().length === 0) { <p class="empty">No projects yet.</p> }
           @else {
             <div class="table-wrap">
@@ -157,7 +160,10 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                         </select>
                       </td>
                       <td class="num">{{ money(p.budget) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeProject(p.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editProject(p)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeProject(p.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -166,8 +172,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Clients</h2>
+        <div class="card">
+          <h2 class="card-title">Clients</h2>
           @if (clients().length === 0) { <p class="empty">No clients yet.</p> }
           @else {
             <div class="table-wrap">
@@ -179,7 +185,10 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                       <td class="font-medium">{{ c.name }}</td>
                       <td>{{ c.company || '—' }}</td>
                       <td>{{ c.phone || '—' }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeClient(c.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editClient(c)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeClient(c.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -199,6 +208,9 @@ export class BusinessComponent {
   protected readonly tone = tone;
   protected readonly tab = signal<'activities' | 'projects' | 'clients'>('activities');
   protected readonly showForm = signal(false);
+  protected readonly editingActId = signal<string | null>(null);
+  protected readonly editingProjId = signal<string | null>(null);
+  protected readonly editingClientId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly pl = signal<ProfitLossSummary | null>(null);
   protected readonly activities = signal<BusinessActivity[]>([]);
@@ -240,44 +252,86 @@ export class BusinessComponent {
     this.life.listClients().subscribe({ next: (c) => this.clients.set(c) });
   }
 
+  editActivity(a: BusinessActivity) {
+    this.tab.set('activities');
+    this.editingActId.set(a.id);
+    this.actForm.patchValue({
+      date: a.date,
+      type: a.type,
+      title: a.title,
+      amount: a.amount,
+      durationMinutes: a.durationMinutes,
+      projectId: a.projectId ?? '',
+      recordFinance: false,
+      recordTime: false,
+    });
+    this.showForm.set(true);
+  }
+
+  editProject(p: BusinessProject) {
+    this.tab.set('projects');
+    this.editingProjId.set(p.id);
+    this.projForm.patchValue({ title: p.title, clientId: p.clientId ?? '', budget: p.budget });
+    this.showForm.set(true);
+  }
+
+  editClient(c: BusinessClient) {
+    this.tab.set('clients');
+    this.editingClientId.set(c.id);
+    this.clientForm.patchValue({ name: c.name, phone: c.phone ?? '', company: c.company ?? '' });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingActId.set(null);
+    this.editingProjId.set(null);
+    this.editingClientId.set(null);
+    this.actForm.reset({ date: localDay(), type: 'task', amount: 0, durationMinutes: 0, recordFinance: true, recordTime: true });
+    this.projForm.reset({ budget: 0 });
+    this.clientForm.reset();
+  }
+
   submitActivity() {
     if (this.actForm.invalid) return;
     const v = this.actForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createBusinessActivity({
-        date: v.date,
-        type: v.type,
-        title: v.title,
-        amount: Number(v.amount ?? 0),
-        durationMinutes: Number(v.durationMinutes ?? 0),
-        projectId: v.projectId || null,
-        recordFinance: Boolean(v.recordFinance),
-        recordTime: Boolean(v.recordTime),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.actForm.reset({ date: localDay(), type: 'task', amount: 0, durationMinutes: 0, recordFinance: true, recordTime: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save activity.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      type: v.type,
+      title: v.title,
+      amount: Number(v.amount ?? 0),
+      durationMinutes: Number(v.durationMinutes ?? 0),
+      projectId: v.projectId || null,
+      recordFinance: Boolean(v.recordFinance),
+      recordTime: Boolean(v.recordTime),
+    };
+    const id = this.editingActId();
+    const req = id ? this.life.updateBusinessActivity(id, payload) : this.life.createBusinessActivity(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save activity.'));
+      },
+    });
   }
 
   submitProject() {
     if (this.projForm.invalid) return;
     const v = this.projForm.getRawValue();
     this.saving.set(true);
-    this.life.createProject({ title: v.title, clientId: v.clientId || null, budget: Number(v.budget ?? 0) }).subscribe({
+    const payload = { title: v.title, clientId: v.clientId || null, budget: Number(v.budget ?? 0) };
+    const id = this.editingProjId();
+    const req = id ? this.life.updateProject(id, payload) : this.life.createProject(payload);
+    req.subscribe({
       next: () => {
         this.saving.set(false);
-        this.showForm.set(false);
-        this.projForm.reset({ budget: 0 });
+        this.cancelEdit();
         this.load();
       },
       error: () => this.saving.set(false),
@@ -288,11 +342,13 @@ export class BusinessComponent {
     if (this.clientForm.invalid) return;
     const v = this.clientForm.getRawValue();
     this.saving.set(true);
-    this.life.createClient({ name: v.name, phone: v.phone || null, company: v.company || null }).subscribe({
+    const payload = { name: v.name, phone: v.phone || null, company: v.company || null };
+    const id = this.editingClientId();
+    const req = id ? this.life.updateClient(id, payload) : this.life.createClient(payload);
+    req.subscribe({
       next: () => {
         this.saving.set(false);
-        this.showForm.set(false);
-        this.clientForm.reset();
+        this.cancelEdit();
         this.load();
       },
       error: () => this.saving.set(false),

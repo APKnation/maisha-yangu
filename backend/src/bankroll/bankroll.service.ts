@@ -112,6 +112,25 @@ export class BankrollService {
     return this.toResponse(transaction);
   }
 
+  async update(
+    id: string,
+    userId: string,
+    dto: Partial<WithdrawalDto>,
+  ): Promise<TransactionResponseDto> {
+    const transaction = await this.transactionRepository.findOne({
+      where: { id },
+    });
+    if (!transaction) {
+      throw new NotFoundException(`Transaction with ID "${id}" not found.`);
+    }
+    if (transaction.userId !== userId) {
+      throw new ForbiddenException('You do not own this transaction.');
+    }
+    Object.assign(transaction, dto);
+    const saved = await this.transactionRepository.save(transaction);
+    return this.toResponse(saved);
+  }
+
   async remove(id: string, userId: string): Promise<void> {
     const transaction = await this.transactionRepository.findOne({
       where: { id },

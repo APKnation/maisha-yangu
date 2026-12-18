@@ -65,6 +65,7 @@ export const PATTERNS = {
     findAll: 'bankroll.findAll',
     balance: 'bankroll.balance',
     totals: 'bankroll.totals',
+    update: 'bankroll.update',
     remove: 'bankroll.remove',
   },
   journal: {
@@ -160,6 +161,7 @@ export const PATTERNS = {
     removeAsset: 'assets.removeAsset',
     createMaintenance: 'assets.createMaintenance',
     findAllMaintenance: 'assets.findAllMaintenance',
+    updateMaintenance: 'assets.updateMaintenance',
     removeMaintenance: 'assets.removeMaintenance',
     summary: 'assets.summary',
   },
@@ -179,6 +181,7 @@ export const PATTERNS = {
     removeGoal: 'goals.removeGoal',
     createReflection: 'goals.createReflection',
     findAllReflections: 'goals.findAllReflections',
+    updateReflection: 'goals.updateReflection',
     removeReflection: 'goals.removeReflection',
     summary: 'goals.summary',
   },

@@ -37,6 +37,10 @@ export class BankrollService {
     return this.api.get<BankrollTotals>(url);
   }
 
+  update(id: string, dto: Partial<WithdrawalDto>) {
+    return this.api.patch<BankrollTransaction>(`/bankroll/${id}`, dto);
+  }
+
   remove(id: string) {
     return this.api.delete(`/bankroll/${id}`);
   }

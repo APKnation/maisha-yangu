@@ -133,6 +133,23 @@ export class GoalsService {
     });
   }
 
+  async updateReflection(
+    id: string,
+    userId: string,
+    dto: Partial<CreateReflectionDto>,
+  ): Promise<DevelopmentReflection> {
+    const reflection = await this.reflectionRepo.findOne({ where: { id } });
+    if (!reflection) {
+      throw new NotFoundException(`Reflection "${id}" not found.`);
+    }
+    if (reflection.userId !== userId) {
+      throw new ForbiddenException('You do not own this reflection.');
+    }
+    if (dto.goalId) await this.findOneGoal(dto.goalId, userId);
+    Object.assign(reflection, dto);
+    return this.reflectionRepo.save(reflection);
+  }
+
   async removeReflection(id: string, userId: string): Promise<void> {
     const reflection = await this.reflectionRepo.findOne({ where: { id } });
     if (!reflection) {

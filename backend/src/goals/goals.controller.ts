@@ -60,6 +60,14 @@ export class GoalsController {
     return this.goals.findAllReflections(data.userId, data.type);
   }
 
+  @MessagePattern(PATTERNS.goals.updateReflection)
+  updateReflection(
+    @Payload()
+    data: { id: string; userId: string; dto: Partial<CreateReflectionDto> },
+  ) {
+    return this.goals.updateReflection(data.id, data.userId, data.dto);
+  }
+
   @MessagePattern(PATTERNS.goals.removeReflection)
   async removeReflection(@Payload() data: { id: string; userId: string }) {
     await this.goals.removeReflection(data.id, data.userId);

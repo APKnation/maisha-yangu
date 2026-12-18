@@ -30,6 +30,7 @@ export class BankrollComponent {
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly showForm = signal(false);
+  protected readonly editingId = signal<string | null>(null);
   protected readonly kind = signal<TxType>('deposit');
 
   protected readonly form = this.fb.group({
@@ -64,6 +65,30 @@ export class BankrollComponent {
     });
   }
 
+  toggleForm() {
+    if (this.showForm()) {
+      this.showForm.set(false);
+      this.editingId.set(null);
+      this.form.reset({ date: localDay(), category: 'purchase', method: 'card', notes: '' });
+    } else {
+      this.editingId.set(null);
+      this.showForm.set(true);
+    }
+  }
+
+  edit(t: BankrollTransaction) {
+    this.editingId.set(t.id);
+    this.kind.set(t.type);
+    this.form.patchValue({
+      date: t.date,
+      amount: t.amount,
+      category: t.category ?? 'other',
+      method: t.method ?? 'card',
+      notes: t.notes ?? '',
+    });
+    this.showForm.set(true);
+  }
+
   submit() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -71,14 +96,19 @@ export class BankrollComponent {
     }
     const { category, amount, date, method, notes } = this.form.getRawValue();
     const dto = { date: date!, amount: amount!, method: method || null, notes: notes || null };
-    const request =
-      this.kind() === 'deposit' ? this.api.deposit(dto) : this.api.withdrawal({ ...dto, category });
+    const id = this.editingId();
+    const request = id
+      ? this.api.update(id, { ...dto, category: this.kind() === 'deposit' ? 'deposit' : category })
+      : this.kind() === 'deposit'
+        ? this.api.deposit(dto)
+        : this.api.withdrawal({ ...dto, category });
     this.saving.set(true);
     this.error.set(null);
     request.subscribe({
       next: () => {
         this.saving.set(false);
         this.showForm.set(false);
+        this.editingId.set(null);
         this.form.reset({ date: localDay(), category: 'purchase', method: 'card', notes: '' });
         this.load();
       },

@@ -14,25 +14,25 @@ import { errorText, localDay, money } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Asset Management</h1>
-          <p class="caption-mono">Devices, phones & computers, furniture, land & house, vehicles, damaged items & maintenance</p>
+          <h1 class="page-title">Asset Management</h1>
+          <p class="subtitle">Devices, phones &amp; computers, furniture, land &amp; house, vehicles, damaged items &amp; maintenance</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('assets')">Assets ({{ assets().length }})</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('maintenance')">Maintenance</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'assets'" (click)="tab.set('assets')">Assets ({{ assets().length }})</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'maintenance'" (click)="tab.set('maintenance')">Maintenance</button>
+          <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Total Current Value</p><p class="stat-value text-primary">{{ money(summary()?.totalCurrentValue) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Purchase Value</p><p class="stat-value-lg">{{ money(summary()?.totalPurchaseValue) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Active · Damaged</p><p class="stat-value-lg">{{ summary()?.activeAssets ?? 0 }} / {{ summary()?.damagedAssets ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Maintenance Cost</p><p class="stat-value-lg">{{ money(summary()?.totalMaintenanceCost) }}</p></div>
+        <div class="card"><p class="stat-label">Total Current Value</p><p class="stat-value text-gain">{{ money(summary()?.totalCurrentValue) }}</p></div>
+        <div class="card"><p class="stat-label">Purchase Value</p><p class="stat-value">{{ money(summary()?.totalPurchaseValue) }}</p></div>
+        <div class="card"><p class="stat-label">Active · Damaged</p><p class="stat-value">{{ summary()?.activeAssets ?? 0 }} / {{ summary()?.damagedAssets ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Maintenance Cost</p><p class="stat-value">{{ money(summary()?.totalMaintenanceCost) }}</p></div>
       </div>
 
       @if (showForm() && tab() === 'assets') {
@@ -65,7 +65,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save asset' }}
+              {{ saving() ? 'Saving...' : (editingAssetId() ? 'Update asset' : '+ Save asset') }}
             </button>
           </div>
         </form>
@@ -88,15 +88,15 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save maintenance' }}
+              {{ saving() ? 'Saving...' : (editingMaintId() ? 'Update maintenance' : '+ Save maintenance') }}
             </button>
           </div>
         </form>
       }
 
       @if (tab() === 'assets') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Owned Assets</h2>
+        <div class="card">
+          <h2 class="card-title">Owned Assets</h2>
           @if (assets().length === 0) { <p class="empty">No assets recorded yet.</p> }
           @else {
             <div class="table-wrap">
@@ -117,7 +117,10 @@ import { errorText, localDay, money } from '../../core/util/format';
                       </td>
                       <td class="num">{{ money(a.purchaseValue) }}</td>
                       <td class="num font-medium">{{ money(a.currentValue) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeAsset(a.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editAsset(a)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeAsset(a.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -126,8 +129,8 @@ import { errorText, localDay, money } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Maintenance Logs</h2>
+        <div class="card">
+          <h2 class="card-title">Maintenance Logs</h2>
           @if (maintenance().length === 0) { <p class="empty">No maintenance logs yet.</p> }
           @else {
             <div class="table-wrap">
@@ -140,7 +143,10 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td>{{ m.description }}</td>
                       <td class="capitalize">{{ m.status }}</td>
                       <td class="num">{{ money(m.cost) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeMaint(m.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editMaint(m)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeMaint(m.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -159,6 +165,8 @@ export class AssetsComponent {
   protected readonly money = money;
   protected readonly tab = signal<'assets' | 'maintenance'>('assets');
   protected readonly showForm = signal(false);
+  protected readonly editingAssetId = signal<string | null>(null);
+  protected readonly editingMaintId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly summary = signal<AssetsSummary | null>(null);
   protected readonly assets = signal<Asset[]>([]);
@@ -191,54 +199,83 @@ export class AssetsComponent {
     this.life.listAssetMaintenance().subscribe({ next: (m) => this.maintenance.set(m) });
   }
 
+  editAsset(a: Asset) {
+    this.tab.set('assets');
+    this.editingAssetId.set(a.id);
+    this.assetForm.patchValue({
+      name: a.name,
+      category: a.category,
+      status: a.status,
+      purchaseValue: a.purchaseValue,
+      currentValue: a.currentValue,
+      recordPurchase: false,
+    });
+    this.showForm.set(true);
+  }
+
+  editMaint(m: AssetMaintenance) {
+    this.tab.set('maintenance');
+    this.editingMaintId.set(m.id);
+    this.maintForm.patchValue({ assetId: m.assetId, date: m.date, description: m.description, cost: m.cost });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingAssetId.set(null);
+    this.editingMaintId.set(null);
+    this.assetForm.reset({ category: 'device_equipment', status: 'active', purchaseValue: 0, currentValue: 0, recordPurchase: false });
+    this.maintForm.reset({ date: localDay(), cost: 0 });
+  }
+
   submitAsset() {
     if (this.assetForm.invalid) return;
     const v = this.assetForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createAsset({
-        name: v.name,
-        category: v.category,
-        status: v.status,
-        purchaseValue: Number(v.purchaseValue ?? 0),
-        currentValue: Number(v.currentValue ?? 0),
-        recordPurchase: Boolean(v.recordPurchase),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.assetForm.reset({ category: 'device_equipment', status: 'active', purchaseValue: 0, currentValue: 0, recordPurchase: false });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save asset.'));
-        },
-      });
+    const payload = {
+      name: v.name,
+      category: v.category,
+      status: v.status,
+      purchaseValue: Number(v.purchaseValue ?? 0),
+      currentValue: Number(v.currentValue ?? 0),
+      recordPurchase: Boolean(v.recordPurchase),
+    };
+    const id = this.editingAssetId();
+    const req = id ? this.life.updateAsset(id, payload) : this.life.createAsset(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save asset.'));
+      },
+    });
   }
 
   submitMaint() {
     if (this.maintForm.invalid) return;
     const v = this.maintForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createAssetMaintenance({
-        assetId: v.assetId,
-        date: v.date,
-        description: v.description,
-        cost: Number(v.cost ?? 0),
-        recordExpense: true,
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.maintForm.reset({ date: localDay(), cost: 0 });
-          this.load();
-        },
-        error: () => this.saving.set(false),
-      });
+    const payload = {
+      assetId: v.assetId,
+      date: v.date,
+      description: v.description,
+      cost: Number(v.cost ?? 0),
+      recordExpense: true,
+    };
+    const id = this.editingMaintId();
+    const req = id ? this.life.updateAssetMaintenance(id, payload) : this.life.createAssetMaintenance(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: () => this.saving.set(false),
+    });
   }
 
   updateAssetStatus(id: string, status: string) {

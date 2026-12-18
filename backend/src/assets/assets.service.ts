@@ -191,6 +191,24 @@ export class AssetsService {
     });
   }
 
+  async updateMaintenance(
+    id: string,
+    userId: string,
+    dto: Partial<CreateAssetMaintenanceDto>,
+  ): Promise<AssetMaintenance> {
+    const log = await this.maintenanceRepo.findOne({ where: { id } });
+    if (!log) {
+      throw new NotFoundException(`Asset maintenance "${id}" not found.`);
+    }
+    if (log.userId !== userId) {
+      throw new ForbiddenException('You do not own this maintenance record.');
+    }
+    Object.assign(log, dto);
+    const saved = await this.maintenanceRepo.save(log);
+    saved.cost = Number(saved.cost);
+    return saved;
+  }
+
   async removeMaintenance(id: string, userId: string): Promise<void> {
     const log = await this.maintenanceRepo.findOne({ where: { id } });
     if (!log) {

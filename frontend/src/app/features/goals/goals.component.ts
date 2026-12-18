@@ -13,25 +13,25 @@ import { errorText, localDay } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Goals & Personal Development</h1>
-          <p class="caption-mono">Monthly, yearly, financial & health goals, achievements, challenges & lessons learned</p>
+          <h1 class="page-title">Goals &amp; Personal Development</h1>
+          <p class="subtitle">Monthly, yearly, financial &amp; health goals, achievements, challenges &amp; lessons learned</p>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('goals')">Goals ({{ goals().length }})</button>
-          <button type="button" class="btn-sm-secondary" (click)="tab.set('reflections')">Reflections ({{ reflections().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'goals'" (click)="tab.set('goals')">Goals ({{ goals().length }})</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'reflections'" (click)="tab.set('reflections')">Reflections ({{ reflections().length }})</button>
+          <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Active Goals</p><p class="stat-value-lg">{{ summary()?.activeGoals ?? 0 }}</p><p class="caption-mono">{{ summary()?.achievedGoals ?? 0 }} achieved</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Achievements</p><p class="stat-value text-primary">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Challenges</p><p class="stat-value-lg">{{ summary()?.challengesLogged ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Lessons Learned</p><p class="stat-value-lg">{{ summary()?.lessonsLearned ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Active Goals</p><p class="stat-value">{{ summary()?.activeGoals ?? 0 }}</p><p class="subtitle text-xs">{{ summary()?.achievedGoals ?? 0 }} achieved</p></div>
+        <div class="card"><p class="stat-label">Achievements</p><p class="stat-value text-gain">{{ summary()?.achievementsLogged ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Challenges</p><p class="stat-value">{{ summary()?.challengesLogged ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Lessons Learned</p><p class="stat-value">{{ summary()?.lessonsLearned ?? 0 }}</p></div>
       </div>
 
       @if (showForm() && tab() === 'goals') {
@@ -61,7 +61,7 @@ import { errorText, localDay } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save goal' }}
+              {{ saving() ? 'Saving...' : (editingGoalId() ? 'Update goal' : '+ Save goal') }}
             </button>
           </div>
         </form>
@@ -93,15 +93,15 @@ import { errorText, localDay } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingReflId() ? 'Update reflection' : '+ Save') }}
             </button>
           </div>
         </form>
       }
 
       @if (tab() === 'goals') {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Goals</h2>
+        <div class="card">
+          <h2 class="card-title">Goals</h2>
           @if (goals().length === 0) { <p class="empty">No goals yet.</p> }
           @else {
             <div class="table-wrap">
@@ -119,7 +119,10 @@ import { errorText, localDay } from '../../core/util/format';
                           {{ g.status === 'achieved' ? 'Achieved' : 'Mark achieved' }}
                         </button>
                       </td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeGoal(g.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editGoal(g)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeGoal(g.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -128,8 +131,8 @@ import { errorText, localDay } from '../../core/util/format';
           }
         </div>
       } @else {
-        <div class="cell p-6 sm:p-8">
-          <h2 class="text-base font-normal text-ink">Reflections</h2>
+        <div class="card">
+          <h2 class="card-title">Reflections</h2>
           @if (reflections().length === 0) { <p class="empty">No reflections yet.</p> }
           @else {
             <div class="table-wrap">
@@ -142,7 +145,10 @@ import { errorText, localDay } from '../../core/util/format';
                       <td><span class="badge">{{ r.type.replace('_', ' ') }}</span></td>
                       <td class="font-medium">{{ r.title }}</td>
                       <td>{{ r.description || '—' }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeRefl(r.id)">Delete</button></td>
+                      <td class="num space-x-3">
+                        <button type="button" class="link-plain" (click)="editRefl(r)">Edit</button>
+                        <button type="button" class="link-plain text-primary-deep" (click)="removeRefl(r.id)">Delete</button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -160,6 +166,8 @@ export class GoalsComponent {
 
   protected readonly tab = signal<'goals' | 'reflections'>('goals');
   protected readonly showForm = signal(false);
+  protected readonly editingGoalId = signal<string | null>(null);
+  protected readonly editingReflId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly summary = signal<GoalsSummary | null>(null);
   protected readonly goals = signal<Goal[]>([]);
@@ -193,54 +201,89 @@ export class GoalsComponent {
     this.life.listReflections().subscribe({ next: (r) => this.reflections.set(r) });
   }
 
+  editGoal(g: Goal) {
+    this.tab.set('goals');
+    this.editingGoalId.set(g.id);
+    this.goalForm.patchValue({
+      title: g.title,
+      timeframe: g.timeframe,
+      domain: g.domain,
+      targetValue: g.targetValue,
+      unit: g.unit ?? '',
+      targetDate: g.targetDate ?? '',
+    });
+    this.showForm.set(true);
+  }
+
+  editRefl(r: DevelopmentReflection) {
+    this.tab.set('reflections');
+    this.editingReflId.set(r.id);
+    this.reflForm.patchValue({
+      date: r.date,
+      type: r.type,
+      title: r.title,
+      goalId: r.goalId ?? '',
+      description: r.description ?? '',
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingGoalId.set(null);
+    this.editingReflId.set(null);
+    this.goalForm.reset({ timeframe: 'monthly', domain: 'financial' });
+    this.reflForm.reset({ date: localDay(), type: 'achievement' });
+  }
+
   submitGoal() {
     if (this.goalForm.invalid) return;
     const v = this.goalForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createGoal({
-        title: v.title,
-        timeframe: v.timeframe,
-        domain: v.domain,
-        targetValue: v.targetValue ? Number(v.targetValue) : null,
-        unit: v.unit || null,
-        targetDate: v.targetDate || null,
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.goalForm.reset({ timeframe: 'monthly', domain: 'financial' });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save goal.'));
-        },
-      });
+    const payload = {
+      title: v.title,
+      timeframe: v.timeframe,
+      domain: v.domain,
+      targetValue: v.targetValue ? Number(v.targetValue) : null,
+      unit: v.unit || null,
+      targetDate: v.targetDate || null,
+    };
+    const id = this.editingGoalId();
+    const req = id ? this.life.updateGoal(id, payload) : this.life.createGoal(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save goal.'));
+      },
+    });
   }
 
   submitReflection() {
     if (this.reflForm.invalid) return;
     const v = this.reflForm.getRawValue();
     this.saving.set(true);
-    this.life
-      .createReflection({
-        date: v.date,
-        type: v.type,
-        title: v.title,
-        goalId: v.goalId || null,
-        description: v.description || null,
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.reflForm.reset({ date: localDay(), type: 'achievement' });
-          this.load();
-        },
-        error: () => this.saving.set(false),
-      });
+    const payload = {
+      date: v.date,
+      type: v.type,
+      title: v.title,
+      goalId: v.goalId || null,
+      description: v.description || null,
+    };
+    const id = this.editingReflId();
+    const req = id ? this.life.updateReflection(id, payload) : this.life.createReflection(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: () => this.saving.set(false),
+    });
   }
 
   markAchieved(g: Goal) {

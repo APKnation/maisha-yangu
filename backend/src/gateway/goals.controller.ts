@@ -82,6 +82,19 @@ export class GoalsHttpController {
     });
   }
 
+  @Patch('reflections/:id')
+  updateReflection(
+    @User() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateReflectionDto,
+  ) {
+    return call(this.goals, PATTERNS.goals.updateReflection, {
+      id,
+      userId: user.id,
+      dto,
+    });
+  }
+
   @Delete('reflections/:id')
   removeReflection(
     @User() user: { id: string },

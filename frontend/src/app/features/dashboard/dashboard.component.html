@@ -7,7 +7,7 @@
   <div class="flex flex-wrap items-center gap-3 text-xs text-white/90">
     <span>Home &rsaquo; Dashboard</span>
     <a class="rounded bg-white/15 px-3 py-1.5 font-medium text-white backdrop-blur-sm transition hover:bg-white/25" routerLink="/finance">+ Finance</a>
-    <a class="rounded bg-white px-3 py-1.5 font-medium text-blue-700 shadow-sm transition hover:bg-blue-50" routerLink="/sessions">+ Log Session</a>
+    <a class="rounded bg-white px-3 py-1.5 font-medium text-primary shadow-sm transition hover:bg-primary-wash" routerLink="/sessions">+ Log Session</a>
   </div>
 </div>
 
@@ -22,11 +22,11 @@
       <p class="mini-title">Poker Bankroll</p>
       <div class="bar-strip">
         @for (h of miniBars().bankroll; track $index) {
-          <span class="bar bg-blue-500" [style.height.%]="h"></span>
+          <span class="bar bg-primary" [style.height.%]="h"></span>
         }
       </div>
       <p class="mini-val">
-        <span class="text-blue-600">&#9650;</span> {{ money(balance()?.balance) }}
+        <span class="text-primary">&#9650;</span> {{ money(balance()?.balance) }}
       </p>
     </a>
 
@@ -38,7 +38,7 @@
         }
       </div>
       <p class="mini-val" [class]="tone(overview()?.finance?.netCashFlow)">
-        <span class="text-blue-600">&#9650;</span> {{ money(overview()?.finance?.netCashFlow) }}
+        <span class="text-primary">&#9650;</span> {{ money(overview()?.finance?.netCashFlow) }}
       </p>
     </a>
 
@@ -46,11 +46,11 @@
       <p class="mini-title">Business Profit &amp; Loss</p>
       <div class="bar-strip">
         @for (h of miniBars().business; track $index) {
-          <span class="bar bg-indigo-500" [style.height.%]="h"></span>
+          <span class="bar bg-[#285882]/80" [style.height.%]="h"></span>
         }
       </div>
       <p class="mini-val" [class]="tone(overview()?.business?.netProfit)">
-        <span class="text-blue-600">&#9650;</span> {{ money(overview()?.business?.netProfit) }}
+        <span class="text-primary">&#9650;</span> {{ money(overview()?.business?.netProfit) }}
       </p>
     </a>
 
@@ -72,13 +72,13 @@
     <div class="elevated-card lg:col-span-2">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
-          <span class="h-4 w-1 rounded-full bg-blue-600"></span>
+          <span class="h-4 w-1 rounded-full bg-primary"></span>
           <h2 class="text-sm font-semibold text-slate-800">Finance &amp; Activity Pulse</h2>
         </div>
         <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-blue-500"></span> Income</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#285882]"></span> Income</span>
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-rose-500"></span> Expenses</span>
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-indigo-500"></span> Savings</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-sky-500"></span> Savings</span>
         </div>
       </div>
 
@@ -92,8 +92,8 @@
             <line x1="16" y1="115" x2="544" y2="115" stroke="#f1f5f9" stroke-width="1" />
             <line x1="16" y1="151" x2="544" y2="151" stroke="#e2e8f0" stroke-width="1" />
 
-            <path [attr.d]="waveChart().a.area" fill="#3b82f6" fill-opacity="0.28" />
-            <path [attr.d]="waveChart().a.line" fill="none" stroke="#3b82f6" stroke-width="2" />
+            <path [attr.d]="waveChart().a.area" fill="#285882" fill-opacity="0.28" />
+            <path [attr.d]="waveChart().a.line" fill="none" stroke="#285882" stroke-width="2" />
 
             <path [attr.d]="waveChart().b.area" fill="#f43f5e" fill-opacity="0.28" />
             <path [attr.d]="waveChart().b.line" fill="none" stroke="#f43f5e" stroke-width="2" />
@@ -141,10 +141,10 @@
   <div class="elevated-card">
     <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
       <div class="flex items-center gap-2">
-        <span class="h-4 w-1 rounded-full bg-blue-600"></span>
+        <span class="h-4 w-1 rounded-full bg-primary"></span>
         <h2 class="text-sm font-semibold text-slate-800">Latest Financial Records</h2>
       </div>
-      <a class="text-xs font-medium text-blue-600 hover:underline" routerLink="/finance">View all records</a>
+      <a class="text-xs font-medium text-primary hover:underline" routerLink="/finance">View all records</a>
     </div>
 
     @if (recentFinance().length === 0) {
@@ -179,7 +179,7 @@
                     {{ r.status }}
                   </span>
                 </td>
-                <td class="num font-semibold" [class]="r.type === 'income' || r.type === 'savings' ? 'text-blue-600' : 'text-slate-800'">
+                <td class="num font-semibold" [class]="r.type === 'income' || r.type === 'savings' ? 'text-primary' : 'text-slate-800'">
                   {{ money(r.amount) }}
                 </td>
               </tr>

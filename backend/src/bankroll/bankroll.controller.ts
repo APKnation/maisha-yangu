@@ -72,6 +72,14 @@ export class BankrollController {
     };
   }
 
+  @MessagePattern(PATTERNS.bankroll.update)
+  update(
+    @Payload()
+    data: { id: string; userId: string; dto: Partial<WithdrawalDto> },
+  ) {
+    return this.bankroll.update(data.id, data.userId, data.dto);
+  }
+
   @MessagePattern(PATTERNS.bankroll.remove)
   async remove(@Payload() { id, userId }: { id: string; userId: string }) {
     await this.bankroll.remove(id, userId);

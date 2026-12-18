@@ -63,6 +63,9 @@ let BankrollController = class BankrollController {
             sessionProfit: played.profit,
         };
     }
+    update(data) {
+        return this.bankroll.update(data.id, data.userId, data.dto);
+    }
     async remove({ id, userId }) {
         await this.bankroll.remove(id, userId);
         return { message: `Transaction ${id} deleted.` };
@@ -109,6 +112,13 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], BankrollController.prototype, "totals", null);
+__decorate([
+    MessagePattern(PATTERNS.bankroll.update),
+    __param(0, Payload()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], BankrollController.prototype, "update", null);
 __decorate([
     MessagePattern(PATTERNS.bankroll.remove),
     __param(0, Payload()),

@@ -22,6 +22,7 @@ export class LoginComponent {
     password: ['', Validators.required],
   });
   protected readonly loading = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly error = signal<string | null>(null);
 
   async onSubmit() {

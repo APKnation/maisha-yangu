@@ -75,6 +75,19 @@ export class AssetsHttpController {
     });
   }
 
+  @Patch('maintenance/:id')
+  updateMaintenance(
+    @User() user: { id: string },
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateAssetMaintenanceDto,
+  ) {
+    return call(this.assets, PATTERNS.assets.updateMaintenance, {
+      id,
+      userId: user.id,
+      dto,
+    });
+  }
+
   @Delete('maintenance/:id')
   removeMaintenance(
     @User() user: { id: string },

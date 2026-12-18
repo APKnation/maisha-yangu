@@ -35,6 +35,11 @@ export declare class BankrollController {
         net: number;
         sessionProfit: number;
     }>;
+    update(data: {
+        id: string;
+        userId: string;
+        dto: Partial<WithdrawalDto>;
+    }): Promise<import("./dto/transaction-response.dto.js").TransactionResponseDto>;
     remove({ id, userId }: {
         id: string;
         userId: string;

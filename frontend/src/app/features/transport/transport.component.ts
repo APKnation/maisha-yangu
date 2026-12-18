@@ -16,12 +16,12 @@ import { errorText, localDay, money } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Transport & Travel</h1>
-          <p class="caption-mono">Fares, fuel, parking, trips, distance & vehicle maintenance</p>
+          <h1 class="page-title">Transport &amp; Travel</h1>
+          <p class="subtitle">Fares, fuel, parking, trips, distance &amp; vehicle maintenance</p>
         </div>
-        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
           {{ showForm() ? 'Cancel' : '+ Add transport log' }}
         </button>
       </div>
@@ -29,10 +29,10 @@ import { errorText, localDay, money } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Total Transport Cost</p><p class="stat-value-lg">{{ money(summary()?.totalCost) }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Fuel Cost</p><p class="stat-value-lg">{{ money(summary()?.fuelCost) }}</p><p class="caption-mono">{{ summary()?.totalFuelLiters ?? 0 }} L</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Distance Traveled</p><p class="stat-value-lg">{{ summary()?.totalDistanceKm ?? 0 }} km</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Fares · Maintenance</p><p class="stat-value-lg">{{ money(summary()?.fareCost) }}</p><p class="caption-mono">Maint: {{ money(summary()?.maintenanceCost) }}</p></div>
+        <div class="card"><p class="stat-label">Total Transport Cost</p><p class="stat-value">{{ money(summary()?.totalCost) }}</p></div>
+        <div class="card"><p class="stat-label">Fuel Cost</p><p class="stat-value">{{ money(summary()?.fuelCost) }}</p><p class="subtitle text-xs">{{ summary()?.totalFuelLiters ?? 0 }} L</p></div>
+        <div class="card"><p class="stat-label">Distance Traveled</p><p class="stat-value">{{ summary()?.totalDistanceKm ?? 0 }} km</p></div>
+        <div class="card"><p class="stat-label">Fares · Maintenance</p><p class="stat-value">{{ money(summary()?.fareCost) }}</p><p class="subtitle text-xs">Maint: {{ money(summary()?.maintenanceCost) }}</p></div>
       </div>
 
       @if (showForm()) {
@@ -72,14 +72,14 @@ import { errorText, localDay, money } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingId() ? 'Update log' : '+ Save') }}
             </button>
           </div>
         </form>
       }
 
-      <div class="cell p-6 sm:p-8">
-        <h2 class="text-base font-normal text-ink">Transport History</h2>
+      <div class="card">
+        <h2 class="card-title">Transport History</h2>
         @if (logs().length === 0) { <p class="empty">No transport logs yet.</p> }
         @else {
           <div class="table-wrap">
@@ -94,7 +94,8 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <td>{{ l.title }}</td>
                     <td class="num">{{ l.distanceKm }} km</td>
                     <td class="num">{{ money(l.cost) }}</td>
-                    <td class="num">
+                    <td class="num space-x-3">
+                      <button type="button" class="link-plain" (click)="edit(l)">Edit</button>
                       <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === l.id" (click)="remove(l.id)">
                         @if (busyId() === l.id) { <span class="spinner"></span> }
                         {{ busyId() === l.id ? 'Deleting...' : 'Delete' }}
@@ -117,6 +118,7 @@ export class TransportComponent {
   protected readonly categories = TRANSPORT_CATEGORIES;
   protected readonly money = money;
   protected readonly showForm = signal(false);
+  protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly summary = signal<TransportSummary | null>(null);
@@ -147,33 +149,54 @@ export class TransportComponent {
     this.life.listTransport().subscribe({ next: (l) => this.logs.set(l) });
   }
 
+  edit(l: TransportLog) {
+    this.editingId.set(l.id);
+    this.form.patchValue({
+      date: l.date,
+      category: l.category,
+      vehicleType: l.vehicleType,
+      title: l.title,
+      distanceKm: l.distanceKm,
+      cost: l.cost,
+      assetId: l.assetId ?? '',
+      recordExpense: false,
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingId.set(null);
+    this.form.reset({ date: localDay(), category: 'fare', vehicleType: 'car', distanceKm: 0, cost: 0, recordExpense: true });
+  }
+
   submit() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     this.saving.set(true);
-    this.life
-      .createTransport({
-        date: v.date,
-        category: v.category,
-        vehicleType: v.vehicleType,
-        title: v.title,
-        distanceKm: Number(v.distanceKm ?? 0),
-        cost: Number(v.cost ?? 0),
-        assetId: v.assetId || null,
-        recordExpense: Boolean(v.recordExpense),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.form.reset({ date: localDay(), category: 'fare', vehicleType: 'car', distanceKm: 0, cost: 0, recordExpense: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save transport log.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      category: v.category,
+      vehicleType: v.vehicleType,
+      title: v.title,
+      distanceKm: Number(v.distanceKm ?? 0),
+      cost: Number(v.cost ?? 0),
+      assetId: v.assetId || null,
+      recordExpense: Boolean(v.recordExpense),
+    };
+    const id = this.editingId();
+    const req = id ? this.life.updateTransport(id, payload) : this.life.createTransport(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save transport log.'));
+      },
+    });
   }
 
   remove(id: string) {

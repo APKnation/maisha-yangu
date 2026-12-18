@@ -59,6 +59,18 @@ export class AssetsController {
     return this.assets.findAllMaintenance(data.userId, data.assetId);
   }
 
+  @MessagePattern(PATTERNS.assets.updateMaintenance)
+  updateMaintenance(
+    @Payload()
+    data: {
+      id: string;
+      userId: string;
+      dto: Partial<CreateAssetMaintenanceDto>;
+    },
+  ) {
+    return this.assets.updateMaintenance(data.id, data.userId, data.dto);
+  }
+
   @MessagePattern(PATTERNS.assets.removeMaintenance)
   async removeMaintenance(@Payload() data: { id: string; userId: string }) {
     await this.assets.removeMaintenance(data.id, data.userId);

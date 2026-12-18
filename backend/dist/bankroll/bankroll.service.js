@@ -81,6 +81,20 @@ let BankrollService = BankrollService_1 = class BankrollService {
         }
         return this.toResponse(transaction);
     }
+    async update(id, userId, dto) {
+        const transaction = await this.transactionRepository.findOne({
+            where: { id },
+        });
+        if (!transaction) {
+            throw new NotFoundException(`Transaction with ID "${id}" not found.`);
+        }
+        if (transaction.userId !== userId) {
+            throw new ForbiddenException('You do not own this transaction.');
+        }
+        Object.assign(transaction, dto);
+        const saved = await this.transactionRepository.save(transaction);
+        return this.toResponse(saved);
+    }
     async remove(id, userId) {
         const transaction = await this.transactionRepository.findOne({
             where: { id },

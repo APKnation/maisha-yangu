@@ -14,12 +14,12 @@ import { errorText, localDay } from '../../core/util/format';
   imports: [ReactiveFormsModule],
   template: `
     <div class="page">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="card flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="section-title">Learning & Education</h1>
-          <p class="caption-mono">Books, courses, study time, lessons, new skills, exams & assignments</p>
+          <h1 class="page-title">Learning &amp; Education</h1>
+          <p class="subtitle">Books, courses, study time, lessons, new skills, exams &amp; assignments</p>
         </div>
-        <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
+        <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
           {{ showForm() ? 'Cancel' : '+ Add learning log' }}
         </button>
       </div>
@@ -27,10 +27,10 @@ import { errorText, localDay } from '../../core/util/format';
       @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Study Time</p><p class="stat-value-lg">{{ summary()?.totalStudyMinutes ?? 0 }} min</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Books · Courses</p><p class="stat-value-lg">{{ summary()?.booksCompleted ?? 0 }} / {{ summary()?.coursesCompleted ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Lessons Completed</p><p class="stat-value-lg">{{ summary()?.lessonsCompleted ?? 0 }}</p></div>
-        <div class="cell p-6 sm:p-8"><p class="stat-label">Skills · Exams</p><p class="stat-value-lg">{{ summary()?.skillsAcquired ?? 0 }} / {{ summary()?.examsLogged ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Study Time</p><p class="stat-value">{{ summary()?.totalStudyMinutes ?? 0 }} min</p></div>
+        <div class="card"><p class="stat-label">Books · Courses</p><p class="stat-value">{{ summary()?.booksCompleted ?? 0 }} / {{ summary()?.coursesCompleted ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Lessons Completed</p><p class="stat-value">{{ summary()?.lessonsCompleted ?? 0 }}</p></div>
+        <div class="card"><p class="stat-label">Skills · Exams</p><p class="stat-value">{{ summary()?.skillsAcquired ?? 0 }} / {{ summary()?.examsLogged ?? 0 }}</p></div>
       </div>
 
       @if (showForm()) {
@@ -72,14 +72,14 @@ import { errorText, localDay } from '../../core/util/format';
           <div class="flex justify-end">
             <button type="submit" class="btn-primary" [disabled]="saving()">
               @if (saving()) { <span class="spinner"></span> }
-              {{ saving() ? 'Saving...' : '+ Save' }}
+              {{ saving() ? 'Saving...' : (editingId() ? 'Update log' : '+ Save') }}
             </button>
           </div>
         </form>
       }
 
-      <div class="cell p-6 sm:p-8">
-        <h2 class="text-base font-normal text-ink">Learning Logs</h2>
+      <div class="card">
+        <h2 class="card-title">Learning Logs</h2>
         @if (logs().length === 0) { <p class="empty">No learning logs yet.</p> }
         @else {
           <div class="table-wrap">
@@ -102,7 +102,8 @@ import { errorText, localDay } from '../../core/util/format';
                     <td class="num">
                       <button type="button" class="link-plain" (click)="bumpProgress(l)">{{ l.progressPercent }}%</button>
                     </td>
-                    <td class="num">
+                    <td class="num space-x-3">
+                      <button type="button" class="link-plain" (click)="edit(l)">Edit</button>
                       <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === l.id" (click)="remove(l.id)">
                         @if (busyId() === l.id) { <span class="spinner"></span> }
                         {{ busyId() === l.id ? 'Deleting...' : 'Delete' }}
@@ -123,6 +124,7 @@ export class LearningComponent {
   private readonly fb = inject(FormBuilder);
 
   protected readonly showForm = signal(false);
+  protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busyId = signal<string | null>(null);
   protected readonly summary = signal<LearningSummary | null>(null);
@@ -151,33 +153,53 @@ export class LearningComponent {
     this.life.listLearning().subscribe({ next: (l) => this.logs.set(l) });
   }
 
+  edit(l: LearningLog) {
+    this.editingId.set(l.id);
+    this.form.patchValue({
+      date: l.date,
+      category: l.category,
+      title: l.title,
+      status: l.status,
+      durationMinutes: l.durationMinutes,
+      progressPercent: l.progressPercent,
+      recordTime: false,
+    });
+    this.showForm.set(true);
+  }
+
+  cancelEdit() {
+    this.showForm.set(false);
+    this.editingId.set(null);
+    this.form.reset({ date: localDay(), category: 'study_session', status: 'in_progress', durationMinutes: 30, progressPercent: 0, recordTime: true });
+  }
+
   submit() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     this.saving.set(true);
-    this.life
-      .createLearning({
-        date: v.date,
-        category: v.category,
-        title: v.title,
-        status: v.status,
-        durationMinutes: Number(v.durationMinutes ?? 0),
-        progressPercent: Number(v.progressPercent ?? 0),
-        goalId: v.goalId || null,
-        recordTime: Boolean(v.recordTime),
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.showForm.set(false);
-          this.form.reset({ date: localDay(), category: 'study_session', status: 'in_progress', durationMinutes: 30, progressPercent: 0, recordTime: true });
-          this.load();
-        },
-        error: (e) => {
-          this.saving.set(false);
-          this.error.set(errorText(e, 'Failed to save learning log.'));
-        },
-      });
+    const payload = {
+      date: v.date,
+      category: v.category,
+      title: v.title,
+      status: v.status,
+      durationMinutes: Number(v.durationMinutes ?? 0),
+      progressPercent: Number(v.progressPercent ?? 0),
+      goalId: v.goalId || null,
+      recordTime: Boolean(v.recordTime),
+    };
+    const id = this.editingId();
+    const req = id ? this.life.updateLearning(id, payload) : this.life.createLearning(payload);
+    req.subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.cancelEdit();
+        this.load();
+      },
+      error: (e) => {
+        this.saving.set(false);
+        this.error.set(errorText(e, 'Failed to save learning log.'));
+      },
+    });
   }
 
   updateStatus(id: string, status: string) {
