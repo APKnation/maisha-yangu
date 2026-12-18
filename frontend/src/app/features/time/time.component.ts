@@ -20,7 +20,7 @@ import { errorText, localDay } from '../../core/util/format';
           <p class="caption-mono">Wake-up time, work, rest, social media, daily schedules & daily goals</p>
         </div>
         <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-          {{ showForm() ? 'Cancel' : 'Add time entry' }}
+          {{ showForm() ? 'Cancel' : '+ Add time entry' }}
         </button>
       </div>
 
@@ -59,7 +59,12 @@ import { errorText, localDay } from '../../core/util/format';
             </div>
             <div class="flex items-center gap-2"><input id="tm-done" type="checkbox" formControlName="completed" /><label for="tm-done" class="text-sm">Completed</label></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -83,7 +88,12 @@ import { errorText, localDay } from '../../core/util/format';
                         {{ e.completed ? 'Completed' : 'Mark done' }}
                       </button>
                     </td>
-                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(e.id)">Delete</button></td>
+                    <td class="num">
+                      <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === e.id" (click)="remove(e.id)">
+                        @if (busyId() === e.id) { <span class="spinner"></span> }
+                        {{ busyId() === e.id ? 'Deleting...' : 'Delete' }}
+                      </button>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -99,6 +109,8 @@ export class TimeComponent {
   private readonly fb = inject(FormBuilder);
 
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly busyId = signal<string | null>(null);
   protected readonly today = signal<DailyTimeSummary | null>(null);
   protected readonly entries = signal<TimeEntry[]>([]);
   protected readonly goals = signal<Goal[]>([]);
@@ -127,6 +139,7 @@ export class TimeComponent {
   submit() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
+    this.saving.set(true);
     this.life
       .createTime({
         date: v.date,
@@ -139,11 +152,15 @@ export class TimeComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.form.reset({ date: localDay(), category: 'work', durationMinutes: 60, completed: true });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save time entry.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save time entry.'));
+        },
       });
   }
 
@@ -153,6 +170,10 @@ export class TimeComponent {
 
   remove(id: string) {
     if (!confirm('Delete time entry?')) return;
-    this.life.removeTime(id).subscribe({ next: () => this.load() });
+    this.busyId.set(id);
+    this.life.removeTime(id).subscribe({
+      next: () => { this.busyId.set(null); this.load(); },
+      error: () => this.busyId.set(null),
+    });
   }
 }

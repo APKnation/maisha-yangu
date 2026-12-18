@@ -21,7 +21,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <p class="caption-mono">Track purchases, expenses, income, savings, bills, debts, loans & transfers</p>
         </div>
         <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-          {{ showForm() ? 'Cancel' : 'New record' }}
+          {{ showForm() ? 'Cancel' : '+ New record' }}
         </button>
       </div>
 
@@ -97,7 +97,8 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           </div>
           <div class="flex justify-end gap-2">
             <button type="submit" class="btn-primary" [disabled]="saving()">
-              {{ saving() ? 'Saving...' : 'Save record' }}
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save record' }}
             </button>
           </div>
         </form>
@@ -144,7 +145,12 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
                     </td>
                     <td>{{ r.counterparty || '—' }}</td>
                     <td class="num font-medium" [class]="r.type === 'income' || r.type === 'savings' ? 'text-primary' : ''">{{ money(r.amount) }}</td>
-                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(r.id)">Delete</button></td>
+                    <td class="num">
+                      <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === r.id" (click)="remove(r.id)">
+                        @if (busyId() === r.id) { <span class="spinner"></span> }
+                        {{ busyId() === r.id ? 'Deleting...' : 'Delete' }}
+                      </button>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -168,6 +174,7 @@ export class FinanceComponent {
   protected readonly filterType = signal('');
   protected readonly showForm = signal(false);
   protected readonly saving = signal(false);
+  protected readonly busyId = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = this.fb.group({
@@ -242,6 +249,10 @@ export class FinanceComponent {
 
   remove(id: string) {
     if (!confirm('Delete this financial record?')) return;
-    this.life.removeFinance(id).subscribe({ next: () => this.load() });
+    this.busyId.set(id);
+    this.life.removeFinance(id).subscribe({
+      next: () => { this.busyId.set(null); this.load(); },
+      error: () => this.busyId.set(null),
+    });
   }
 }

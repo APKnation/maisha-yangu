@@ -22,7 +22,7 @@ import { errorText, localDay, money } from '../../core/util/format';
         <div class="flex gap-2">
           <button type="button" class="btn-sm-secondary" (click)="tab.set('assets')">Assets ({{ assets().length }})</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('maintenance')">Maintenance</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
@@ -62,7 +62,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="as-fin" class="text-sm">Record purchase in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save asset</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save asset' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -80,7 +85,12 @@ import { errorText, localDay, money } from '../../core/util/format';
             <div><label class="label">Description</label><input class="input" type="text" formControlName="description" /></div>
             <div><label class="label">Cost (TSh)</label><input class="input" type="number" formControlName="cost" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save maintenance</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save maintenance' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -149,6 +159,7 @@ export class AssetsComponent {
   protected readonly money = money;
   protected readonly tab = signal<'assets' | 'maintenance'>('assets');
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
   protected readonly summary = signal<AssetsSummary | null>(null);
   protected readonly assets = signal<Asset[]>([]);
   protected readonly maintenance = signal<AssetMaintenance[]>([]);
@@ -183,6 +194,7 @@ export class AssetsComponent {
   submitAsset() {
     if (this.assetForm.invalid) return;
     const v = this.assetForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createAsset({
         name: v.name,
@@ -194,17 +206,22 @@ export class AssetsComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.assetForm.reset({ category: 'device_equipment', status: 'active', purchaseValue: 0, currentValue: 0, recordPurchase: false });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save asset.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save asset.'));
+        },
       });
   }
 
   submitMaint() {
     if (this.maintForm.invalid) return;
     const v = this.maintForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createAssetMaintenance({
         assetId: v.assetId,
@@ -215,10 +232,12 @@ export class AssetsComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.maintForm.reset({ date: localDay(), cost: 0 });
           this.load();
         },
+        error: () => this.saving.set(false),
       });
   }
 

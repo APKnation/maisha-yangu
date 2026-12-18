@@ -22,7 +22,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <p class="caption-mono">Fares, fuel, parking, trips, distance & vehicle maintenance</p>
         </div>
         <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-          {{ showForm() ? 'Cancel' : 'Add transport log' }}
+          {{ showForm() ? 'Cancel' : '+ Add transport log' }}
         </button>
       </div>
 
@@ -69,7 +69,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="tr-fin" class="text-sm">Record cost in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -89,7 +94,12 @@ import { errorText, localDay, money } from '../../core/util/format';
                     <td>{{ l.title }}</td>
                     <td class="num">{{ l.distanceKm }} km</td>
                     <td class="num">{{ money(l.cost) }}</td>
-                    <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="remove(l.id)">Delete</button></td>
+                    <td class="num">
+                      <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === l.id" (click)="remove(l.id)">
+                        @if (busyId() === l.id) { <span class="spinner"></span> }
+                        {{ busyId() === l.id ? 'Deleting...' : 'Delete' }}
+                      </button>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -107,6 +117,8 @@ export class TransportComponent {
   protected readonly categories = TRANSPORT_CATEGORIES;
   protected readonly money = money;
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly busyId = signal<string | null>(null);
   protected readonly summary = signal<TransportSummary | null>(null);
   protected readonly logs = signal<TransportLog[]>([]);
   protected readonly vehicles = signal<Asset[]>([]);
@@ -138,6 +150,7 @@ export class TransportComponent {
   submit() {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
+    this.saving.set(true);
     this.life
       .createTransport({
         date: v.date,
@@ -151,16 +164,24 @@ export class TransportComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.form.reset({ date: localDay(), category: 'fare', vehicleType: 'car', distanceKm: 0, cost: 0, recordExpense: true });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save transport log.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save transport log.'));
+        },
       });
   }
 
   remove(id: string) {
     if (!confirm('Delete this transport log?')) return;
-    this.life.removeTransport(id).subscribe({ next: () => this.load() });
+    this.busyId.set(id);
+    this.life.removeTransport(id).subscribe({
+      next: () => { this.busyId.set(null); this.load(); },
+      error: () => this.busyId.set(null),
+    });
   }
 }

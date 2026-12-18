@@ -22,7 +22,7 @@ import { errorText, localDay, money } from '../../core/util/format';
         <div class="flex gap-2">
           <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('contacts')">Contacts ({{ contacts().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
@@ -63,7 +63,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="sc-fin" class="text-sm">Sync amount to Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -82,7 +87,12 @@ import { errorText, localDay, money } from '../../core/util/format';
             </div>
             <div><label class="label">Phone</label><input class="input" type="text" formControlName="phone" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save contact</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save contact' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -142,6 +152,7 @@ export class SocialComponent {
   protected readonly money = money;
   protected readonly tab = signal<'activities' | 'contacts'>('activities');
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
   protected readonly summary = signal<SocialSummary | null>(null);
   protected readonly activities = signal<SocialActivity[]>([]);
   protected readonly contacts = signal<SocialContact[]>([]);
@@ -175,6 +186,7 @@ export class SocialComponent {
   submitActivity() {
     if (this.actForm.invalid) return;
     const v = this.actForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createSocialActivity({
         date: v.date,
@@ -186,23 +198,30 @@ export class SocialComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.actForm.reset({ date: localDay(), category: 'family_visit', amount: 0, recordFinance: true });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save activity.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save activity.'));
+        },
       });
   }
 
   submitContact() {
     if (this.contactForm.invalid) return;
     const v = this.contactForm.getRawValue();
+    this.saving.set(true);
     this.life.createContact({ name: v.name, relationshipType: v.relationshipType, phone: v.phone || null }).subscribe({
       next: () => {
+        this.saving.set(false);
         this.showForm.set(false);
         this.contactForm.reset({ relationshipType: 'friend' });
         this.load();
       },
+      error: () => this.saving.set(false),
     });
   }
 

@@ -6,7 +6,7 @@
         <h1 class="section-title">Sessions</h1>
         <p class="caption-mono">Finished sessions update your bankroll balance automatically.</p>
       </div>
-      <button type="button" class="btn-primary" (click)="open()">New session</button>
+      <button type="button" class="btn-primary" (click)="open()">+ New session</button>
     </div>
   </header>
 
@@ -39,7 +39,10 @@
           <p class="mt-3 text-sm text-primary-deep">Date, stakes and a buy-in of 0 or more are required.</p>
         }
         <div class="mt-4 flex gap-2">
-          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save session' }}</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> }
+            {{ saving() ? 'Saving…' : 'Save session' }}
+          </button>
           <button type="button" class="btn-sm-secondary" (click)="editing.set(null)">Cancel</button>
         </div>
       </form>

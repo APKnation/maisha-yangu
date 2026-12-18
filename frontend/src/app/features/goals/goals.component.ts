@@ -21,7 +21,7 @@ import { errorText, localDay } from '../../core/util/format';
         <div class="flex gap-2">
           <button type="button" class="btn-sm-secondary" (click)="tab.set('goals')">Goals ({{ goals().length }})</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('reflections')">Reflections ({{ reflections().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
@@ -58,7 +58,12 @@ import { errorText, localDay } from '../../core/util/format';
             <div><label class="label">Unit</label><input class="input" type="text" formControlName="unit" placeholder="TSh, kg, books" /></div>
             <div><label class="label">Target Date</label><input class="input" type="date" formControlName="targetDate" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save goal</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save goal' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -85,7 +90,12 @@ import { errorText, localDay } from '../../core/util/format';
             </div>
             <div class="sm:col-span-2"><label class="label">Description</label><input class="input" type="text" formControlName="description" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -150,6 +160,7 @@ export class GoalsComponent {
 
   protected readonly tab = signal<'goals' | 'reflections'>('goals');
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
   protected readonly summary = signal<GoalsSummary | null>(null);
   protected readonly goals = signal<Goal[]>([]);
   protected readonly reflections = signal<DevelopmentReflection[]>([]);
@@ -185,6 +196,7 @@ export class GoalsComponent {
   submitGoal() {
     if (this.goalForm.invalid) return;
     const v = this.goalForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createGoal({
         title: v.title,
@@ -196,17 +208,22 @@ export class GoalsComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.goalForm.reset({ timeframe: 'monthly', domain: 'financial' });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save goal.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save goal.'));
+        },
       });
   }
 
   submitReflection() {
     if (this.reflForm.invalid) return;
     const v = this.reflForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createReflection({
         date: v.date,
@@ -217,10 +234,12 @@ export class GoalsComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.reflForm.reset({ date: localDay(), type: 'achievement' });
           this.load();
         },
+        error: () => this.saving.set(false),
       });
   }
 

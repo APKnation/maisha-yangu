@@ -24,7 +24,7 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
           <button type="button" class="btn-sm-secondary" (click)="tab.set('activities')">Activities</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('projects')">Projects ({{ projects().length }})</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('clients')">Clients ({{ clients().length }})</button>
-          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : 'Add new' }}</button>
+          <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">{{ showForm() ? 'Cancel' : '+ Add new' }}</button>
         </div>
       </div>
 
@@ -63,7 +63,12 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             <div class="flex items-center gap-2"><input id="bz-fin" type="checkbox" formControlName="recordFinance" /><label for="bz-fin" class="text-sm">Sync to Finance</label></div>
             <div class="flex items-center gap-2"><input id="bz-time" type="checkbox" formControlName="recordTime" /><label for="bz-time" class="text-sm">Sync to Time</label></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -81,7 +86,12 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             </div>
             <div><label class="label">Budget (TSh)</label><input class="input" type="number" formControlName="budget" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save project</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save project' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -93,7 +103,12 @@ import { errorText, localDay, money, tone } from '../../core/util/format';
             <div><label class="label">Phone</label><input class="input" type="text" formControlName="phone" /></div>
             <div><label class="label">Company</label><input class="input" type="text" formControlName="company" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save client</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save client' }}
+            </button>
+          </div>
         </form>
       }
 
@@ -184,6 +199,7 @@ export class BusinessComponent {
   protected readonly tone = tone;
   protected readonly tab = signal<'activities' | 'projects' | 'clients'>('activities');
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
   protected readonly pl = signal<ProfitLossSummary | null>(null);
   protected readonly activities = signal<BusinessActivity[]>([]);
   protected readonly projects = signal<BusinessProject[]>([]);
@@ -227,6 +243,7 @@ export class BusinessComponent {
   submitActivity() {
     if (this.actForm.invalid) return;
     const v = this.actForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createBusinessActivity({
         date: v.date,
@@ -240,35 +257,45 @@ export class BusinessComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.actForm.reset({ date: localDay(), type: 'task', amount: 0, durationMinutes: 0, recordFinance: true, recordTime: true });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save activity.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save activity.'));
+        },
       });
   }
 
   submitProject() {
     if (this.projForm.invalid) return;
     const v = this.projForm.getRawValue();
+    this.saving.set(true);
     this.life.createProject({ title: v.title, clientId: v.clientId || null, budget: Number(v.budget ?? 0) }).subscribe({
       next: () => {
+        this.saving.set(false);
         this.showForm.set(false);
         this.projForm.reset({ budget: 0 });
         this.load();
       },
+      error: () => this.saving.set(false),
     });
   }
 
   submitClient() {
     if (this.clientForm.invalid) return;
     const v = this.clientForm.getRawValue();
+    this.saving.set(true);
     this.life.createClient({ name: v.name, phone: v.phone || null, company: v.company || null }).subscribe({
       next: () => {
+        this.saving.set(false);
         this.showForm.set(false);
         this.clientForm.reset();
         this.load();
       },
+      error: () => this.saving.set(false),
     });
   }
 

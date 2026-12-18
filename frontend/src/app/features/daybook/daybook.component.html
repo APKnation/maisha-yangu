@@ -7,7 +7,7 @@
         <p class="caption-mono">Log your mindset and compare it with your results.</p>
       </div>
       <button type="button" class="btn-primary" (click)="open(todayEntry())">
-        {{ todayEntry() ? 'Edit today' : 'Log today' }}
+        {{ todayEntry() ? 'Edit today' : '+ Log today' }}
       </button>
     </div>
   </header>
@@ -35,7 +35,10 @@
         </fieldset>
         <label class="block"><span class="label">Notes</span><textarea class="input" rows="3" formControlName="notes" placeholder="Focus, tilt, decisions worth remembering"></textarea></label>
         <div class="flex gap-2">
-          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save entry' }}</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> }
+            {{ saving() ? 'Saving…' : 'Save entry' }}
+          </button>
           <button type="button" class="btn-sm-secondary" (click)="showForm.set(false)">Cancel</button>
         </div>
       </form>

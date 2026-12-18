@@ -7,7 +7,7 @@
         <p class="caption-mono">Deposits and withdrawals, plus the results of finished sessions.</p>
       </div>
       <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-        {{ showForm() ? 'Close' : 'Add transaction' }}
+        {{ showForm() ? 'Close' : '+ Add transaction' }}
       </button>
     </div>
   </header>
@@ -51,7 +51,10 @@
           <p class="mt-3 text-sm text-primary-deep">Enter a date and an amount above 0.</p>
         }
         <div class="mt-4 flex gap-2">
-          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : kind() === 'deposit' ? 'Record deposit' : 'Record withdrawal' }}</button>
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> }
+            {{ saving() ? 'Saving…' : kind() === 'deposit' ? '+ Record deposit' : '+ Record withdrawal' }}
+          </button>
         </div>
       </form>
     </div>

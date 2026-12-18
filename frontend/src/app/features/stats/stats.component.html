@@ -14,7 +14,10 @@
       }
       <label><span class="label">From</span><input class="input" type="date" [value]="start()" (change)="start.set($any($event.target).value)" /></label>
       <label><span class="label">To</span><input class="input" type="date" [value]="end()" (change)="end.set($any($event.target).value)" /></label>
-      <button type="button" class="btn-primary" (click)="load()">Apply</button>
+      <button type="button" class="btn-primary" [disabled]="loading()" (click)="load()">
+        @if (loading()) { <span class="spinner"></span> }
+        {{ loading() ? 'Applying…' : 'Apply' }}
+      </button>
     </div>
   </div>
 

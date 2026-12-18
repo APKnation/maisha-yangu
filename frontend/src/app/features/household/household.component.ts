@@ -26,7 +26,7 @@ import { errorText, localDay, money } from '../../core/util/format';
           <button type="button" class="btn-sm-secondary" (click)="tab.set('logs')">Logs</button>
           <button type="button" class="btn-sm-secondary" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
           <button type="button" class="btn-primary" (click)="showForm.set(!showForm())">
-            {{ showForm() ? 'Cancel' : (tab() === 'items' ? 'Add item' : 'Add log') }}
+            {{ showForm() ? 'Cancel' : (tab() === 'items' ? '+ Add item' : '+ Add log') }}
           </button>
         </div>
       </header>
@@ -71,7 +71,12 @@ import { errorText, localDay, money } from '../../core/util/format';
               <label for="hh-fin" class="caption-mono">Also record in Finance</label>
             </div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save log</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save log' }}
+            </button>
+          </div>
         </form>
       </div>
       }
@@ -98,7 +103,12 @@ import { errorText, localDay, money } from '../../core/util/format';
             <div><label class="label">Quantity</label><input class="input" type="number" step="0.1" formControlName="quantity" /></div>
             <div><label class="label">Unit</label><input class="input" type="text" formControlName="unit" placeholder="kg, liters, pcs" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary">Save item</button></div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner"></span> }
+              {{ saving() ? 'Saving...' : '+ Save item' }}
+            </button>
+          </div>
         </form>
       </div>
       }
@@ -120,7 +130,12 @@ import { errorText, localDay, money } from '../../core/util/format';
                       <td>{{ l.title }}</td>
                       <td class="num">{{ l.quantity ?? '—' }} {{ l.unit ?? '' }}</td>
                       <td class="num">{{ money(l.cost) }}</td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeLog(l.id)">Delete</button></td>
+                      <td class="num">
+                        <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === l.id" (click)="removeLog(l.id)">
+                          @if (busyId() === l.id) { <span class="spinner"></span> }
+                          {{ busyId() === l.id ? 'Deleting...' : 'Delete' }}
+                        </button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -150,7 +165,12 @@ import { errorText, localDay, money } from '../../core/util/format';
                         </div>
                       </td>
                       <td><span class="badge" [class]="i.status !== 'in_stock' ? 'text-primary-deep' : 'text-primary'">{{ i.status.replace('_', ' ') }}</span></td>
-                      <td class="num"><button type="button" class="link-plain text-primary-deep" (click)="removeItem(i.id)">Delete</button></td>
+                      <td class="num">
+                        <button type="button" class="link-plain text-primary-deep inline-flex items-center gap-1" [disabled]="busyId() === i.id" (click)="removeItem(i.id)">
+                          @if (busyId() === i.id) { <span class="spinner"></span> }
+                          {{ busyId() === i.id ? 'Deleting...' : 'Delete' }}
+                        </button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -170,6 +190,8 @@ export class HouseholdComponent {
   protected readonly money = money;
   protected readonly tab = signal<'logs' | 'items'>('logs');
   protected readonly showForm = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly busyId = signal<string | null>(null);
   protected readonly summary = signal<HouseholdSummary | null>(null);
   protected readonly logs = signal<HouseholdLog[]>([]);
   protected readonly items = signal<HouseholdItem[]>([]);
@@ -205,6 +227,7 @@ export class HouseholdComponent {
   submitLog() {
     if (this.logForm.invalid) return;
     const v = this.logForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createHouseholdLog({
         date: v.date,
@@ -217,17 +240,22 @@ export class HouseholdComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.logForm.reset({ date: localDay(), category: 'food_purchase', cost: 0, itemId: '', recordExpense: true });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save household log.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save household log.'));
+        },
       });
   }
 
   submitItem() {
     if (this.itemForm.invalid) return;
     const v = this.itemForm.getRawValue();
+    this.saving.set(true);
     this.life
       .createHouseholdItem({
         name: v.name,
@@ -237,11 +265,15 @@ export class HouseholdComponent {
       })
       .subscribe({
         next: () => {
+          this.saving.set(false);
           this.showForm.set(false);
           this.itemForm.reset({ category: 'food', quantity: 1, unit: 'pieces' });
           this.load();
         },
-        error: (e) => this.error.set(errorText(e, 'Failed to save item.')),
+        error: (e) => {
+          this.saving.set(false);
+          this.error.set(errorText(e, 'Failed to save item.'));
+        },
       });
   }
 
@@ -252,11 +284,19 @@ export class HouseholdComponent {
 
   removeLog(id: string) {
     if (!confirm('Delete this log?')) return;
-    this.life.removeHouseholdLog(id).subscribe({ next: () => this.load() });
+    this.busyId.set(id);
+    this.life.removeHouseholdLog(id).subscribe({
+      next: () => { this.busyId.set(null); this.load(); },
+      error: () => this.busyId.set(null),
+    });
   }
 
   removeItem(id: string) {
     if (!confirm('Delete this item?')) return;
-    this.life.removeHouseholdItem(id).subscribe({ next: () => this.load() });
+    this.busyId.set(id);
+    this.life.removeHouseholdItem(id).subscribe({
+      next: () => { this.busyId.set(null); this.load(); },
+      error: () => this.busyId.set(null),
+    });
   }
 }
