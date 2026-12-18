@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { catchError, forkJoin, of } from 'rxjs';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
@@ -12,7 +13,7 @@ import type {
   LifeOverview,
   TransportLog,
 } from '../../core/models/life.model';
-import { errorText, localDay, money, tone } from '../../core/util/format';
+import { localDay, money, tone } from '../../core/util/format';
 
 @Component({
   selector: 'app-stats',
@@ -40,6 +41,52 @@ export class StatsComponent {
   protected readonly businessRows = signal<BusinessActivity[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+
+  /** Computed bankroll totals in the selected date range (falls back to raw rows if stats RPC is unavailable). */
+  protected readonly bankrollTotals = computed(() => {
+    const s = this.summary();
+    const start = this.start();
+    const end = this.end();
+    const inRange = this.bankrollRows().filter((b) => b.date >= start && b.date <= end);
+    const deposits = s?.deposits ?? inRange.filter((b) => b.type === 'deposit').reduce((sum, b) => sum + b.amount, 0);
+    const withdrawals = s?.withdrawals ?? inRange.filter((b) => b.type === 'withdrawal').reduce((sum, b) => sum + b.amount, 0);
+    return { deposits, withdrawals, net: deposits - withdrawals };
+  });
+
+  /** Computed finance totals in the selected date range. */
+  protected readonly financeTotals = computed(() => {
+    const f = this.overview()?.finance;
+    if (f) {
+      return {
+        income: f.income,
+        outflow: f.expenses + f.purchases + f.bills,
+        net: f.netCashFlow,
+      };
+    }
+    const rows = this.financeRows().filter((r) => r.status !== 'cancelled');
+    const income = rows.filter((r) => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+    const outflow = rows
+      .filter((r) => r.type === 'expense' || r.type === 'purchase' || r.type === 'bill')
+      .reduce((s, r) => s + r.amount, 0);
+    return { income, outflow, net: income - outflow };
+  });
+
+  /** Computed business totals in the selected date range. */
+  protected readonly businessTotals = computed(() => {
+    const b = this.overview()?.business;
+    if (b) return { sales: b.totalSales, purchases: b.businessPurchases, net: b.netProfit };
+    const rows = this.businessRows();
+    const sales = rows.filter((r) => r.type === 'sale').reduce((s, r) => s + r.amount, 0);
+    const purchases = rows.filter((r) => r.type === 'purchase').reduce((s, r) => s + r.amount, 0);
+    return { sales, purchases, net: sales - purchases };
+  });
+
+  /** Computed household & transport totals in the selected date range. */
+  protected readonly domainTotals = computed(() => {
+    const h = this.overview()?.household?.totalCost ?? this.householdRows().reduce((s, r) => s + r.cost, 0);
+    const t = this.overview()?.transport?.totalCost ?? this.transportRows().reduce((s, r) => s + r.cost, 0);
+    return { household: h, transport: t };
+  });
 
   /** Daily net cash flow & session result chart across the selected date range. */
   protected readonly dailyTimeline = computed(() => {
@@ -114,8 +161,10 @@ export class StatsComponent {
 
   /** Category breakdown chart across all financial & life domains in range. */
   protected readonly domainChartData = computed(() => {
-    const o = this.overview();
-    const s = this.summary();
+    const fin = this.financeTotals();
+    const bk = this.bankrollTotals();
+    const bz = this.businessTotals();
+    const dom = this.domainTotals();
     const labels = [
       'Finance Income',
       'Finance Expenses',
@@ -126,13 +175,13 @@ export class StatsComponent {
       'Transport',
     ];
     const values = [
-      o?.finance?.income ?? 0,
-      (o?.finance?.expenses ?? 0) + (o?.finance?.purchases ?? 0) + (o?.finance?.bills ?? 0),
-      s?.deposits ?? 0,
-      s?.withdrawals ?? 0,
-      o?.business?.totalSales ?? 0,
-      o?.household?.totalCost ?? 0,
-      o?.transport?.totalCost ?? 0,
+      fin.income,
+      fin.outflow,
+      bk.deposits,
+      bk.withdrawals,
+      bz.sales,
+      dom.household,
+      dom.transport,
     ];
     return {
       hasData: values.some((v) => v > 0),
@@ -216,24 +265,29 @@ export class StatsComponent {
     this.error.set(null);
     const params = { startDate: this.start(), endDate: this.end() };
 
-    this.api.range(this.start(), this.end()).subscribe({
-      next: (s) => {
-        this.summary.set(s);
+    forkJoin({
+      summary: this.api.range(this.start(), this.end()).pipe(catchError(() => of(null))),
+      overview: this.life.overview(this.start(), this.end()).pipe(catchError(() => of(null))),
+      finance: this.life.listFinance(params).pipe(catchError(() => of([] as FinanceRecord[]))),
+      bankroll: this.bankroll.list().pipe(catchError(() => of([] as BankrollTransaction[]))),
+      household: this.life.listHouseholdLogs(params).pipe(catchError(() => of([] as HouseholdLog[]))),
+      transport: this.life.listTransport(params).pipe(catchError(() => of([] as TransportLog[]))),
+      business: this.life.listBusinessActivities(params).pipe(catchError(() => of([] as BusinessActivity[]))),
+    }).subscribe({
+      next: (res) => {
+        this.summary.set(res.summary);
+        this.overview.set(res.overview);
+        this.financeRows.set(res.finance);
+        this.bankrollRows.set(res.bankroll);
+        this.householdRows.set(res.household);
+        this.transportRows.set(res.transport);
+        this.businessRows.set(res.business);
         this.loading.set(false);
       },
-      error: (e) => {
-        this.summary.set(null);
-        this.error.set(errorText(e, 'Failed to load stats.'));
+      error: () => {
+        this.error.set('Some statistics could not be loaded.');
         this.loading.set(false);
       },
     });
-    this.life.overview(this.start(), this.end()).subscribe({
-      next: (o) => this.overview.set(o),
-    });
-    this.life.listFinance(params).subscribe({ next: (r) => this.financeRows.set(r) });
-    this.bankroll.list().subscribe({ next: (r) => this.bankrollRows.set(r) });
-    this.life.listHouseholdLogs(params).subscribe({ next: (r) => this.householdRows.set(r) });
-    this.life.listTransport(params).subscribe({ next: (r) => this.transportRows.set(r) });
-    this.life.listBusinessActivities(params).subscribe({ next: (r) => this.businessRows.set(r) });
   }
 }

@@ -23,27 +23,27 @@
 
   @if (loading()) {
     <div class="card"><p class="empty">Loading statistics…</p></div>
-  } @else if (summary(); as s) {
+  } @else {
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="card">
         <p class="stat-label">Bankroll Net Flow</p>
-        <p class="stat-value" [class]="tone(s.netBankroll)">{{ money(s.netBankroll) }}</p>
-        <p class="subtitle text-xs">In: {{ money(s.deposits) }} · Out: {{ money(s.withdrawals) }}</p>
+        <p class="stat-value" [class]="tone(bankrollTotals().net)">{{ money(bankrollTotals().net) }}</p>
+        <p class="subtitle text-xs">In: {{ money(bankrollTotals().deposits) }} · Out: {{ money(bankrollTotals().withdrawals) }}</p>
       </div>
       <div class="card">
         <p class="stat-label">Finance Net Cash Flow</p>
-        <p class="stat-value" [class]="tone(overview()?.finance?.netCashFlow)">{{ money(overview()?.finance?.netCashFlow) }}</p>
-        <p class="subtitle text-xs">Income: {{ money(overview()?.finance?.income) }}</p>
+        <p class="stat-value" [class]="tone(financeTotals().net)">{{ money(financeTotals().net) }}</p>
+        <p class="subtitle text-xs">Income: {{ money(financeTotals().income) }}</p>
       </div>
       <div class="card">
         <p class="stat-label">Poker Result · ROI</p>
-        <p class="stat-value" [class]="tone(s.profit)">{{ money(s.profit) }}</p>
-        <p class="subtitle text-xs">{{ s.sessions }} sessions · ROI: {{ s.roi === null ? '—' : s.roi + '%' }}</p>
+        <p class="stat-value" [class]="tone(summary()?.profit)">{{ money(summary()?.profit ?? 0) }}</p>
+        <p class="subtitle text-xs">{{ summary()?.sessions ?? 0 }} sessions · ROI: {{ summary()?.roi === null || summary()?.roi === undefined ? '—' : summary()!.roi + '%' }}</p>
       </div>
       <div class="card">
         <p class="stat-label">Business Profit &amp; Loss</p>
-        <p class="stat-value" [class]="tone(overview()?.business?.netProfit)">{{ money(overview()?.business?.netProfit) }}</p>
-        <p class="subtitle text-xs">Sales: {{ money(overview()?.business?.totalSales) }}</p>
+        <p class="stat-value" [class]="tone(businessTotals().net)">{{ money(businessTotals().net) }}</p>
+        <p class="subtitle text-xs">Sales: {{ money(businessTotals().sales) }}</p>
       </div>
     </div>
 
@@ -78,14 +78,14 @@
     <div class="grid gap-4 lg:grid-cols-2">
       <div class="card">
         <h2 class="card-title">Mood &amp; Session Results</h2>
-        @if (s.moodPerformance.length === 0) {
+        @if ((summary()?.moodPerformance ?? []).length === 0) {
           <p class="empty">Log a mood on days you play to compare them.</p>
         } @else {
           <div class="table-wrap">
             <table class="table">
               <thead><tr><th>Mood</th><th class="num">Days</th><th class="num">Sessions</th><th class="num">Result</th></tr></thead>
               <tbody>
-                @for (m of s.moodPerformance; track m.mood) {
+                @for (m of summary()!.moodPerformance; track m.mood) {
                   <tr><td>{{ m.label }}</td><td class="num">{{ m.days }}</td><td class="num">{{ m.sessions }}</td><td class="num font-bold" [class]="tone(m.profit)">{{ money(m.profit) }}</td></tr>
                 }
               </tbody>
@@ -99,10 +99,10 @@
         <div class="table-wrap">
           <table class="table">
             <tbody>
-              <tr><td>Bankroll Deposits</td><td class="num font-bold text-gain">{{ money(s.deposits) }}</td></tr>
-              <tr><td>Bankroll Withdrawals</td><td class="num font-bold text-loss">{{ money(s.withdrawals) }}</td></tr>
-              <tr><td>Household Costs</td><td class="num">{{ money(overview()?.household?.totalCost) }}</td></tr>
-              <tr><td>Transport Costs</td><td class="num">{{ money(overview()?.transport?.totalCost) }}</td></tr>
+              <tr><td>Bankroll Deposits</td><td class="num font-bold text-gain">{{ money(bankrollTotals().deposits) }}</td></tr>
+              <tr><td>Bankroll Withdrawals</td><td class="num font-bold text-loss">{{ money(bankrollTotals().withdrawals) }}</td></tr>
+              <tr><td>Household Costs</td><td class="num">{{ money(domainTotals().household) }}</td></tr>
+              <tr><td>Transport Costs</td><td class="num">{{ money(domainTotals().transport) }}</td></tr>
               <tr><td>Health &amp; Study</td><td class="num">{{ overview()?.health?.workoutsCount ?? 0 }} workouts · {{ overview()?.learning?.totalStudyMinutes ?? 0 }} min</td></tr>
             </tbody>
           </table>
