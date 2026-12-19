@@ -35,8 +35,8 @@ export class TargetChartComponent {
       datasets: [
         {
           data: [p, Math.max(0, 100 - p)],
-          backgroundColor: dark ? ['#60A5FA', '#26364E'] : ['#2563EB', '#E2E8F0'],
-          borderColor: dark ? '#111B2E' : '#FFFFFF',
+          backgroundColor: dark ? ['#78B88D', '#303B2E'] : ['#2F6F4E', '#E1E5DA'],
+          borderColor: dark ? '#191F18' : '#FFFFFF',
           borderWidth: 3,
           hoverOffset: 10,
         },

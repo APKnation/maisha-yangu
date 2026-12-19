@@ -40,6 +40,13 @@
   line-height: 1.2;
 }
 
+.pulse-income-bg { background: #2f6f4e; }
+.pulse-income { color: #2f6f4e; }
+.pulse-savings { color: #7952b3; }
+:host-context(.dark) .pulse-income-bg { background: #78b88d; }
+:host-context(.dark) .pulse-income { color: #78b88d; }
+:host-context(.dark) .pulse-savings { color: #b69cff; }
+
 .pulse-chart-scroll {
   width: 100%;
   overflow-x: auto;

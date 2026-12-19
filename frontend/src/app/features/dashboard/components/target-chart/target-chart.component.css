@@ -8,3 +8,25 @@
   box-shadow: var(--shadow-card);
   height: 100%;
 }
+
+.target-progress-pill {
+  background: #e7f1e9;
+  border-color: #2f6f4e;
+  color: #24583d;
+}
+.target-progress-pill-complete {
+  background: #2f6f4e;
+  color: #ffffff;
+}
+
+.target-progress-fill { background: #2f6f4e; }
+:host-context(.dark) .target-progress-pill {
+  background: #1f3426;
+  border-color: #78b88d;
+  color: #8dcc9f;
+}
+:host-context(.dark) .target-progress-pill-complete {
+  background: #78b88d;
+  color: #111610;
+}
+:host-context(.dark) .target-progress-fill { background: #78b88d; }

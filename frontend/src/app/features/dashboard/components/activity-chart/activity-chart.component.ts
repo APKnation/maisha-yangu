@@ -27,7 +27,7 @@ export class ActivityChartComponent {
     if (total <= 0) {
       return {
         labels: ['No data'],
-        datasets: [{ data: [1], backgroundColor: [dark ? '#334155' : '#CBD5E1'] }],
+        datasets: [{ data: [1], backgroundColor: [dark ? '#42513E' : '#CBD3C2'] }],
       };
     }
     return {
@@ -36,9 +36,9 @@ export class ActivityChartComponent {
         {
           data: [this.income(), this.expenses(), this.savings()],
           backgroundColor: dark
-            ? ['#60A5FA', '#FB7185', '#34D399']
-            : ['#2563EB', '#E11D48', '#059669'],
-          borderColor: dark ? '#111B2E' : '#FFFFFF',
+            ? ['#78B88D', '#F28B74', '#B69CFF']
+            : ['#2F6F4E', '#D9485F', '#7952B3'],
+          borderColor: dark ? '#191F18' : '#FFFFFF',
           borderWidth: 3,
           hoverOffset: 10,
         },
@@ -47,7 +47,7 @@ export class ActivityChartComponent {
   });
 
   protected readonly pieOptions = computed(() => ({
-    color: this.theme.dark() ? '#CBD5E1' : '#475569',
+    color: this.theme.dark() ? '#CBD5C4' : '#4A5146',
     maintainAspectRatio: false,
     cutout: '70%',
     plugins: {
@@ -55,7 +55,7 @@ export class ActivityChartComponent {
         display: true,
         position: 'bottom',
         labels: {
-          color: this.theme.dark() ? '#94A3B8' : '#64748B',
+          color: this.theme.dark() ? '#9BA995' : '#737C70',
           font: { size: 12, family: 'var(--font-sans)' },
           padding: 20,
           usePointStyle: true,
@@ -63,7 +63,7 @@ export class ActivityChartComponent {
         },
       },
       tooltip: {
-        backgroundColor: this.theme.dark() ? '#0B1220' : '#0F172A',
+        backgroundColor: this.theme.dark() ? '#111610' : '#30382F',
         padding: 10,
         cornerRadius: 8,
         callbacks: {

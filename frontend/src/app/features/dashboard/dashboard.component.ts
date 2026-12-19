@@ -198,10 +198,10 @@ export class DashboardComponent {
       return `TSh ${base}`;
     };
     const isDark = this.theme.dark();
-    const textColor = isDark ? '#94A3B8' : '#6B7280';
-    const gridColor = isDark ? '#1E2640' : '#F3F4F6';
-    const primaryColor = isDark ? '#9CB9FF' : '#465FFF';
-    const secondaryColor = isDark ? '#BDB4FE' : '#7592FF';
+    const textColor = isDark ? '#9BA995' : '#737C70';
+    const gridColor = isDark ? '#303B2E' : '#E1E5DA';
+    const primaryColor = isDark ? '#78B88D' : '#2F6F4E';
+    const secondaryColor = isDark ? '#F3A27B' : '#D46A3B';
 
     return {
       hasData: income.some((value, index) => value !== 0 || expenses[index] !== 0 || savings[index] !== 0),
@@ -216,7 +216,7 @@ export class DashboardComponent {
             data: income.map(capAtChartMax),
             actualValues: income,
             borderColor: primaryColor,
-            backgroundColor: `rgba(${isDark ? '156, 185, 255' : '70, 95, 255'}, 0.55)`,
+            backgroundColor: isDark ? 'rgba(120, 184, 141, 0.28)' : 'rgba(47, 111, 78, 0.20)',
             borderWidth: 2,
             pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
@@ -233,7 +233,7 @@ export class DashboardComponent {
             data: expenses.map(capAtChartMax),
             actualValues: expenses,
             borderColor: secondaryColor,
-            backgroundColor: `rgba(${isDark ? '189, 180, 254' : '117, 146, 255'}, 0.55)`,
+            backgroundColor: isDark ? 'rgba(243, 162, 123, 0.24)' : 'rgba(212, 106, 59, 0.18)',
             borderWidth: 2,
             pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
@@ -249,13 +249,13 @@ export class DashboardComponent {
             label: locale === 'sw-KE' ? 'Akiba' : 'Savings',
             data: savings.map(capAtChartMax),
             actualValues: savings,
-            borderColor: isDark ? '#34d399' : '#12b76a',
-            backgroundColor: `rgba(${isDark ? '52, 211, 153' : '18, 183, 106'}, 0.55)`,
+            borderColor: isDark ? '#B69CFF' : '#7952B3',
+            backgroundColor: isDark ? 'rgba(182, 156, 255, 0.24)' : 'rgba(121, 82, 179, 0.18)',
             borderWidth: 2,
             pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
             pointHoverBackgroundColor: '#fff',
-            pointHoverBorderColor: isDark ? '#34d399' : '#12b76a',
+            pointHoverBorderColor: isDark ? '#B69CFF' : '#7952B3',
             pointHoverBorderWidth: 2,
             tension: 0,
             fill: true,
@@ -282,9 +282,9 @@ export class DashboardComponent {
           },
           tooltip: {
             enabled: true,
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
-            titleColor: isDark ? '#f1f5f9' : '#0f172a',
-            bodyColor: isDark ? '#cbd5e1' : '#1e293b',
+            backgroundColor: isDark ? '#171D16' : '#FFFFFF',
+            titleColor: isDark ? '#EEF2EA' : '#171C17',
+            bodyColor: isDark ? '#CBD5C4' : '#30382F',
             borderColor: gridColor,
             borderWidth: 1,
             padding: 10,

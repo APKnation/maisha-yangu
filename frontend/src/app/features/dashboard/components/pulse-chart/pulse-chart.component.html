@@ -1,6 +1,6 @@
 <div class="elevated-card flex flex-col h-full">
   <div class="mb-4 flex items-center gap-2 border-b border-hairline pb-2">
-    <span class="h-4 w-1 rounded-full bg-primary"></span>
+    <span class="h-4 w-1 rounded-full pulse-income-bg"></span>
     <h2 class="text-sm font-semibold text-ink">Mwenendo wa Fedha na Shughuli</h2>
   </div>
 
@@ -12,14 +12,14 @@
     </div>
   } @else {
     <div class="pulse-totals">
-      <div><span class="pulse-total-label">Mapato · siku 30</span><strong class="text-primary">{{ money(totals()?.income) }}</strong></div>
+      <div><span class="pulse-total-label">Mapato · siku 30</span><strong class="pulse-income">{{ money(totals()?.income) }}</strong></div>
       <div><span class="pulse-total-label">Matumizi · siku 30</span><strong class="text-loss">{{ money(totals()?.expenses) }}</strong></div>
-      <div><span class="pulse-total-label">Akiba · siku 30</span><strong class="text-sky-600">{{ money(totals()?.savings) }}</strong></div>
+      <div><span class="pulse-total-label">Akiba · siku 30</span><strong class="pulse-savings">{{ money(totals()?.savings) }}</strong></div>
       <div>
         <span class="pulse-total-label">Mtiririko halisi wa fedha</span>
         <strong
           [class.text-loss]="totals()?.net < 0"
-          [class.text-gain]="totals()?.net >= 0"
+          [class.pulse-income]="totals()?.net >= 0"
         >{{ money(totals()?.net) }}</strong>
       </div>
     </div>

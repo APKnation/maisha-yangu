@@ -143,7 +143,7 @@ export class StatsComponent {
           {
             label: 'Inflow / Gains',
             data: sorted.map(([, v]) => v.inflow),
-            backgroundColor: '#285882',
+            backgroundColor: '#2F6F4E',
             borderRadius: 4,
             maxBarThickness: 18,
           },
@@ -192,12 +192,12 @@ export class StatsComponent {
             label: 'Amount (TSh)',
             data: values,
             backgroundColor: [
-              '#285882',
+              '#2F6F4E',
               '#e11d48',
-              '#0ea5e9',
+              '#F97316',
               '#f59e0b',
-              '#6366f1',
-              '#64748b',
+              '#8B5CF6',
+              '#737C70',
               '#fb7185',
             ],
             borderRadius: 6,
@@ -216,7 +216,7 @@ export class StatsComponent {
       legend: {
         display: true,
         position: 'top' as const,
-        labels: { boxWidth: 10, font: { size: 11 }, color: '#475569' },
+        labels: { boxWidth: 10, font: { size: 11 }, color: '#4A5146' },
       },
       tooltip: {
         backgroundColor: 'rgba(15, 23, 42, 0.92)',
@@ -230,12 +230,12 @@ export class StatsComponent {
       },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#737C70' } },
       y: {
-        grid: { color: '#eef2f6' },
+        grid: { color: '#E1E5DA' },
         ticks: {
           font: { size: 11 },
-          color: '#64748b',
+          color: '#737C70',
           callback: (v: number | string) => `TSh ${Number(v).toLocaleString()}`,
         },
       },

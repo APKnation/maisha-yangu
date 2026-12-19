@@ -4,24 +4,24 @@
    LifeLedger — Raleway & Clean Card Design Tokens
    ============================================================================ */
 @theme {
-  --color-primary: #2f6f4e;
+  --color-primary: #285882;
   --color-on-primary: #ffffff;
-  --color-primary-deep: #24583d;
-  --color-primary-wash: #e7f1e9;
-  --color-link: #2f6f4e;
-  --color-canvas: #f6f7f2;
+  --color-primary-deep: #1f4668;
+  --color-primary-wash: #eaf1f7;
+  --color-link: #285882;
+  --color-canvas: #f4f7fb;
   --color-surface: #ffffff;
-  --color-surface-soft: #fafbf7;
-  --color-surface-pill: #f1f3ed;
-  --color-control-fill: #f1f3ed;
-  --color-control-fill-soft: #e6e9df;
-  --color-hairline: #e1e5da;
-  --color-hairline-soft: #e1e5da;
-  --color-hairline-strong: #cbd3c2;
-  --color-ink: #171c17;
-  --color-ink-body: #30382f;
-  --color-ink-muted: #737c70;
-  --color-gain: #2f6f4e;
+  --color-surface-soft: #f8fafc;
+  --color-surface-pill: #f1f5f9;
+  --color-control-fill: #f1f5f9;
+  --color-control-fill-soft: #e2e8f0;
+  --color-hairline: #d6e2ef;
+  --color-hairline-soft: #d6e2ef;
+  --color-hairline-strong: #bfd1e5;
+  --color-ink: #0f172a;
+  --color-ink-body: #1e293b;
+  --color-ink-muted: #64748b;
+  --color-gain: #285882;
   --color-loss: #e11d48;
 
   /* Typography — Raleway */
@@ -49,44 +49,44 @@
 }
 
 :root {
-  --color-canvas: #f6f7f2;
+  --color-canvas: #f4f7fb;
   --color-surface: #ffffff;
-  --color-surface-soft: #fafbf7;
-  --color-surface-pill: #f1f3ed;
-  --color-control-fill: #f1f3ed;
-  --color-control-fill-soft: #e6e9df;
-  --color-hairline: #e1e5da;
-  --color-hairline-soft: #e1e5da;
-  --color-hairline-strong: #cbd3c2;
-  --color-ink: #171c17;
-  --color-ink-body: #30382f;
-  --color-ink-muted: #737c70;
-  --color-primary: #2f6f4e;
-  --color-primary-deep: #24583d;
-  --color-primary-wash: #e7f1e9;
-  --color-link: #2f6f4e;
-  --color-gain: #2f6f4e;
+  --color-surface-soft: #f8fafc;
+  --color-surface-pill: #f1f5f9;
+  --color-control-fill: #f1f5f9;
+  --color-control-fill-soft: #e2e8f0;
+  --color-hairline: #d6e2ef;
+  --color-hairline-soft: #d6e2ef;
+  --color-hairline-strong: #bfd1e5;
+  --color-ink: #0f172a;
+  --color-ink-body: #1e293b;
+  --color-ink-muted: #64748b;
+  --color-primary: #285882;
+  --color-primary-deep: #1f4668;
+  --color-primary-wash: #eaf1f7;
+  --color-link: #285882;
+  --color-gain: #285882;
   --shadow-card: rgba(0, 222, 255, 0.008) 0px 0px 0.631972px -0.105329px, 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 :root.dark {
-  --color-canvas: #111610;
-  --color-surface: #191f18;
-  --color-surface-soft: #20281f;
-  --color-surface-pill: #293127;
-  --color-control-fill: #20281f;
-  --color-control-fill-soft: #293127;
-  --color-hairline: #303b2e;
-  --color-hairline-soft: #303b2e;
-  --color-hairline-strong: #42513e;
-  --color-ink: #eef2ea;
-  --color-ink-body: #cbd5c4;
-  --color-ink-muted: #9ba995;
-  --color-primary: #78b88d;
-  --color-primary-deep: #4b8b62;
-  --color-primary-wash: #1f3426;
-  --color-link: #8dcc9f;
-  --color-gain: #8dcc9f;
+  --color-canvas: #0b1220;
+  --color-surface: #111b2e;
+  --color-surface-soft: #17233a;
+  --color-surface-pill: #1e2c46;
+  --color-control-fill: #17233a;
+  --color-control-fill-soft: #1e2c46;
+  --color-hairline: #243552;
+  --color-hairline-soft: #243552;
+  --color-hairline-strong: #32496e;
+  --color-ink: #f1f5f9;
+  --color-ink-body: #cbd5e1;
+  --color-ink-muted: #94a3b8;
+  --color-primary: #3b76ab;
+  --color-primary-deep: #285882;
+  --color-primary-wash: #1b2f4b;
+  --color-link: #7cb3e4;
+  --color-gain: #7cb3e4;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 

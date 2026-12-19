@@ -7,7 +7,7 @@
     <div class="flex items-center gap-2">
       <span
         class="rounded-full border px-2.5 py-0.5 text-xs font-bold"
-        [class]="percent() >= 100 ? 'bg-gain/10 border-gain text-gain' : 'bg-primary-wash border-primary text-primary-deep'"
+        [class]="percent() >= 100 ? 'target-progress-pill target-progress-pill-complete' : 'target-progress-pill'"
       >
         {{ percent() }}%
       </span>
@@ -35,7 +35,7 @@
     </div>
     <div class="h-1.5 w-full rounded-full bg-surface-soft overflow-hidden">
       <div
-        class="h-full bg-primary transition-all duration-700 ease-out"
+        class="h-full target-progress-fill transition-all duration-700 ease-out"
         [style.width.%]="percent()"
       ></div>
     </div>
