@@ -1,6 +1,7 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, inject } from '@angular/core';
 import { ChartComponent } from '../../../../shared/chart/chart.component';
 import { money } from '../../../../core/util/format';
+import { ThemeService } from '../../../../core/services/theme.service';
 
 /**
  * Activity breakdown — pie/doughnut chart.
@@ -15,29 +16,38 @@ import { money } from '../../../../core/util/format';
 })
 export class ActivityChartComponent {
   protected readonly money = money;
+  private readonly theme = inject(ThemeService);
   readonly income = input<number>(0);
   readonly expenses = input<number>(0);
   readonly savings = input<number>(0);
 
   protected readonly pieData = computed(() => {
+    const dark = this.theme.dark();
     const total = this.income() + this.expenses() + this.savings();
     if (total <= 0) {
-      return { labels: ['No data'], datasets: [{ data: [1], backgroundColor: ['var(--color-hairline)'] }] };
+      return {
+        labels: ['No data'],
+        datasets: [{ data: [1], backgroundColor: [dark ? '#334155' : '#CBD5E1'] }],
+      };
     }
     return {
       labels: ['Income', 'Expenses', 'Savings'],
       datasets: [
         {
           data: [this.income(), this.expenses(), this.savings()],
-          backgroundColor: ['var(--color-primary)', 'var(--color-loss)', 'var(--color-gain)'],
-          borderWidth: 0,
-          hoverOffset: 16,
+          backgroundColor: dark
+            ? ['#60A5FA', '#FB7185', '#34D399']
+            : ['#2563EB', '#E11D48', '#059669'],
+          borderColor: dark ? '#111B2E' : '#FFFFFF',
+          borderWidth: 3,
+          hoverOffset: 10,
         },
       ],
     };
   });
 
   protected readonly pieOptions = computed(() => ({
+    color: this.theme.dark() ? '#CBD5E1' : '#475569',
     maintainAspectRatio: false,
     cutout: '70%',
     plugins: {
@@ -45,7 +55,7 @@ export class ActivityChartComponent {
         display: true,
         position: 'bottom',
         labels: {
-          color: 'var(--color-ink-muted)',
+          color: this.theme.dark() ? '#94A3B8' : '#64748B',
           font: { size: 12, family: 'var(--font-sans)' },
           padding: 20,
           usePointStyle: true,
@@ -53,7 +63,7 @@ export class ActivityChartComponent {
         },
       },
       tooltip: {
-        backgroundColor: '#0f172a',
+        backgroundColor: this.theme.dark() ? '#0B1220' : '#0F172A',
         padding: 10,
         cornerRadius: 8,
         callbacks: {

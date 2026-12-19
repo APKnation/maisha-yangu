@@ -13,8 +13,9 @@ import {
   SubscribeMessage,
 } from '@nestjs/websockets';
 import { Logger } from '@nestjs/common';
-import { Server, WebSocket } from 'ws';
-import { verify } from 'jsonwebtoken';
+import { WebSocket } from 'ws';
+import type { Server } from 'ws';
+import jsonwebtoken from 'jsonwebtoken';
 import { jwtSecret } from '../common/config.js';
 import {
   WS_EVENTS,
@@ -41,7 +42,7 @@ export class WsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     let userId: string;
     try {
-      const payload = verify(token, jwtSecret()) as { sub: string };
+      const payload = jsonwebtoken.verify(token, jwtSecret()) as { sub: string };
       userId = payload.sub;
     } catch {
       this.logger.warn('WebSocket connection rejected: invalid token');
