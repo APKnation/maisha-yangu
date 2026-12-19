@@ -33,6 +33,7 @@ export interface FinanceRecord {
   counterparty: string | null;
   dueDate: string | null;
   linkedModule: string | null;
+  linkedEntityId?: string | null;
   notes: string | null;
 }
 
@@ -194,6 +195,7 @@ export interface TransportLog {
   fuelLiters: number | null;
   cost: number;
   assetId: string | null;
+  financeTransactionId?: string | null;
   notes: string | null;
 }
 
@@ -245,6 +247,7 @@ export interface BusinessActivity {
   durationMinutes: number;
   projectId: string | null;
   clientId: string | null;
+  financeTransactionId?: string | null;
   notes: string | null;
 }
 

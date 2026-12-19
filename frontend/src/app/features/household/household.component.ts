@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LifeService } from '../../core/services/life.service';
+import { LanguageService } from '../../core/services/language.service';
 import {
   HOUSEHOLD_LOG_CATEGORIES,
   type HouseholdItem,
@@ -22,10 +23,10 @@ import { errorText, localDay, money } from '../../core/util/format';
           <p class="subtitle">Groceries, meals, cooking costs, water, electricity, cooking gas &amp; low-stock alerts</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'logs'" (click)="tab.set('logs')">Logs</button>
-          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'items'" (click)="tab.set('items')">Inventory ({{ items().length }})</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'logs'" (click)="tab.set('logs')">{{ language.language() === 'sw' ? 'Rekodi' : 'Logs' }}</button>
+          <button type="button" class="btn-sm" [class.btn-primary]="tab() === 'items'" (click)="tab.set('items')">{{ language.language() === 'sw' ? 'Bidhaa (' + items().length + ')' : 'Inventory (' + items().length + ')' }}</button>
           <button type="button" class="btn-primary" (click)="showForm() ? cancelEdit() : showForm.set(true)">
-            {{ showForm() ? 'Cancel' : (tab() === 'items' ? '+ Add item' : '+ Add log') }}
+            {{ showForm() ? (language.language() === 'sw' ? 'Ghairi' : 'Cancel') : language.language() === 'sw' ? (tab() === 'items' ? '+ Ongeza bidhaa' : '+ Ongeza rekodi') : (tab() === 'items' ? '+ Add item' : '+ Add log') }}
           </button>
         </div>
       </div>
@@ -180,6 +181,7 @@ import { errorText, localDay, money } from '../../core/util/format';
   `,
 })
 export class HouseholdComponent {
+  protected readonly language = inject(LanguageService);
   private readonly life = inject(LifeService);
   private readonly fb = inject(FormBuilder);
 

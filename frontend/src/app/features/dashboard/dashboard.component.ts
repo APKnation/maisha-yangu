@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ChartComponent } from '../../shared/chart/chart.component';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
+import { LanguageService } from '../../core/services/language.service';
 import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
 import type { BalanceResponse, BankrollTransaction } from '../../core/models/bankroll.model';
 import type {
@@ -18,7 +20,7 @@ import { MOODS, errorText, localDay, money, tone } from '../../core/util/format'
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, ChartComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -26,6 +28,7 @@ export class DashboardComponent {
   private sessions = inject(SessionService);
   private bankroll = inject(BankrollService);
   private life = inject(LifeService);
+  private language = inject(LanguageService);
 
   protected readonly money = money;
   protected readonly tone = tone;
@@ -99,80 +102,103 @@ export class DashboardComponent {
     };
   });
 
-  /** Dynamic SVG wave chart combining Finance, Bankroll, Business, Household, and Transport by date. */
-  protected readonly waveChart = computed(() => {
-    const map = new Map<string, { inc: number; exp: number; sav: number }>();
-    const touch = (date: string) => {
-      if (!map.has(date)) map.set(date, { inc: 0, exp: 0, sav: 0 });
-      return map.get(date)!;
+  /** Daily finance totals for the last 30 days, with linked module records counted once. */
+  protected readonly pulseChart = computed(() => {
+    type DailyTotals = { income: number; expenses: number; savings: number };
+    const byDate = new Map<string, DailyTotals>();
+    const touch = (rawDate: string) => {
+      const date = rawDate.slice(0, 10);
+      if (!byDate.has(date)) byDate.set(date, { income: 0, expenses: 0, savings: 0 });
+      return byDate.get(date)!;
     };
 
-    for (const r of this.recentFinance()) {
-      const row = touch(r.date);
-      if (r.type === 'income') row.inc += r.amount;
-      else if (r.type === 'savings') row.sav += r.amount;
-      else row.exp += r.amount;
+    for (const row of this.recentFinance()) {
+      if (row.status === 'cancelled') continue;
+      const day = touch(row.date);
+      const amount = Number(row.amount) || 0;
+      if (row.type === 'income') day.income += amount;
+      else if (row.type === 'savings') day.savings += amount;
+      else if (row.type === 'expense' || row.type === 'purchase' || row.type === 'bill') day.expenses += amount;
     }
-    for (const t of this.bankrollTxs()) {
-      const row = touch(t.date);
-      if (t.type === 'deposit') row.inc += t.amount;
-      else row.exp += t.amount;
+    const linked = (module: string, entityId: string, transactionId?: string | null) =>
+      this.recentFinance().some((row) => row.linkedModule === module &&
+        (row.linkedEntityId === entityId || (!!transactionId && row.id === transactionId)));
+
+    for (const activity of this.businessActs()) {
+      if (linked('business', activity.id, activity.financeTransactionId)) continue;
+      const day = touch(activity.date);
+      if (activity.type === 'sale' || activity.type === 'payment_received') day.income += activity.amount;
+      else if (activity.type === 'purchase') day.expenses += activity.amount;
     }
-    for (const b of this.businessActs()) {
-      const row = touch(b.date);
-      if (b.type === 'sale' || b.type === 'payment_received') row.inc += b.amount;
-      else if (b.type === 'purchase') row.exp += b.amount;
+    for (const log of this.householdLogs()) {
+      if (!linked('household', log.id, log.financeTransactionId) && log.cost > 0) touch(log.date).expenses += log.cost;
     }
-    for (const h of this.householdLogs()) {
-      if (h.cost > 0) touch(h.date).exp += h.cost;
+    for (const log of this.transportLogs()) {
+      if (!linked('transport', log.id, log.financeTransactionId) && log.cost > 0) touch(log.date).expenses += log.cost;
     }
-    for (const tr of this.transportLogs()) {
-      if (tr.cost > 0) touch(tr.date).exp += tr.cost;
-    }
-    for (const d of this.month()?.byDate ?? []) {
-      const row = touch(d.date);
-      if (d.profit >= 0) row.inc += d.profit;
-      else row.exp += Math.abs(d.profit);
+    for (const day of this.month()?.byDate ?? []) {
+      const row = touch(day.date);
+      if (day.profit >= 0) row.income += day.profit;
+      else row.expenses += Math.abs(day.profit);
     }
 
-    const sorted = [...map.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(-10);
-
-    const labels = sorted.map(([date]) => date.slice(5));
-    const seriesA = sorted.map(([, v]) => v.inc);
-    const seriesB = sorted.map(([, v]) => v.exp);
-    const seriesC = sorted.map(([, v]) => v.sav);
-
-    const w = 560;
-    const h = 165;
-    const padX = 16;
-    const padY = 14;
-    const maxVal = Math.max(1, ...seriesA, ...seriesB, ...seriesC);
-
-    const buildArea = (vals: number[]) => {
-      if (vals.length < 2) return { line: '', area: '' };
-      const pts = vals.map((v, i) => ({
-        x: padX + (i / (vals.length - 1)) * (w - padX * 2),
-        y: h - padY - (v / maxVal) * (h - padY * 2),
-      }));
-      let line = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 1; i < pts.length; i++) {
-        const prev = pts[i - 1];
-        const curr = pts[i];
-        const cx = ((prev.x + curr.x) / 2).toFixed(1);
-        line += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
-      }
-      const area = `${line} L ${pts[pts.length - 1].x.toFixed(1)} ${h - padY} L ${pts[0].x.toFixed(1)} ${h - padY} Z`;
-      return { line, area };
+    const labels = Array.from({ length: 30 }, (_, index) => localDay(index - 29));
+    const income = labels.map((date) => byDate.get(date)?.income ?? 0);
+    const expenses = labels.map((date) => byDate.get(date)?.expenses ?? 0);
+    const savings = labels.map((date) => byDate.get(date)?.savings ?? 0);
+    const net = income.map((value, index) => value - expenses[index] - savings[index]);
+    const totals = {
+      income: income.reduce((sum, value) => sum + value, 0),
+      expenses: expenses.reduce((sum, value) => sum + value, 0),
+      savings: savings.reduce((sum, value) => sum + value, 0),
     };
-
+    const maxDailyAmount = Math.max(0, ...income, ...expenses, ...savings, ...net);
+    const axisStep = Math.max(100_000, Math.ceil(maxDailyAmount / 3 / 100_000) * 100_000);
+    const locale = this.language.language() === 'sw' ? 'sw-KE' : 'en-GB';
+    const dateLabel = (date: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(`${date}T00:00:00`));
+    const axisDateLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
     return {
-      hasData: labels.length >= 2,
-      labels,
-      a: buildArea(seriesA),
-      b: buildArea(seriesB),
-      c: buildArea(seriesC),
+      hasData: income.some((value, index) => value !== 0 || expenses[index] !== 0 || savings[index] !== 0),
+      totals: { ...totals, net: totals.income - totals.expenses - totals.savings },
+      data: {
+        labels,
+        datasets: [
+          { type: 'bar', label: locale === 'sw-KE' ? 'Mapato' : 'Income', data: income, backgroundColor: 'rgba(37, 99, 235, .76)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
+          { type: 'bar', label: locale === 'sw-KE' ? 'Matumizi' : 'Expenses', data: expenses, backgroundColor: 'rgba(244, 63, 94, .72)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
+          { type: 'bar', label: locale === 'sw-KE' ? 'Akiba' : 'Savings', data: savings, backgroundColor: 'rgba(14, 165, 233, .7)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
+          { type: 'line', label: locale === 'sw-KE' ? 'Salio halisi' : 'Net cash flow', data: net, borderColor: '#7c3aed', backgroundColor: 'rgba(124, 58, 237, .12)', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, order: 0 },
+        ],
+      },
+      options: {
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a', padding: 12, cornerRadius: 10,
+            callbacks: {
+              title: (items: { dataIndex: number }[]) => dateLabel(labels[items[0].dataIndex]),
+              label: (item: { dataset: { label?: string }; parsed: { y: number } }) => `${item.dataset.label}: ${money(item.parsed.y)}`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false }, border: { display: false },
+            ticks: { color: '#94a3b8', autoSkip: false, maxRotation: 90, minRotation: 90, padding: 6, font: { size: 9 }, callback: (value: string | number) => axisDateLabel(labels[Number(value)]) },
+          },
+          y: {
+            beginAtZero: true, grid: { color: 'rgba(148, 163, 184, .16)' }, border: { display: false, dash: [4, 4] },
+            ticks: {
+              color: '#94a3b8', maxTicksLimit: 5, stepSize: axisStep, padding: 10,
+              callback: (value: string | number) => {
+                const thousands = Number(value) / 1000;
+                return `${thousands.toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
+              },
+            },
+          },
+        },
+      },
     };
   });
 

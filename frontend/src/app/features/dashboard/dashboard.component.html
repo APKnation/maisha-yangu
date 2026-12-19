@@ -66,10 +66,10 @@
     </a>
   </div>
 
-  <!-- Middle Analytical Row: 2/3 Wave Area Chart + 1/3 Red Sparkline Highlight Card -->
+  <!-- Middle Analytical Row: finance trend chart + activity sparkline card -->
   <div class="grid gap-5 lg:grid-cols-3">
-    <div class="elevated-card lg:col-span-2">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <div class="elevated-card pulse-card lg:col-span-2">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
           <span class="h-4 w-1 rounded-full bg-primary"></span>
           <h2 class="text-sm font-semibold text-slate-800">Finance &amp; Activity Pulse</h2>
@@ -78,32 +78,26 @@
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#285882]"></span> Income</span>
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-rose-500"></span> Expenses</span>
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-sky-500"></span> Savings</span>
+          <span class="flex items-center gap-1.5"><span class="h-0.5 w-3 rounded bg-violet-600"></span> Net cash flow</span>
         </div>
       </div>
 
-      @if (!waveChart().hasData) {
-        <p class="empty">Log at least 2 days of Finance or Poker Sessions to view the wave chart.</p>
+      @if (!pulseChart().hasData) {
+        <div class="chart-empty">
+          <span class="chart-empty-icon" aria-hidden="true">↗</span>
+          <p class="font-semibold text-ink">No financial activity yet</p>
+          <p class="mt-1 text-sm text-ink-muted">Add a finance record or log an activity to see your 30-day trend.</p>
+        </div>
       } @else {
-        <div class="w-full overflow-hidden">
-          <svg viewBox="0 0 560 165" class="h-48 w-full" role="img" aria-label="Income, expenses, and savings wave chart">
-            <line x1="16" y1="35" x2="544" y2="35" stroke="#f1f5f9" stroke-width="1" />
-            <line x1="16" y1="75" x2="544" y2="75" stroke="#f1f5f9" stroke-width="1" />
-            <line x1="16" y1="115" x2="544" y2="115" stroke="#f1f5f9" stroke-width="1" />
-            <line x1="16" y1="151" x2="544" y2="151" stroke="#e2e8f0" stroke-width="1" />
-
-            <path [attr.d]="waveChart().a.area" fill="#285882" fill-opacity="0.28" />
-            <path [attr.d]="waveChart().a.line" fill="none" stroke="#285882" stroke-width="2" />
-
-            <path [attr.d]="waveChart().b.area" fill="#f43f5e" fill-opacity="0.28" />
-            <path [attr.d]="waveChart().b.line" fill="none" stroke="#f43f5e" stroke-width="2" />
-
-            <path [attr.d]="waveChart().c.area" fill="#6366f1" fill-opacity="0.28" />
-            <path [attr.d]="waveChart().c.line" fill="none" stroke="#6366f1" stroke-width="2" />
-          </svg>
-          <div class="mt-1 flex justify-between px-3 text-[11px] text-slate-400">
-            @for (lbl of waveChart().labels; track lbl) {
-              <span>{{ lbl }}</span>
-            }
+        <div class="pulse-totals">
+          <div><span class="pulse-total-label">Income · 30d</span><strong class="text-blue-700">{{ money(pulseChart().totals.income) }}</strong></div>
+          <div><span class="pulse-total-label">Expenses · 30d</span><strong class="text-rose-600">{{ money(pulseChart().totals.expenses) }}</strong></div>
+          <div><span class="pulse-total-label">Savings · 30d</span><strong class="text-sky-600">{{ money(pulseChart().totals.savings) }}</strong></div>
+          <div><span class="pulse-total-label">Net cash flow</span><strong [class.text-rose-600]="pulseChart().totals.net < 0" [class.text-violet-700]="pulseChart().totals.net >= 0">{{ money(pulseChart().totals.net) }}</strong></div>
+        </div>
+        <div class="pulse-chart-scroll">
+          <div class="pulse-chart-wrap" role="img" aria-label="Finance activity chart for the last 30 days">
+            <app-chart [type]="'bar'" [data]="pulseChart().data" [options]="pulseChart().options" />
           </div>
         </div>
       }
