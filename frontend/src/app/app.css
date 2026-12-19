@@ -23,7 +23,7 @@
   align-items: center;
   height: 56px;
   padding: 0 1.25rem;
-  background: linear-gradient(135deg, #285882 0%, #1f4668 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-deep) 100%);
   font-size: 1rem;
 }
 
@@ -59,9 +59,9 @@
 }
 
 .nav-link.active {
-  background: #285882;
+  background: var(--color-primary);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgb(40 88 130 / 0.35);
+  box-shadow: 0 2px 8px rgb(47 111 78 / 0.35);
 }
 
 .nav-link.active .nav-arrow {
