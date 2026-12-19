@@ -2,6 +2,9 @@
   <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-hairline-soft bg-surface px-4 sm:px-6 lg:hidden">
     <span class="text-sm font-bold text-ink">LifeLedger</span>
     <div class="flex items-center gap-2">
+      <button type="button" class="btn-sm" (click)="toggleLanguage()" [attr.aria-label]="language.language() === 'en' ? 'Badili lugha iwe Kiswahili' : 'Switch language to English'">
+        {{ language.language() === 'en' ? 'SW' : 'EN' }}
+      </button>
       <button
         type="button"
         class="btn-sm"
@@ -71,6 +74,9 @@
       }
     </ul>
     <div class="border-t border-hairline-soft bg-surface-soft p-3 space-y-2">
+      <button type="button" class="btn-sm w-full" (click)="toggleLanguage()" [attr.aria-label]="language.language() === 'en' ? 'Badili lugha iwe Kiswahili' : 'Switch language to English'">
+        {{ language.language() === 'en' ? 'Kiswahili' : 'English' }}
+      </button>
       <div class="px-1">
         <p class="truncate text-sm font-bold text-ink">{{ me.name }}</p>
         <p class="truncate text-xs text-ink-muted">{{ me.email }}</p>

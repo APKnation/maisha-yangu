@@ -3,6 +3,7 @@ import { AsyncPipe } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
+import { LanguageService } from './core/services/language.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,7 @@ export class App {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly theme = inject(ThemeService);
+  protected readonly language = inject(LanguageService);
   protected readonly menuOpen = signal(false);
   protected readonly user = this.auth.currentUser$;
   protected readonly links = [
@@ -38,5 +40,9 @@ export class App {
     this.auth.logout();
     this.menuOpen.set(false);
     this.router.navigateByUrl('/login');
+  }
+
+  toggleLanguage() {
+    this.language.toggle();
   }
 }
