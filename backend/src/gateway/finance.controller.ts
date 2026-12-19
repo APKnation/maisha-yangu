@@ -34,7 +34,7 @@ export class FinanceHttpController {
 
   @Post()
   async create(@User() user: { id: string }, @Body() dto: CreateFinanceRecordDto) {
-    const result = await call(this.finance, PATTERNS.finance.create, {
+    const result = await call<{ id?: string }>(this.finance, PATTERNS.finance.create, {
       userId: user.id,
       dto,
     });

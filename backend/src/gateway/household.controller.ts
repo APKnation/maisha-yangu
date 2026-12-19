@@ -41,7 +41,7 @@ export class HouseholdHttpController {
     @User() user: { id: string },
     @Body() dto: CreateHouseholdItemDto,
   ) {
-    const result = await call(this.household, PATTERNS.household.createItem, {
+    const result = await call<{ id?: string }>(this.household, PATTERNS.household.createItem, {
       userId: user.id,
       dto,
     });
@@ -89,7 +89,7 @@ export class HouseholdHttpController {
 
   @Post('logs')
   async createLog(@User() user: { id: string }, @Body() dto: CreateHouseholdLogDto) {
-    const result = await call(this.household, PATTERNS.household.createLog, {
+    const result = await call<{ id?: string }>(this.household, PATTERNS.household.createLog, {
       userId: user.id,
       dto,
     });

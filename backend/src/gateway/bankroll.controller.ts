@@ -31,7 +31,7 @@ export class BankrollHttpController {
 
   @Post('deposit')
   async deposit(@User() user: { id: string }, @Body() dto: DepositDto) {
-    const result = await call(this.bankroll, PATTERNS.bankroll.deposit, {
+    const result = await call<{ id?: string }>(this.bankroll, PATTERNS.bankroll.deposit, {
       userId: user.id,
       dto,
     });
@@ -41,7 +41,7 @@ export class BankrollHttpController {
 
   @Post('withdrawal')
   async withdrawal(@User() user: { id: string }, @Body() dto: WithdrawalDto) {
-    const result = await call(this.bankroll, PATTERNS.bankroll.withdrawal, {
+    const result = await call<{ id?: string }>(this.bankroll, PATTERNS.bankroll.withdrawal, {
       userId: user.id,
       dto,
     });

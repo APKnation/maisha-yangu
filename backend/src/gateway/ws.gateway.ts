@@ -6,13 +6,13 @@
  * HTTP controllers call after mutations so connected clients can refresh their views.
  */
 import {
-  Logger,
   OnGatewayConnection,
   OnGatewayDisconnect,
   WebSocketGateway,
   WebSocketServer,
   SubscribeMessage,
 } from '@nestjs/websockets';
+import { Logger } from '@nestjs/common';
 import { Server, WebSocket } from 'ws';
 import { verify } from 'jsonwebtoken';
 import { jwtSecret } from '../common/config.js';
