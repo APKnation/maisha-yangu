@@ -12,6 +12,7 @@ import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
 import { LanguageService } from '../../core/services/language.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { RealtimeService } from '../../core/services/realtime.service';
 import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
 import type { BalanceResponse, BankrollTransaction } from '../../core/models/bankroll.model';
 import type {
@@ -46,6 +47,7 @@ export class DashboardComponent {
   private life = inject(LifeService);
   private language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
+  private readonly realtime = inject(RealtimeService);
 
   protected readonly money = money;
   protected readonly tone = tone;
@@ -65,15 +67,22 @@ export class DashboardComponent {
   protected readonly error = signal<string | null>(null);
 
   private themeSub?: Subscription;
+  private realtimeSub?: Subscription;
 
   ngOnInit(): void {
     this.themeSub = this.theme.dark.subscribe((isDark) => {
       // Chart will be recreated via computed reactivity when theme changes
     });
+    this.realtime.connect();
+    this.realtimeSub = this.realtime.subscribeToMessages((message) => {
+      if (message.event === 'dashboard.update') this.refreshDashboard();
+    });
   }
 
   ngOnDestroy(): void {
     this.themeSub?.unsubscribe();
+    this.realtimeSub?.unsubscribe();
+    this.realtime.disconnect();
   }
 
   /** 4 dynamic mini bar-chart strips driven by real backend records (baseline 8% when empty). */
@@ -412,6 +421,10 @@ export class DashboardComponent {
   protected readonly recentRecords = computed(() => this.recentFinance().slice(0, 6));
 
   constructor() {
+    this.refreshDashboard();
+  }
+
+  private refreshDashboard(): void {
     const fail = (e: unknown) => this.error.set(errorText(e, 'Some figures could not be loaded.'));
     this.sessions.daily(localDay()).subscribe({ next: (v) => this.today.set(v), error: fail });
     this.sessions.range(localDay(-29), localDay()).subscribe({ next: (v) => this.month.set(v), error: fail });

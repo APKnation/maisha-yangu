@@ -11,6 +11,7 @@ import {
   OnGatewayDisconnect,
   WebSocketGateway,
   WebSocketServer,
+  SubscribeMessage,
 } from '@nestjs/websockets';
 import { Server, WebSocket } from 'ws';
 import { verify } from 'jsonwebtoken';
@@ -21,7 +22,7 @@ import {
   type WsMessage,
 } from './ws-events.js';
 
-@WebSocketGateway({ namespace: 'realtime' })
+@WebSocketGateway({ path: '/realtime' })
 export class WsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
@@ -30,8 +31,8 @@ export class WsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   /** userId -> set of that user's open WebSocket connections. */
   private readonly userSockets = new Map<string, Set<WebSocket>>();
 
-  handleConnection(client: WebSocket): void {
-    const token = this.extractToken(client);
+  handleConnection(client: WebSocket, request?: { url?: string }): void {
+    const token = this.extractToken(request?.url ?? '');
     if (!token) {
       this.logger.warn('WebSocket connection rejected: no token');
       client.close(1008, 'Authentication required');
@@ -57,6 +58,11 @@ export class WsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     client.addEventListener('close', () => this.removeSocket(userId, client));
 
     this.logger.log(`WebSocket user ${userId} connected (${this.userSockets.size} users)`);
+  }
+
+  @SubscribeMessage('ping')
+  handlePing(): WsMessage {
+    return this.buildMessage(WS_EVENTS.pong, { ok: true });
   }
 
   handleDisconnect(client: WebSocket): void {
@@ -108,10 +114,14 @@ export class WsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  private extractToken(client: WebSocket): string | null {
-    const url = client.upgradeReq?.url ?? '';
+  private extractToken(url: string): string | null {
     const match = url.match(/[?&]token=([^&]+)/);
-    return match ? decodeURIComponent(match[1]) : null;
+    if (!match) return null;
+    try {
+      return decodeURIComponent(match[1]);
+    } catch {
+      return null;
+    }
   }
 
   private buildMessage(event: WsEventName, data: unknown, userId?: string): WsMessage {

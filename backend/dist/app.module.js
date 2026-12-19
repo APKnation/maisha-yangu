@@ -30,6 +30,7 @@ import { SocialHttpController } from './gateway/social.controller.js';
 import { AssetsHttpController } from './gateway/assets.controller.js';
 import { TimeHttpController } from './gateway/time.controller.js';
 import { GoalsHttpController } from './gateway/goals.controller.js';
+import { WsModule } from './gateway/ws.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -40,6 +41,7 @@ AppModule = __decorate([
             PassportModule,
             ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }]),
             clients('IDENTITY', 'SESSIONS', 'BANKROLL', 'JOURNAL', 'STATS', 'FINANCE', 'HOUSEHOLD', 'HEALTH', 'TRANSPORT', 'BUSINESS', 'LEARNING', 'SOCIAL', 'ASSETS', 'TIME', 'GOALS'),
+            WsModule,
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
