@@ -1,0 +1,18 @@
+@reference '../../../styles.css';
+
+.elevated-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+:root.dark .elevated-card {
+  background: var(--color-surface);
+  border-color: var(--color-hairline);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

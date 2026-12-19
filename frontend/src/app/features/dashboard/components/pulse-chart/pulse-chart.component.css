@@ -1,0 +1,86 @@
+@reference '../../../styles.css';
+
+.elevated-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.pulse-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.pulse-totals > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pulse-totals strong {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pulse-total-label {
+  color: var(--color-ink-muted);
+  font-size: 0.65rem;
+  line-height: 1.2;
+}
+
+.pulse-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.pulse-chart-wrap {
+  position: relative;
+  height: 16rem;
+  min-height: 16rem;
+  min-width: 1000px;
+  width: 100%;
+}
+
+.chart-empty {
+  display: grid;
+  min-height: 15rem;
+  align-content: center;
+  justify-items: center;
+  border: 1px dashed var(--color-hairline);
+  border-radius: 0.75rem;
+  background: var(--color-surface-soft);
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.chart-empty-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--color-primary-wash);
+  color: var(--color-primary);
+  font-size: 1.4rem;
+}
+
+@media (max-width: 520px) {
+  .pulse-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

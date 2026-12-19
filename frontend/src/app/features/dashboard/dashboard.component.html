@@ -2,6 +2,7 @@
 <div class="hero-banner">
   <div>
     <h1 class="text-xl font-semibold text-white">Dashboard Overview</h1>
+    <p class="mt-1 text-xs text-white/85">Your finances, activity and goals at a glance</p>
   </div>
   <div class="flex flex-wrap items-center gap-3 text-xs text-white/90">
     <span>Home &rsaquo; Dashboard</span>
@@ -15,200 +16,45 @@
     <div class="alert" role="alert">{{ error() }}</div>
   }
 
-  <!-- Top 4-Column Mini Bar Chart Card -->
-  <div class="elevated-card grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    <a class="mini-stat" routerLink="/bankroll">
-      <p class="mini-title">Poker Bankroll</p>
-      <div class="bar-strip">
-        @for (h of miniBars().bankroll; track $index) {
-          <span class="bar bg-primary" [style.height.%]="h"></span>
-        }
-      </div>
-      <p class="mini-val">
-        <span class="text-primary">&#9650;</span> {{ money(balance()?.balance) }}
-      </p>
-    </a>
+  <!-- Metric cards row (balance, income, expenses, savings) -->
+  <app-dashboard-metrics
+    [balance]="metrics().balance"
+    [income]="metrics().income"
+    [expenses]="metrics().expenses"
+    [savings]="metrics().savings"
+    [balanceChange]="metrics().balanceChange"
+    [incomeChange]="metrics().incomeChange"
+    [expensesChange]="metrics().expensesChange"
+    [savingsChange]="metrics().savingsChange"
+  />
 
-    <a class="mini-stat" routerLink="/finance">
-      <p class="mini-title">30d Net Cash Flow</p>
-      <div class="bar-strip">
-        @for (h of miniBars().cashFlow; track $index) {
-          <span class="bar bg-sky-500" [style.height.%]="h"></span>
-        }
-      </div>
-      <p class="mini-val" [class]="tone(overview()?.finance?.netCashFlow)">
-        <span class="text-primary">&#9650;</span> {{ money(overview()?.finance?.netCashFlow) }}
-      </p>
-    </a>
-
-    <a class="mini-stat" routerLink="/business">
-      <p class="mini-title">Business Profit &amp; Loss</p>
-      <div class="bar-strip">
-        @for (h of miniBars().business; track $index) {
-          <span class="bar bg-[#285882]/80" [style.height.%]="h"></span>
-        }
-      </div>
-      <p class="mini-val" [class]="tone(overview()?.business?.netProfit)">
-        <span class="text-primary">&#9650;</span> {{ money(overview()?.business?.netProfit) }}
-      </p>
-    </a>
-
-    <a class="mini-stat" routerLink="/household">
-      <p class="mini-title">Household &amp; Transport</p>
-      <div class="bar-strip">
-        @for (h of miniBars().outflow; track $index) {
-          <span class="bar bg-rose-500" [style.height.%]="h"></span>
-        }
-      </div>
-      <p class="mini-val">
-        <span class="text-rose-500">&#9660;</span> {{ money((overview()?.household?.totalCost ?? 0) + (overview()?.transport?.totalCost ?? 0)) }}
-      </p>
-    </a>
-  </div>
-
-  <!-- Middle Analytical Row: finance trend chart + activity sparkline card -->
-  <div class="grid gap-5 lg:grid-cols-3">
-    <div class="elevated-card pulse-card lg:col-span-2">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <span class="h-4 w-1 rounded-full bg-primary"></span>
-          <h2 class="text-sm font-semibold text-slate-800">Finance &amp; Activity Pulse</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#285882]"></span> Income</span>
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-rose-500"></span> Expenses</span>
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-sky-500"></span> Savings</span>
-          <span class="flex items-center gap-1.5"><span class="h-0.5 w-3 rounded bg-violet-600"></span> Net cash flow</span>
-        </div>
-      </div>
-
-      @if (!pulseChart().hasData) {
-        <div class="chart-empty">
-          <span class="chart-empty-icon" aria-hidden="true">↗</span>
-          <p class="font-semibold text-ink">No financial activity yet</p>
-          <p class="mt-1 text-sm text-ink-muted">Add a finance record or log an activity to see your 30-day trend.</p>
-        </div>
-      } @else {
-        <div class="pulse-totals">
-          <div><span class="pulse-total-label">Income · 30d</span><strong class="text-blue-700">{{ money(pulseChart().totals.income) }}</strong></div>
-          <div><span class="pulse-total-label">Expenses · 30d</span><strong class="text-rose-600">{{ money(pulseChart().totals.expenses) }}</strong></div>
-          <div><span class="pulse-total-label">Savings · 30d</span><strong class="text-sky-600">{{ money(pulseChart().totals.savings) }}</strong></div>
-          <div><span class="pulse-total-label">Net cash flow</span><strong [class.text-rose-600]="pulseChart().totals.net < 0" [class.text-violet-700]="pulseChart().totals.net >= 0">{{ money(pulseChart().totals.net) }}</strong></div>
-        </div>
-        <div class="pulse-chart-scroll">
-          <div class="pulse-chart-wrap" role="img" aria-label="Finance activity chart for the last 30 days">
-            <app-chart [type]="'bar'" [data]="pulseChart().data" [options]="pulseChart().options" />
-          </div>
-        </div>
-      }
-    </div>
-
-    <!-- Red Highlight Sparkline Card -->
-    <div class="spark-card">
-      <div class="spark-top">
-        <div class="flex items-center justify-between text-xs font-semibold text-white/95">
-          <span>Today’s Activity</span>
-          <span>{{ today()?.sessions ?? 0 }} sessions</span>
-        </div>
-        <svg viewBox="0 0 260 90" class="mt-2 h-24 w-full">
-          <path [attr.d]="sparkline().path" fill="none" stroke="#7f1d1d" stroke-opacity="0.55" stroke-width="2" />
-          @for (pt of sparkline().points; track $index) {
-            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3" fill="#7f1d1d" />
-          }
-        </svg>
-      </div>
-      <div class="spark-bottom">
-        <div>
-          <p class="text-lg font-semibold text-white">{{ money(overview()?.assets?.totalCurrentValue) }}</p>
-          <p class="text-[11px] text-slate-300">Total Assets</p>
-        </div>
-        <div class="text-right">
-          <p class="text-lg font-semibold text-white">{{ overview()?.time?.workMinutes ?? 0 }}m</p>
-          <p class="text-[11px] text-slate-300">Work Today</p>
-        </div>
-      </div>
+  <!-- Main analytical row: 30-day trend (7/12) + target + activity charts (5/12) -->
+  <div class="grid gap-5 lg:grid-cols-12">
+    <app-dashboard-pulse-chart
+      class="lg:col-span-7"
+      [data]="pulseChart().data"
+      [options]="pulseChart().options"
+      [hasData]="pulseChart().hasData"
+      [totals]="pulseChart().totals"
+      [hasOutOfRange]="pulseChart().hasOutOfRange"
+    />
+    <div class="lg:col-span-5 grid grid-cols-1 gap-5">
+      <app-dashboard-target-chart
+        [value]="targetProgress().value"
+        [target]="targetProgress().target"
+        label="Monthly Savings Target"
+      />
+      <app-dashboard-activity-chart
+        [income]="metrics().income"
+        [expenses]="metrics().expenses"
+        [savings]="metrics().savings"
+      />
     </div>
   </div>
 
-  <!-- Latest Transactions & Poker Sessions Table -->
-  <div class="elevated-card">
-    <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-      <div class="flex items-center gap-2">
-        <span class="h-4 w-1 rounded-full bg-primary"></span>
-        <h2 class="text-sm font-semibold text-slate-800">Latest Financial Records</h2>
-      </div>
-      <a class="text-xs font-medium text-primary hover:underline" routerLink="/finance">View all records</a>
-    </div>
-
-    @if (recentFinance().length === 0) {
-      <p class="empty">No financial records yet. Add one from the Finance page.</p>
-    } @else {
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Type</th>
-              <th>Counterparty</th>
-              <th>Date</th>
-              <th>Status</th>
-              <th class="num">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of recentFinance().slice(0, 6); track r.id) {
-              <tr>
-                <td class="font-medium text-slate-800">{{ r.title }}</td>
-                <td class="capitalize text-slate-600">{{ r.type }}</td>
-                <td class="text-slate-500">{{ r.counterparty || '—' }}</td>
-                <td class="text-slate-500">{{ r.date }}</td>
-                <td>
-                  <span
-                    class="status-pill"
-                    [class.pill-blue]="r.status === 'completed'"
-                    [class.pill-amber]="r.status === 'pending'"
-                    [class.pill-red]="r.status === 'overdue' || r.status === 'cancelled'"
-                  >
-                    {{ r.status }}
-                  </span>
-                </td>
-                <td class="num font-semibold" [class]="r.type === 'income' || r.type === 'savings' ? 'text-primary' : 'text-slate-800'">
-                  {{ money(r.amount) }}
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  </div>
-
-  <!-- Life Modules Quick Strip -->
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-    <a class="elevated-card transition hover:-translate-y-0.5" routerLink="/health">
-      <p class="stat-label">Health &amp; Wellness</p>
-      <p class="stat-value">{{ overview()?.health?.workoutsCount ?? 0 }} workouts</p>
-      <p class="mt-1 text-xs text-slate-500">{{ overview()?.health?.waterIntakeLiters ?? 0 }}L water · {{ overview()?.health?.averageSleepHours ?? '—' }}h sleep</p>
-    </a>
-    <a class="elevated-card transition hover:-translate-y-0.5" routerLink="/learning">
-      <p class="stat-label">Learning</p>
-      <p class="stat-value">{{ overview()?.learning?.totalStudyMinutes ?? 0 }} min</p>
-      <p class="mt-1 text-xs text-slate-500">{{ overview()?.learning?.booksCompleted ?? 0 }} books · {{ overview()?.learning?.coursesCompleted ?? 0 }} courses</p>
-    </a>
-    <a class="elevated-card transition hover:-translate-y-0.5" routerLink="/social">
-      <p class="stat-label">Social</p>
-      <p class="stat-value">{{ overview()?.social?.totalActivities ?? 0 }} events</p>
-      <p class="mt-1 text-xs text-slate-500">{{ overview()?.social?.familyVisits ?? 0 }} family visits</p>
-    </a>
-    <a class="elevated-card transition hover:-translate-y-0.5" routerLink="/time">
-      <p class="stat-label">Time Today</p>
-      <p class="stat-value">{{ overview()?.time?.wakeUpTime || '—' }}</p>
-      <p class="mt-1 text-xs text-slate-500">Social: {{ overview()?.time?.socialMediaMinutes ?? 0 }}m</p>
-    </a>
-    <a class="elevated-card transition hover:-translate-y-0.5" routerLink="/goals">
-      <p class="stat-label">Goals &amp; Growth</p>
-      <p class="stat-value">{{ overview()?.goals?.activeGoals ?? 0 }} active</p>
-      <p class="mt-1 text-xs text-slate-500">{{ overview()?.goals?.achievedGoals ?? 0 }} achieved · {{ lowStock().length }} stock alerts</p>
-    </a>
+  <!-- Bottom row: latest records table (7/12) + life modules quick strip (5/12) -->
+  <div class="grid gap-5 lg:grid-cols-12">
+    <app-dashboard-recent-orders class="lg:col-span-7" [records]="recentRecords()" />
+    <app-dashboard-life-modules class="lg:col-span-5" [overview]="overview()" />
   </div>
 </div>

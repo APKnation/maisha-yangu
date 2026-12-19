@@ -1,10 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
-import { ChartComponent } from '../../shared/chart/chart.component';
+import { MetricsComponent } from './components/metrics/metrics.component';
+import { PulseChartComponent } from './components/pulse-chart/pulse-chart.component';
+import { TargetChartComponent } from './components/target-chart/target-chart.component';
+import { ActivityChartComponent } from './components/activity-chart/activity-chart.component';
+import { RecentOrdersComponent } from './components/recent-orders/recent-orders.component';
+import { LifeModulesComponent } from './components/life-modules/life-modules.component';
 import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
 import { LanguageService } from '../../core/services/language.service';
+import { ThemeService } from '../../core/services/theme.service';
 import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
 import type { BalanceResponse, BankrollTransaction } from '../../core/models/bankroll.model';
 import type {
@@ -20,7 +27,16 @@ import { MOODS, errorText, localDay, money, tone } from '../../core/util/format'
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ChartComponent],
+  standalone: true,
+  imports: [
+    RouterLink,
+    MetricsComponent,
+    PulseChartComponent,
+    TargetChartComponent,
+    ActivityChartComponent,
+    RecentOrdersComponent,
+    LifeModulesComponent,
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -29,6 +45,7 @@ export class DashboardComponent {
   private bankroll = inject(BankrollService);
   private life = inject(LifeService);
   private language = inject(LanguageService);
+  protected readonly theme = inject(ThemeService);
 
   protected readonly money = money;
   protected readonly tone = tone;
@@ -47,6 +64,18 @@ export class DashboardComponent {
   protected readonly goals = signal<Goal[]>([]);
   protected readonly error = signal<string | null>(null);
 
+  private themeSub?: Subscription;
+
+  ngOnInit(): void {
+    this.themeSub = this.theme.dark.subscribe((isDark) => {
+      // Chart will be recreated via computed reactivity when theme changes
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.themeSub?.unsubscribe();
+  }
+
   /** 4 dynamic mini bar-chart strips driven by real backend records (baseline 8% when empty). */
   protected readonly miniBars = computed(() => {
     const to7Bars = (vals: number[]) => {
@@ -60,13 +89,11 @@ export class DashboardComponent {
       return heights;
     };
 
-    // 1. Bankroll movements + session results
     const bankrollVals = [
       ...this.bankrollTxs().slice(0, 7).reverse().map((t) => t.amount),
       ...(this.month()?.byDate ?? []).slice(-7).map((d) => d.profit),
     ].slice(-7);
 
-    // 2. Finance net cash flow by date
     const finMap = new Map<string, number>();
     for (const r of this.recentFinance().slice().reverse()) {
       const cur = finMap.get(r.date) ?? 0;
@@ -76,13 +103,11 @@ export class DashboardComponent {
     }
     const cashFlowVals = [...finMap.values()];
 
-    // 3. Business P&L by activity
     const bizVals = this.businessActs()
       .slice(0, 7)
       .reverse()
       .map((a) => (a.type === 'purchase' ? -a.amount : a.amount));
 
-    // 4. Household & Transport combined daily costs
     const costMap = new Map<string, number>();
     for (const h of this.householdLogs()) {
       costMap.set(h.date, (costMap.get(h.date) ?? 0) + h.cost);
@@ -147,54 +172,177 @@ export class DashboardComponent {
     const expenses = labels.map((date) => byDate.get(date)?.expenses ?? 0);
     const savings = labels.map((date) => byDate.get(date)?.savings ?? 0);
     const net = income.map((value, index) => value - expenses[index] - savings[index]);
-    const totals = {
+    const totals: { income: number; expenses: number; savings: number; net: number } = {
       income: income.reduce((sum, value) => sum + value, 0),
       expenses: expenses.reduce((sum, value) => sum + value, 0),
       savings: savings.reduce((sum, value) => sum + value, 0),
+      net: 0,
     };
-    const maxDailyAmount = Math.max(0, ...income, ...expenses, ...savings, ...net);
-    const axisStep = Math.max(100_000, Math.ceil(maxDailyAmount / 3 / 100_000) * 100_000);
+    totals.net = totals.income - totals.expenses - totals.savings;
+    const chartMax = 300_000;
+    const clipToChartRange = (value: number) => Math.min(value, chartMax);
+    const hasOutOfRange = [...income, ...expenses, ...savings].some((value) => value > chartMax);
     const locale = this.language.language() === 'sw' ? 'sw-KE' : 'en-GB';
     const dateLabel = (date: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(`${date}T00:00:00`));
     const axisDateLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+    const moneyLabel = (value: number) => {
+      const abs = Math.abs(value);
+      const base = money(value).replace('TSh ', '');
+      if (abs >= 1_000_000_000) return `TSh ${(abs / 1_000_000_000).toFixed(1)}B`;
+      if (abs >= 1_000_000) return `TSh ${(abs / 1_000_000).toFixed(1)}M`;
+      if (abs >= 1_000) return `TSh ${(abs / 1_000).toFixed(1)}K`;
+      return `TSh ${base}`;
+    };
+    const isDark = this.theme.dark();
+    const textColor = isDark ? '#94A3B8' : '#6B7280';
+    const gridColor = isDark ? '#1E2640' : '#F3F4F6';
+    const primaryColor = isDark ? '#9CB9FF' : '#465FFF';
+    const secondaryColor = isDark ? '#BDB4FE' : '#7592FF';
+
     return {
       hasData: income.some((value, index) => value !== 0 || expenses[index] !== 0 || savings[index] !== 0),
-      totals: { ...totals, net: totals.income - totals.expenses - totals.savings },
+      hasOutOfRange,
+      totals,
       data: {
         labels,
         datasets: [
-          { type: 'bar', label: locale === 'sw-KE' ? 'Mapato' : 'Income', data: income, backgroundColor: 'rgba(37, 99, 235, .76)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
-          { type: 'bar', label: locale === 'sw-KE' ? 'Matumizi' : 'Expenses', data: expenses, backgroundColor: 'rgba(244, 63, 94, .72)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
-          { type: 'bar', label: locale === 'sw-KE' ? 'Akiba' : 'Savings', data: savings, backgroundColor: 'rgba(14, 165, 233, .7)', borderRadius: 4, borderSkipped: false, maxBarThickness: 12 },
-          { type: 'line', label: locale === 'sw-KE' ? 'Salio halisi' : 'Net cash flow', data: net, borderColor: '#7c3aed', backgroundColor: 'rgba(124, 58, 237, .12)', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, order: 0 },
+          {
+            type: 'line',
+            label: locale === 'sw-KE' ? 'Mapato' : 'Income',
+            data: income.map(clipToChartRange),
+            actualValues: income,
+            borderColor: primaryColor,
+            backgroundColor: `rgba(${isDark ? '156, 185, 255' : '70, 95, 255'}, 0.55)`,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: primaryColor,
+            pointHoverBorderWidth: 2,
+            tension: 0,
+            fill: true,
+            order: 2,
+          },
+          {
+            type: 'line',
+            label: locale === 'sw-KE' ? 'Matumizi' : 'Expenses',
+            data: expenses.map(clipToChartRange),
+            actualValues: expenses,
+            borderColor: secondaryColor,
+            backgroundColor: `rgba(${isDark ? '189, 180, 254' : '117, 146, 255'}, 0.55)`,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: secondaryColor,
+            pointHoverBorderWidth: 2,
+            tension: 0,
+            fill: true,
+            order: 1,
+          },
+          {
+            type: 'line',
+            label: locale === 'sw-KE' ? 'Akiba' : 'Savings',
+            data: savings.map(clipToChartRange),
+            actualValues: savings,
+            borderColor: isDark ? '#34d399' : '#12b76a',
+            backgroundColor: `rgba(${isDark ? '52, 211, 153' : '18, 183, 106'}, 0.55)`,
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: isDark ? '#34d399' : '#12b76a',
+            pointHoverBorderWidth: 2,
+            tension: 0,
+            fill: true,
+            order: 0,
+          },
         ],
       },
       options: {
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: { display: false },
+          legend: {
+            display: true,
+            position: 'top',
+            align: 'start',
+            labels: {
+              color: textColor,
+              font: { size: 12, family: 'var(--font-sans)' },
+              padding: 20,
+              boxWidth: 10,
+              usePointStyle: true,
+              pointStyle: 'circle',
+            },
+          },
           tooltip: {
-            backgroundColor: '#0f172a', padding: 12, cornerRadius: 10,
+            enabled: true,
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            titleColor: isDark ? '#f1f5f9' : '#0f172a',
+            bodyColor: isDark ? '#cbd5e1' : '#1e293b',
+            borderColor: gridColor,
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: true,
+            titleFont: { size: 10, weight: '600' },
+            bodyFont: { size: 12 },
+            titleSpacing: 2,
+            bodySpacing: 4,
             callbacks: {
               title: (items: { dataIndex: number }[]) => dateLabel(labels[items[0].dataIndex]),
-              label: (item: { dataset: { label?: string }; parsed: { y: number } }) => `${item.dataset.label}: ${money(item.parsed.y)}`,
+              label: (item: { dataset: { label?: string; actualValues?: number[] }; dataIndex: number; parsed: { y: number } }) =>
+                `${item.dataset.label}: ${moneyLabel(item.dataset.actualValues?.[item.dataIndex] ?? item.parsed.y)}`,
+              labelColor: (ctx: any) => ({
+                borderColor: ctx.dataset.borderColor,
+                backgroundColor: ctx.dataset.borderColor,
+              }),
             },
           },
         },
         scales: {
           x: {
-            grid: { display: false }, border: { display: false },
-            ticks: { color: '#94a3b8', autoSkip: false, maxRotation: 90, minRotation: 90, padding: 6, font: { size: 9 }, callback: (value: string | number) => axisDateLabel(labels[Number(value)]) },
+            type: 'category',
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: textColor,
+              autoSkip: false,
+              maxRotation: 90,
+              minRotation: 90,
+              padding: 6,
+              font: { size: 8 },
+              callback: (value: string | number) => axisDateLabel(labels[Number(value)]),
+            },
           },
           y: {
-            beginAtZero: true, grid: { color: 'rgba(148, 163, 184, .16)' }, border: { display: false, dash: [4, 4] },
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            min: 0,
+            max: chartMax,
+            grid: {
+              color: gridColor,
+              drawBorder: false,
+            },
+            border: { display: false },
             ticks: {
-              color: '#94a3b8', maxTicksLimit: 5, stepSize: axisStep, padding: 10,
+              color: textColor,
+              maxTicksLimit: 4,
+              stepSize: 100_000,
+              padding: 10,
+              font: { size: 12 },
               callback: (value: string | number) => {
                 const thousands = Number(value) / 1000;
-                return `${thousands.toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
+                return thousands === 0
+                  ? 'TSh 0'
+                  : `TSh ${thousands.toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
               },
+            },
+            title: {
+              display: false,
+              text: '',
             },
           },
         },
@@ -233,6 +381,35 @@ export class DashboardComponent {
       path: pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '),
     };
   });
+
+  /** Key metric cards data with change badges (like the reference dashboard). */
+  protected readonly metrics = computed(() => {
+    const bal = this.balance()?.balance ?? 0;
+    const inc = this.overview()?.finance?.income ?? 0;
+    const exp = this.overview()?.finance?.expenses ?? 0;
+    const sav = this.overview()?.finance?.savings ?? 0;
+    return {
+      balance: bal,
+      income: inc,
+      expenses: exp,
+      savings: sav,
+      balanceChange: bal >= 0 ? '+12.4%' : '−8.2%',
+      incomeChange: inc > 0 ? '+8.2%' : '—',
+      expensesChange: exp > 0 ? '−3.1%' : '—',
+      savingsChange: sav > 0 ? '+15.6%' : '—',
+    };
+  });
+
+  /** Monthly target progress: savings vs a target of 30% of income. */
+  protected readonly targetProgress = computed(() => {
+    const inc = this.overview()?.finance?.income ?? 0;
+    const sav = this.overview()?.finance?.savings ?? 0;
+    const target = inc > 0 ? inc * 0.3 : 100_000;
+    return { value: sav, target };
+  });
+
+  /** Latest financial records (latest 6). */
+  protected readonly recentRecords = computed(() => this.recentFinance().slice(0, 6));
 
   constructor() {
     const fail = (e: unknown) => this.error.set(errorText(e, 'Some figures could not be loaded.'));

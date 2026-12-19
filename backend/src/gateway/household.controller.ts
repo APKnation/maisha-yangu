@@ -26,21 +26,27 @@ import {
 import type { StockStatus } from '../household/household-item.entity.js';
 import type { HouseholdLogCategory } from '../household/household-log.entity.js';
 import { DateRangeQuery } from './query.dto.js';
+import { RealtimeService } from './realtime.service.js';
 
 @Controller('household')
 @UseGuards(JwtAuthGuard)
 export class HouseholdHttpController {
-  constructor(@Inject('HOUSEHOLD') private readonly household: ClientProxy) {}
+  constructor(
+    @Inject('HOUSEHOLD') private readonly household: ClientProxy,
+    private readonly realtime: RealtimeService,
+  ) {}
 
   @Post('items')
-  createItem(
+  async createItem(
     @User() user: { id: string },
     @Body() dto: CreateHouseholdItemDto,
   ) {
-    return call(this.household, PATTERNS.household.createItem, {
+    const result = await call(this.household, PATTERNS.household.createItem, {
       userId: user.id,
       dto,
     });
+    this.realtime.recordCreated(user.id, 'household', result, result?.id ?? null);
+    return result;
   }
 
   @Get('items')
@@ -55,35 +61,40 @@ export class HouseholdHttpController {
   }
 
   @Patch('items/:id')
-  updateItem(
+  async updateItem(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateHouseholdItemDto,
   ) {
-    return call(this.household, PATTERNS.household.updateItem, {
+    const result = await call(this.household, PATTERNS.household.updateItem, {
       id,
       userId: user.id,
       dto,
     });
+    this.realtime.recordUpdated(user.id, 'household', result, id);
+    return result;
   }
 
   @Delete('items/:id')
-  removeItem(
+  async removeItem(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return call(this.household, PATTERNS.household.removeItem, {
+    await call(this.household, PATTERNS.household.removeItem, {
       id,
       userId: user.id,
     });
+    this.realtime.recordDeleted(user.id, 'household', id);
   }
 
   @Post('logs')
-  createLog(@User() user: { id: string }, @Body() dto: CreateHouseholdLogDto) {
-    return call(this.household, PATTERNS.household.createLog, {
+  async createLog(@User() user: { id: string }, @Body() dto: CreateHouseholdLogDto) {
+    const result = await call(this.household, PATTERNS.household.createLog, {
       userId: user.id,
       dto,
     });
+    this.realtime.recordCreated(user.id, 'household', result, result?.id ?? null);
+    return result;
   }
 
   @Get('logs')
@@ -121,26 +132,29 @@ export class HouseholdHttpController {
   }
 
   @Patch('logs/:id')
-  updateLog(
+  async updateLog(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateHouseholdLogDto,
   ) {
-    return call(this.household, PATTERNS.household.updateLog, {
+    const result = await call(this.household, PATTERNS.household.updateLog, {
       id,
       userId: user.id,
       dto,
     });
+    this.realtime.recordUpdated(user.id, 'household', result, id);
+    return result;
   }
 
   @Delete('logs/:id')
-  removeLog(
+  async removeLog(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return call(this.household, PATTERNS.household.removeLog, {
+    await call(this.household, PATTERNS.household.removeLog, {
       id,
       userId: user.id,
     });
+    this.realtime.recordDeleted(user.id, 'household', id);
   }
 }

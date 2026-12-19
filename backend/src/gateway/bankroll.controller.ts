@@ -18,26 +18,35 @@ import { WithdrawalDto } from '../bankroll/dto/withdrawal.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { User } from '../auth/decorators/user.decorator.js';
 import { DateRangeQuery, TransactionQuery } from './query.dto.js';
+import { RealtimeService } from './realtime.service.js';
+import { WS_EVENTS } from './ws-events.js';
 
 @Controller('bankroll')
 @UseGuards(JwtAuthGuard)
 export class BankrollHttpController {
-  constructor(@Inject('BANKROLL') private readonly bankroll: ClientProxy) {}
+  constructor(
+    @Inject('BANKROLL') private readonly bankroll: ClientProxy,
+    private readonly realtime: RealtimeService,
+  ) {}
 
   @Post('deposit')
-  deposit(@User() user: { id: string }, @Body() dto: DepositDto) {
-    return call(this.bankroll, PATTERNS.bankroll.deposit, {
+  async deposit(@User() user: { id: string }, @Body() dto: DepositDto) {
+    const result = await call(this.bankroll, PATTERNS.bankroll.deposit, {
       userId: user.id,
       dto,
     });
+    this.realtime.recordCreated(user.id, 'bankroll', result, result?.id ?? null);
+    return result;
   }
 
   @Post('withdrawal')
-  withdrawal(@User() user: { id: string }, @Body() dto: WithdrawalDto) {
-    return call(this.bankroll, PATTERNS.bankroll.withdrawal, {
+  async withdrawal(@User() user: { id: string }, @Body() dto: WithdrawalDto) {
+    const result = await call(this.bankroll, PATTERNS.bankroll.withdrawal, {
       userId: user.id,
       dto,
     });
+    this.realtime.recordCreated(user.id, 'bankroll', result, result?.id ?? null);
+    return result;
   }
 
   @Get()
@@ -62,26 +71,29 @@ export class BankrollHttpController {
   }
 
   @Patch(':id')
-  update(
+  async update(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: WithdrawalDto,
   ) {
-    return call(this.bankroll, PATTERNS.bankroll.update, {
+    const result = await call(this.bankroll, PATTERNS.bankroll.update, {
       id,
       userId: user.id,
       dto,
     });
+    this.realtime.recordUpdated(user.id, 'bankroll', result, id);
+    return result;
   }
 
   @Delete(':id')
-  remove(
+  async remove(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return call(this.bankroll, PATTERNS.bankroll.remove, {
+    await call(this.bankroll, PATTERNS.bankroll.remove, {
       id,
       userId: user.id,
     });
+    this.realtime.recordDeleted(user.id, 'bankroll', id);
   }
 }

@@ -1,0 +1,10 @@
+@reference '../../../styles.css';
+
+.elevated-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  height: 100%;
+}

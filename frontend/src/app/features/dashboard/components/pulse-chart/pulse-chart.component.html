@@ -1,0 +1,35 @@
+<div class="elevated-card flex flex-col h-full">
+  <div class="mb-4 flex items-center gap-2 border-b border-hairline pb-2">
+    <span class="h-4 w-1 rounded-full bg-primary"></span>
+    <h2 class="text-sm font-semibold text-ink">Finance &amp; Activity Pulse</h2>
+  </div>
+
+  @if (!hasData()) {
+    <div class="chart-empty flex-1 flex flex-col items-center justify-center py-10">
+      <span class="chart-empty-icon" aria-hidden="true">↗</span>
+      <p class="font-semibold text-ink">No financial activity yet</p>
+      <p class="mt-1 text-sm text-ink-muted">Add a finance record or log an activity to see your 30-day trend.</p>
+    </div>
+  } @else {
+    <div class="pulse-totals">
+      <div><span class="pulse-total-label">Income · 30d</span><strong class="text-primary">{{ money(totals()?.income) }}</strong></div>
+      <div><span class="pulse-total-label">Expenses · 30d</span><strong class="text-loss">{{ money(totals()?.expenses) }}</strong></div>
+      <div><span class="pulse-total-label">Savings · 30d</span><strong class="text-sky-600">{{ money(totals()?.savings) }}</strong></div>
+      <div>
+        <span class="pulse-total-label">Net cash flow</span>
+        <strong
+          [class.text-loss]="totals()?.net < 0"
+          [class.text-gain]="totals()?.net >= 0"
+        >{{ money(totals()?.net) }}</strong>
+      </div>
+    </div>
+    <div class="max-w-full overflow-x-auto custom-scrollbar">
+      <div class="pulse-chart-wrap" role="img" aria-label="Finance activity chart for the last 30 days">
+        <app-chart [type]="'line'" [data]="data()" [options]="options()" />
+      </div>
+    </div>
+    @if (hasOutOfRange()) {
+      <p class="mt-2 text-xs text-ink-muted">Some daily values exceed TSh 300K. The chart caps those values; hover to see the full amount.</p>
+    }
+  }
+</div>

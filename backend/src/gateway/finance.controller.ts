@@ -22,18 +22,24 @@ import type {
   FinanceRecordType,
 } from '../finance/finance-record.entity.js';
 import { DateRangeQuery } from './query.dto.js';
+import { RealtimeService } from './realtime.service.js';
 
 @Controller('finance')
 @UseGuards(JwtAuthGuard)
 export class FinanceHttpController {
-  constructor(@Inject('FINANCE') private readonly finance: ClientProxy) {}
+  constructor(
+    @Inject('FINANCE') private readonly finance: ClientProxy,
+    private readonly realtime: RealtimeService,
+  ) {}
 
   @Post()
-  create(@User() user: { id: string }, @Body() dto: CreateFinanceRecordDto) {
-    return call(this.finance, PATTERNS.finance.create, {
+  async create(@User() user: { id: string }, @Body() dto: CreateFinanceRecordDto) {
+    const result = await call(this.finance, PATTERNS.finance.create, {
       userId: user.id,
       dto,
     });
+    this.realtime.recordCreated(user.id, 'finance', result, result?.id ?? null);
+    return result;
   }
 
   @Get()
@@ -75,26 +81,29 @@ export class FinanceHttpController {
   }
 
   @Patch(':id')
-  update(
+  async update(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFinanceRecordDto,
   ) {
-    return call(this.finance, PATTERNS.finance.update, {
+    const result = await call(this.finance, PATTERNS.finance.update, {
       id,
       userId: user.id,
       dto,
     });
+    this.realtime.recordUpdated(user.id, 'finance', result, id);
+    return result;
   }
 
   @Delete(':id')
-  remove(
+  async remove(
     @User() user: { id: string },
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return call(this.finance, PATTERNS.finance.remove, {
+    await call(this.finance, PATTERNS.finance.remove, {
       id,
       userId: user.id,
     });
+    this.realtime.recordDeleted(user.id, 'finance', id);
   }
 }

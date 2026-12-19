@@ -24,6 +24,7 @@ import { SocialHttpController } from './gateway/social.controller.js';
 import { AssetsHttpController } from './gateway/assets.controller.js';
 import { TimeHttpController } from './gateway/time.controller.js';
 import { GoalsHttpController } from './gateway/goals.controller.js';
+import { WsModule } from './gateway/ws.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -50,6 +51,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       'TIME',
       'GOALS',
     ),
+    WsModule,
     // Run `npx @nestjs/observe link` to write your key pair into .env.
     ObserveModule.forRoot({
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',

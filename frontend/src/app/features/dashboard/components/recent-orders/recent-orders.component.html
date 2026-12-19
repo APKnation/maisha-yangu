@@ -1,0 +1,49 @@
+<div class="elevated-card">
+  <div class="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+    <div class="flex items-center gap-2">
+      <span class="h-4 w-1 rounded-full bg-primary"></span>
+      <h2 class="text-sm font-semibold text-ink">Latest Financial Records</h2>
+    </div>
+    <a class="text-xs font-medium text-primary hover:underline" routerLink="/finance">View all records</a>
+  </div>
+
+  @if (records().length === 0) {
+    <p class="empty py-8">No financial records yet. Add one from the Finance page.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Counterparty</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.id) {
+            <tr>
+              <td class="font-medium text-ink">{{ r.title }}</td>
+              <td class="capitalize text-ink-muted">{{ r.type }}</td>
+              <td class="text-ink-muted">{{ r.counterparty || '—' }}</td>
+              <td class="text-ink-muted">{{ r.date }}</td>
+              <td>
+                <span
+                  class="status-pill"
+                  [class]="statusPill(r.status)"
+                >
+                  {{ r.status }}
+                </span>
+              </td>
+              <td class="num font-semibold tabular-nums" [class.text-primary]="r.type === 'income' || r.type === 'savings'" [class.text-ink]="r.type !== 'income' && r.type !== 'savings'">
+                {{ money(r.amount) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
