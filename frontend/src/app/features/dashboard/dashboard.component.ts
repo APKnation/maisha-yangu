@@ -11,7 +11,6 @@ import { SessionService } from '../../core/services/session.service';
 import { BankrollService } from '../../core/services/bankroll.service';
 import { LifeService } from '../../core/services/life.service';
 import { LanguageService } from '../../core/services/language.service';
-import { ThemeService } from '../../core/services/theme.service';
 import { RealtimeService } from '../../core/services/realtime.service';
 import type { DailySummary, PokerSession, RangeSummary } from '../../core/models/session.model';
 import type { BalanceResponse, BankrollTransaction } from '../../core/models/bankroll.model';
@@ -46,7 +45,6 @@ export class DashboardComponent {
   private bankroll = inject(BankrollService);
   private life = inject(LifeService);
   private language = inject(LanguageService);
-  protected readonly theme = inject(ThemeService);
   private readonly realtime = inject(RealtimeService);
 
   protected readonly money = money;
@@ -66,13 +64,9 @@ export class DashboardComponent {
   protected readonly goals = signal<Goal[]>([]);
   protected readonly error = signal<string | null>(null);
 
-  private themeSub?: Subscription;
   private realtimeSub?: Subscription;
 
   ngOnInit(): void {
-    this.themeSub = this.theme.dark.subscribe((isDark) => {
-      // Chart will be recreated via computed reactivity when theme changes
-    });
     this.realtime.connect();
     this.realtimeSub = this.realtime.subscribeToMessages((message) => {
       if (message.event === 'dashboard.update') this.refreshDashboard();
@@ -80,7 +74,6 @@ export class DashboardComponent {
   }
 
   ngOnDestroy(): void {
-    this.themeSub?.unsubscribe();
     this.realtimeSub?.unsubscribe();
     this.realtime.disconnect();
   }

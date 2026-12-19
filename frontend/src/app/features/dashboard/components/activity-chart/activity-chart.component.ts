@@ -1,6 +1,6 @@
 import { Component, input, computed } from '@angular/core';
-import { ChartComponent } from '../../../shared/chart/chart.component';
-import { money } from '../../../core/util/format';
+import { ChartComponent } from '../../../../shared/chart/chart.component';
+import { money } from '../../../../core/util/format';
 
 /**
  * Activity breakdown — pie/doughnut chart.

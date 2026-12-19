@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ChartComponent } from '../../../shared/chart/chart.component';
+import { ChartComponent } from '../../../../shared/chart/chart.component';
 
 /**
  * 30-day finance trend chart — bar (income/expenses/savings) + line (net cash flow).

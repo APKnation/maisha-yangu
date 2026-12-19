@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { money } from '../../../core/util/format';
+import { money } from '../../../../core/util/format';
 
 /**
  * Metric cards row — like the reference dashboard's metric cards.

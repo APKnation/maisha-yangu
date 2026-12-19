@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { FinanceRecord } from '../../../core/models/life.model';
-import { money } from '../../../core/util/format';
+import type { FinanceRecord } from '../../../../core/models/life.model';
+import { money } from '../../../../core/util/format';
 
 /**
  * Recent financial records table — like the reference dashboard's recent orders table.

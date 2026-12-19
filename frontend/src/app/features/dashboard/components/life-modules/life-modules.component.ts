@@ -1,7 +1,7 @@
 import { Component, input, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { LifeOverview } from '../../../core/models/life.model';
-import { money } from '../../../core/util/format';
+import type { LifeOverview } from '../../../../core/models/life.model';
+import { money } from '../../../../core/util/format';
 
 interface ModuleCard {
   path: string;
