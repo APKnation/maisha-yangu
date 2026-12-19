@@ -183,8 +183,8 @@ export class DashboardComponent {
       net: 0,
     };
     totals.net = totals.income - totals.expenses - totals.savings;
-    const chartMax = 300_000;
-    const clipToChartRange = (value: number) => Math.min(value, chartMax);
+    const chartMax = 900_000;
+    const capAtChartMax = (value: number) => Math.min(value, chartMax);
     const hasOutOfRange = [...income, ...expenses, ...savings].some((value) => value > chartMax);
     const locale = this.language.language() === 'sw' ? 'sw-KE' : 'en-GB';
     const dateLabel = (date: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(`${date}T00:00:00`));
@@ -213,12 +213,12 @@ export class DashboardComponent {
           {
             type: 'line',
             label: locale === 'sw-KE' ? 'Mapato' : 'Income',
-            data: income.map(clipToChartRange),
+            data: income.map(capAtChartMax),
             actualValues: income,
             borderColor: primaryColor,
             backgroundColor: `rgba(${isDark ? '156, 185, 255' : '70, 95, 255'}, 0.55)`,
             borderWidth: 2,
-            pointRadius: 0,
+            pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
             pointHoverBackgroundColor: '#fff',
             pointHoverBorderColor: primaryColor,
@@ -230,12 +230,12 @@ export class DashboardComponent {
           {
             type: 'line',
             label: locale === 'sw-KE' ? 'Matumizi' : 'Expenses',
-            data: expenses.map(clipToChartRange),
+            data: expenses.map(capAtChartMax),
             actualValues: expenses,
             borderColor: secondaryColor,
             backgroundColor: `rgba(${isDark ? '189, 180, 254' : '117, 146, 255'}, 0.55)`,
             borderWidth: 2,
-            pointRadius: 0,
+            pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
             pointHoverBackgroundColor: '#fff',
             pointHoverBorderColor: secondaryColor,
@@ -247,12 +247,12 @@ export class DashboardComponent {
           {
             type: 'line',
             label: locale === 'sw-KE' ? 'Akiba' : 'Savings',
-            data: savings.map(clipToChartRange),
+            data: savings.map(capAtChartMax),
             actualValues: savings,
             borderColor: isDark ? '#34d399' : '#12b76a',
             backgroundColor: `rgba(${isDark ? '52, 211, 153' : '18, 183, 106'}, 0.55)`,
             borderWidth: 2,
-            pointRadius: 0,
+            pointRadius: (context: { raw: unknown }) => Number(context.raw) > 0 ? 3 : 0,
             pointHoverRadius: 6,
             pointHoverBackgroundColor: '#fff',
             pointHoverBorderColor: isDark ? '#34d399' : '#12b76a',
@@ -333,15 +333,17 @@ export class DashboardComponent {
             border: { display: false },
             ticks: {
               color: textColor,
-              maxTicksLimit: 4,
+              maxTicksLimit: 10,
               stepSize: 100_000,
               padding: 10,
               font: { size: 12 },
               callback: (value: string | number) => {
-                const thousands = Number(value) / 1000;
-                return thousands === 0
-                  ? 'TSh 0'
-                  : `TSh ${thousands.toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
+                const amount = Number(value);
+                if (amount === 0) return 'TSh 0';
+                if (amount >= 1_000_000) {
+                  return `TSh ${(amount / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M`;
+                }
+                return `TSh ${(amount / 1_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}K`;
               },
             },
             title: {
